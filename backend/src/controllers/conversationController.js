@@ -1,0 +1,131 @@
+import { query } from "../libs/db.js";
+import {
+  createDirectConversation,
+  createGroupConversation,
+  getConversationById,
+  getConversationIdsForUser,
+} from "../services/conversationService.js";
+import { mapMessage } from "../utils/dbMappers.js";
+import { io } from "../socket/index.js";
+
+const validId = (id) => /^\d+$/.test(String(id ?? "")) && BigInt(id) > 0n;
+
+export const createConversation = async (req, res) => {
+  try {
+    const { type, name, memberIds } = req.body;
+    const userId = req.user._id;
+    if (!Array.isArray(memberIds) || !memberIds.length || memberIds.some((id) => !validId(id)) ||
+      (type === "direct" && memberIds.length !== 1) ||
+      (type === "group" && !name?.trim()) || !["direct", "group"].includes(type)) {
+      return res.status(400).json({ message: "Tên nhóm và danh sách thành viên hợp lệ là bắt buộc" });
+    }
+
+    const conversationId = type === "direct"
+      ? await createDirectConversation(userId, String(memberIds[0]))
+      : await createGroupConversation(userId, name.trim(), memberIds);
+    const conversation = await getConversationById(conversationId);
+    conversation.participants.forEach((participant) => io.to(participant._id).emit("new-group", conversation));
+    return res.status(201).json({ conversation });
+  } catch (error) {
+    console.error("Lỗi khi tạo conversation", error);
+    return res.status(500).json({ message: "Lỗi hệ thống" });
+  }
+};
+
+export const getConversations = async (req, res) => {
+  try {
+    const result = await query(
+      `SELECT c.id FROM conversations c
+       JOIN conversation_participants p ON p.conversation_id = c.id
+       WHERE p.user_id = $1 ORDER BY c.last_message_at DESC NULLS LAST, c.updated_at DESC`,
+      [req.user._id],
+    );
+    const conversations = await Promise.all(result.rows.map((row) => getConversationById(String(row.id))));
+    return res.status(200).json({ conversations });
+  } catch (error) {
+    console.error("Lỗi xảy ra khi lấy conversations", error);
+    return res.status(500).json({ message: "Lỗi hệ thống" });
+  }
+};
+
+export const getMessages = async (req, res) => {
+  try {
+    const { conversationId } = req.params;
+    if (!validId(conversationId)) return res.status(400).json({ message: "Conversation ID không hợp lệ" });
+
+    const membership = await query(
+      "SELECT 1 FROM conversation_participants WHERE conversation_id = $1 AND user_id = $2",
+      [conversationId, req.user._id],
+    );
+    if (!membership.rowCount) return res.status(404).json({ message: "Không tìm thấy cuộc trò chuyện" });
+
+    const limit = Math.min(Math.max(Number.parseInt(req.query.limit, 10) || 50, 1), 100);
+    const cursor = req.query.cursor;
+    if (cursor && Number.isNaN(Date.parse(cursor))) return res.status(400).json({ message: "Cursor không hợp lệ" });
+    const result = cursor
+      ? await query(
+        `SELECT * FROM messages WHERE conversation_id = $1 AND created_at < $2
+         ORDER BY created_at DESC, id DESC LIMIT $3`, [conversationId, cursor, limit + 1],
+      )
+      : await query(
+        `SELECT * FROM messages WHERE conversation_id = $1
+         ORDER BY created_at DESC, id DESC LIMIT $2`, [conversationId, limit + 1],
+      );
+
+    let rows = result.rows;
+    let nextCursor = null;
+    if (rows.length > limit) {
+      nextCursor = rows[limit - 1].created_at.toISOString();
+      rows = rows.slice(0, limit);
+    }
+    return res.status(200).json({ messages: rows.reverse().map(mapMessage), nextCursor });
+  } catch (error) {
+    console.error("Lỗi xảy ra khi lấy messages", error);
+    return res.status(500).json({ message: "Lỗi hệ thống" });
+  }
+};
+
+export const getUserConversationsForSocketIO = getConversationIdsForUser;
+
+export const markAsSeen = async (req, res) => {
+  try {
+    const { conversationId } = req.params;
+    if (!validId(conversationId)) return res.status(400).json({ message: "Conversation ID không hợp lệ" });
+
+    const conversation = await getConversationById(conversationId);
+    if (!conversation || !conversation.participants.some((p) => p._id === req.user._id)) {
+      return res.status(404).json({ message: "Không tìm thấy cuộc trò chuyện" });
+    }
+    if (!conversation.lastMessage) return res.status(200).json({ message: "Không có tin nhắn để mark as seen" });
+    if (conversation.lastMessage.sender._id === req.user._id) {
+      return res.status(200).json({ message: "Sender không cần mark as seen" });
+    }
+
+    await query(
+      `UPDATE conversations SET
+         seen_by = CASE WHEN $2::bigint = ANY(seen_by) THEN seen_by ELSE array_append(seen_by, $2::bigint) END,
+         unread_counts = jsonb_set(unread_counts, ARRAY[$2::text], '0'::jsonb, true),
+         updated_at = NOW()
+       WHERE id = $1`,
+      [conversationId, req.user._id],
+    );
+    const updated = await getConversationById(conversationId);
+    io.to(conversationId).emit("read-message", {
+      conversation: updated,
+      lastMessage: {
+        _id: updated.lastMessage._id,
+        content: updated.lastMessage.content,
+        createdAt: updated.lastMessage.createdAt,
+        sender: updated.lastMessage.sender,
+      },
+    });
+    return res.status(200).json({
+      message: "Marked as seen",
+      seenBy: updated.seenBy,
+      myUnreadCount: updated.unreadCounts[req.user._id] ?? 0,
+    });
+  } catch (error) {
+    console.error("Lỗi khi mark as seen", error);
+    return res.status(500).json({ message: "Lỗi hệ thống" });
+  }
+};

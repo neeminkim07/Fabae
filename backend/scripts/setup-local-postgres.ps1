@@ -96,10 +96,12 @@ try {
   $env:PGPASSWORD = $password
   $databaseEncoding = & (Join-Path $pgBin "psql.exe") -h 127.0.0.1 -p $port -U postgres -d postgres --no-password -tAc "SELECT pg_encoding_to_char(encoding) FROM pg_database WHERE datname = 'moji_utf8'"
   if ($LASTEXITCODE -ne 0) { throw "Could not check the moji_utf8 database encoding." }
-  if ($databaseEncoding.Trim() -and $databaseEncoding.Trim() -ne "UTF8") {
+  # psql emits no output when the database does not exist; normalize null before Trim().
+  $databaseEncoding = ([string]$databaseEncoding).Trim()
+  if ($databaseEncoding -and $databaseEncoding -ne "UTF8") {
     throw "moji_utf8 already exists with a non-UTF8 encoding. No database was modified."
   }
-  if (-not $databaseEncoding.Trim()) {
+  if (-not $databaseEncoding) {
     & (Join-Path $pgBin "createdb.exe") -h 127.0.0.1 -p $port -U postgres --no-password --encoding=UTF8 --template=template0 moji_utf8
     if ($LASTEXITCODE -ne 0) { throw "Could not create the moji_utf8 database." }
   }

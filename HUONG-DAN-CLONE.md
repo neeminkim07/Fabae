@@ -123,6 +123,8 @@ Chạy script trên database đã tạo sẽ khởi động lại cụm database
 
 PostgreSQL chưa chạy hoặc không lắng nghe tại cổng `5436`. Dừng backend bằng `Ctrl+C`, chạy `.\scripts\setup-local-postgres.ps1` trong thư mục `backend`, đợi báo sẵn sàng rồi chạy lại `npm run dev`.
 
+Nếu script đã dừng trước khi tạo database với lỗi PowerShell gọi `Trim()` trên giá trị null, không xóa thư mục dữ liệu. Cập nhật mã nguồn/script mới nhất rồi chạy lại setup script và nhập mật khẩu PostgreSQL vừa tạo; script sẽ tạo database còn thiếu và cập nhật `.env`.
+
 ### `Port 5436 is already in use`
 
 Một chương trình khác đang sử dụng cổng `5436`. Đóng PostgreSQL instance khác dùng cổng đó hoặc phối hợp với nhóm để chọn cổng trống và cập nhật nhất quán script cùng `DATABASE_URL`.

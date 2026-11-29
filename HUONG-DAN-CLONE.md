@@ -8,7 +8,7 @@ Cài đặt các công cụ sau:
 
 - **Git** để tải mã nguồn.
 - **Node.js 20.19 trở lên hoặc 22.12 trở lên**.
-- **PostgreSQL 16**. Script thiết lập hiện tìm các chương trình PostgreSQL tại `C:\Program Files\PostgreSQL\16\bin`.
+- **PostgreSQL** có các công cụ initdb, pg_ctl, createdb và psql trong thư mục cài đặt, ví dụ C:\Program Files\PostgreSQL\18\bin. Script tự nhận diện phiên bản đã cài và ưu tiên cụm Fabae đã khởi tạo.
 - **pgAdmin 4** là tùy chọn, chỉ dùng để xem/quản lý database bằng giao diện.
 
 Cổng `5436` phải còn trống. PostgreSQL và pgAdmin là phần mềm miễn phí; hướng dẫn này không yêu cầu dịch vụ trả phí.
@@ -67,8 +67,15 @@ Backend tự tạo các bảng khi chạy lần đầu. Nếu PowerShell chặn 
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\setup-local-postgres.ps1
 ```
 
-Script yêu cầu PostgreSQL 16 đúng ở đường dẫn nêu trong mục Yêu cầu. Nếu PostgreSQL được cài ở đường dẫn khác hoặc cổng `5436` đã được chương trình khác sử dụng, cần chỉnh cấu hình/script trước khi chạy.
+Script tự dò phiên bản PostgreSQL dưới C:\Program Files\PostgreSQL. Nếu PostgreSQL được cài ở đường dẫn khác hoặc cổng `5436` đã được chương trình khác sử dụng, cần chỉnh cấu hình/script trước khi chạy.
 
+## Tạo database riêng khi cụm PostgreSQL đã được khởi tạo
+
+Nếu setup-local-postgres.ps1 đã khởi tạo và chạy PostgreSQL nhưng dừng ở bước tạo database, không xóa data directory. Chạy script riêng sau trong thư mục backend:
+
+    .\scripts\create-moji-db.ps1
+
+Nhập mật khẩu PostgreSQL đã tạo trước đó. Script tìm cụm PostgreSQL đã khởi tạo, tạo database moji_utf8 với encoding UTF-8 nếu đang thiếu, kiểm tra encoding nếu database đã có, rồi cập nhật DATABASE_URL trong backend/.env. Backend tự tạo các bảng khi được chạy.
 ## 5. Chạy backend
 
 Sau khi script báo PostgreSQL đã sẵn sàng, vẫn tại `backend`:
@@ -131,7 +138,7 @@ Một chương trình khác đang sử dụng cổng `5436`. Đóng PostgreSQL i
 
 ### Script báo không tìm thấy `initdb.exe` hoặc `pg_ctl.exe`
 
-Cài PostgreSQL 16 hoặc chỉnh đường dẫn `$pgBin` đầu file `backend/scripts/setup-local-postgres.ps1` cho đúng nơi PostgreSQL được cài.
+Cài PostgreSQL hoặc chỉnh giá trị pgRoot trong backend/scripts/setup-local-postgres.ps1 thành thư mục PostgreSQL trên máy.
 
 ### Backend báo sai mật khẩu PostgreSQL
 

@@ -2,7 +2,7 @@
 
 Fabae dùng PostgreSQL qua `DATABASE_URL`. PostgreSQL hiện có trên cổng `5432` và các server khác không bị sửa. Instance riêng đang dùng cho dự án chạy trên `127.0.0.1:5436`, với data directory hiện có trong `%LOCALAPPDATA%\Moji\PostgreSQL16-5436`. Tên data directory và database `moji_utf8` được giữ nguyên để không làm gián đoạn dữ liệu local.
 
-pgAdmin4 là công cụ quản lý kết nối, không tự khởi tạo PostgreSQL server. Script bên dưới tạo instance PostgreSQL 16 riêng, tạo database `moji_utf8` với encoding UTF-8, đặt mật khẩu ngay trên máy bạn, rồi ghi `DATABASE_URL` vào `backend/.env`. Mật khẩu không được gửi cho mình hay in ra màn hình.
+pgAdmin4 là công cụ quản lý kết nối, không tự khởi tạo PostgreSQL server. Script bên dưới dò phiên bản PostgreSQL đã cài và tạo instance riêng, tạo database `moji_utf8` với encoding UTF-8, đặt mật khẩu ngay trên máy bạn, rồi ghi `DATABASE_URL` vào `backend/.env`. Mật khẩu không được gửi cho mình hay in ra màn hình.
 
 ## Tạo instance riêng
 

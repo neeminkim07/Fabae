@@ -1,16 +1,45 @@
 $ErrorActionPreference = "Stop"
 
-$pgBin = "C:\Program Files\PostgreSQL\16\bin"
 $port = 5436
-$dataDirectory = Join-Path $env:LOCALAPPDATA "Moji\PostgreSQL16-5436"
-$postgresqlConf = Join-Path $dataDirectory "postgresql.conf"
-$passwordFile = Join-Path $env:TEMP ("moji-pg-init-" + [guid]::NewGuid().ToString("N") + ".txt")
+$pgRoot = Join-Path $env:ProgramFiles "PostgreSQL"
+$requiredTools = @("initdb.exe", "pg_ctl.exe", "createdb.exe", "psql.exe")
+$installations = @()
+$versionDirectories = @(Get-ChildItem -LiteralPath $pgRoot -Directory -ErrorAction SilentlyContinue |
+  Where-Object { $_.Name -match '^\d+$' } |
+  Sort-Object { [int]$_.Name } -Descending)
 
-foreach ($tool in @("initdb.exe", "pg_ctl.exe", "createdb.exe", "psql.exe")) {
-  if (-not (Test-Path (Join-Path $pgBin $tool))) {
-    throw "Cannot find $tool in $pgBin."
+foreach ($candidate in $versionDirectories) {
+  $candidateBin = Join-Path $candidate.FullName "bin"
+  $toolsAvailable = $true
+  foreach ($tool in $requiredTools) {
+    if (-not (Test-Path (Join-Path $candidateBin $tool))) {
+      $toolsAvailable = $false
+      break
+    }
+  }
+  if (-not $toolsAvailable) { continue }
+
+  $candidateData = Join-Path $env:LOCALAPPDATA ("Moji\PostgreSQL{0}-5436" -f $candidate.Name)
+  $installations += [pscustomobject]@{
+    Version = $candidate.Name
+    Bin = $candidateBin
+    DataDirectory = $candidateData
+    IsInitialized = (Test-Path (Join-Path $candidateData "PG_VERSION"))
   }
 }
+
+if ($installations.Count -eq 0) {
+  throw "Cannot find a complete PostgreSQL installation under $pgRoot. Install PostgreSQL and try again."
+}
+
+# Reuse an existing Fabae cluster first; otherwise use the newest installed version.
+$postgresInstallation = $installations | Where-Object { $_.IsInitialized } | Select-Object -First 1
+if (-not $postgresInstallation) { $postgresInstallation = $installations[0] }
+
+$pgBin = $postgresInstallation.Bin
+$dataDirectory = $postgresInstallation.DataDirectory
+$postgresqlConf = Join-Path $dataDirectory "postgresql.conf"
+$passwordFile = Join-Path $env:TEMP ("moji-pg-init-" + [guid]::NewGuid().ToString("N") + ".txt")
 if (-not (Test-Path (Join-Path $PSScriptRoot "..\.env"))) {
   throw "Cannot find backend/.env. Create the .env file before running this script."
 }
@@ -96,14 +125,12 @@ try {
   $env:PGPASSWORD = $password
   $databaseEncoding = & (Join-Path $pgBin "psql.exe") -h 127.0.0.1 -p $port -U postgres -d postgres --no-password -tAc "SELECT pg_encoding_to_char(encoding) FROM pg_database WHERE datname = 'moji_utf8'"
   if ($LASTEXITCODE -ne 0) { throw "Could not check the moji_utf8 database encoding." }
-  # psql emits no output when the database does not exist; normalize null before Trim().
-  $databaseEncoding = ([string]$databaseEncoding).Trim()
-  if ($databaseEncoding -and $databaseEncoding -ne "UTF8") {
-    throw "moji_utf8 already exists with a non-UTF8 encoding. No database was modified."
-  }
-  if (-not $databaseEncoding) {
+  # psql emits no output when the database does not exist; test null before calling Trim().
+  if ([string]::IsNullOrWhiteSpace($databaseEncoding)) {
     & (Join-Path $pgBin "createdb.exe") -h 127.0.0.1 -p $port -U postgres --no-password --encoding=UTF8 --template=template0 moji_utf8
     if ($LASTEXITCODE -ne 0) { throw "Could not create the moji_utf8 database." }
+  } elseif ($databaseEncoding.Trim() -ne "UTF8") {
+    throw "moji_utf8 already exists with a non-UTF8 encoding. No database was modified."
   }
 
   $envPath = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot "..\.env"))

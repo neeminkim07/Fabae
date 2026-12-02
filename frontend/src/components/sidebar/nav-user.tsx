@@ -21,11 +21,16 @@ import Logout from "../auth/Logout";
 import { useState } from "react";
 import FriendRequestDialog from "../friendRequest/FriendRequestDialog";
 import ProfileDialog from "../profile/ProfileDialog";
+import { useFriendStore } from "@/stores/useFriendStore";
+import { useNotificationStore } from "@/stores/useNotificationStore";
 
 export function NavUser({ user }: { user: User }) {
   const { isMobile } = useSidebar();
   const [friendRequestOpen, setfriendRequestOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
+  const hasUnreadFriendRequests = useFriendStore((state) => state.unreadFriendRequestIds.length > 0);
+  const hasUnreadNotifications = useNotificationStore((state) => state.unreadCount > 0);
+  const hasUnreadItems = hasUnreadFriendRequests || hasUnreadNotifications;
 
   return (
     <>
@@ -38,15 +43,20 @@ export function NavUser({ user }: { user: User }) {
                   size="lg"
                   className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
                 >
-                  <Avatar className="h-8 w-8 rounded-lg">
-                    <AvatarImage
-                      src={user.avatarUrl}
-                      alt={user.displayName}
-                    />
-                    <AvatarFallback className="rounded-lg">
-                      {user.displayName.charAt(0)}
-                    </AvatarFallback>
-                  </Avatar>
+                  <div className="relative shrink-0">
+                    <Avatar className="h-8 w-8 rounded-lg">
+                      <AvatarImage
+                        src={user.avatarUrl}
+                        alt={user.displayName}
+                      />
+                      <AvatarFallback className="rounded-lg">
+                        {user.displayName.charAt(0)}
+                      </AvatarFallback>
+                    </Avatar>
+                    {hasUnreadItems && (
+                      <span className="absolute -right-1 -top-1 size-3 rounded-full border-2 border-sidebar bg-destructive" />
+                    )}
+                  </div>
                   <div className="grid flex-1 text-left text-sm leading-tight">
                     <span className="truncate font-medium">{user.displayName}</span>
                     <span className="truncate text-xs">{user.username}</span>
@@ -89,7 +99,12 @@ export function NavUser({ user }: { user: User }) {
                   Tài Khoản
                 </DropdownMenuItem>
                 <DropdownMenuItem onClick={() => setfriendRequestOpen(true)}>
-                  <Bell className="text-muted-foreground dark:group-focus:!text-accent-foreground" />
+                  <span className="relative">
+                    <Bell className="text-muted-foreground dark:group-focus:!text-accent-foreground" />
+                    {hasUnreadItems && (
+                      <span className="absolute -right-1 -top-1 size-2.5 rounded-full bg-destructive ring-2 ring-popover" />
+                    )}
+                  </span>
                   Thông Báo
                 </DropdownMenuItem>
               </DropdownMenuGroup>

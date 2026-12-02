@@ -1,5 +1,7 @@
 import { query, withTransaction } from "../libs/db.js";
 import { mapFriendRequest } from "../utils/dbMappers.js";
+import { io } from "../socket/index.js";
+import { sendPushToUser } from "../services/pushService.js";
 
 const friendProfile = (row, prefix) => ({
   _id: String(row[`${prefix}_id`]),
@@ -12,19 +14,29 @@ export const sendFriendRequest = async (req, res) => {
   try {
     const from = req.user._id;
     const to = String(req.body?.to ?? "");
+    if (req.body?.message !== undefined && typeof req.body.message !== "string") {
+      return res.status(400).json({ message: "Lời nhắn phải là văn bản" });
+    }
     const message = req.body?.message?.trim() ?? "";
-    if (!/^\d+$/.test(to) || BigInt(to) <= 0n) return res.status(400).json({ message: "Người nhận không hợp lệ" });
+    if (!/^\d{1,19}$/.test(to) || BigInt(to) <= 0n || BigInt(to) > 9223372036854775807n) return res.status(400).json({ message: "Người nhận không hợp lệ" });
     if (from === to) return res.status(400).json({ message: "Không thể gửi lời mời kết bạn cho chính mình" });
     if (message.length > 300) return res.status(400).json({ message: "Lời nhắn tối đa 300 ký tự" });
 
-    const [userExists, friendship, existingRequest] = await Promise.all([
-      query("SELECT 1 FROM users WHERE id = $1", [to]),
+    const [userExists, friendship, existingRequest, senderResult] = await Promise.all([
+      query("SELECT allow_friend_requests FROM users WHERE id = $1", [to]),
       query(`SELECT 1 FROM friends WHERE user_a = LEAST($1::bigint, $2::bigint)
              AND user_b = GREATEST($1::bigint, $2::bigint)`, [from, to]),
       query(`SELECT 1 FROM friend_requests WHERE (from_user_id = $1 AND to_user_id = $2)
              OR (from_user_id = $2 AND to_user_id = $1)`, [from, to]),
+      query("SELECT id, username, display_name, avatar_url FROM users WHERE id = $1", [from]),
     ]);
     if (!userExists.rowCount) return res.status(404).json({ message: "Người dùng không tồn tại" });
+    if (!userExists.rows[0].allow_friend_requests) return res.status(403).json({ message: "Người dùng hiện không nhận lời mời kết bạn" });
+    const blocked = await query(
+      `SELECT 1 FROM blocked_users WHERE (blocker_id = $1 AND blocked_id = $2)
+       OR (blocker_id = $2 AND blocked_id = $1)`, [from, to],
+    );
+    if (blocked.rowCount) return res.status(403).json({ message: "Không thể gửi lời mời kết bạn cho người dùng này" });
     if (friendship.rowCount) return res.status(400).json({ message: "Hai người đã là bạn bè" });
     if (existingRequest.rowCount) return res.status(400).json({ message: "Đã có lời mời kết bạn đang chờ" });
 
@@ -33,6 +45,22 @@ export const sendFriendRequest = async (req, res) => {
        VALUES ($1, $2, $3) RETURNING *`,
       [from, to, message],
     );
+    const sender = senderResult.rows[0];
+    io.to(`user:${to}`).emit("new-friend-request", {
+      request: mapFriendRequest(result.rows[0]),
+      from: sender ? {
+        _id: String(sender.id),
+        username: sender.username,
+        displayName: sender.display_name,
+        avatarUrl: sender.avatar_url ?? null,
+      } : null,
+    });
+    void sendPushToUser(to, {
+      title: "Lời mời kết bạn mới",
+      body: `${sender?.display_name ?? "Ai đó"} đã gửi lời mời kết bạn cho bạn`,
+      tag: `friend-request-${result.rows[0].id}`,
+      url: "/",
+    }, "friendRequests").catch((error) => console.error("Không gửi được push lời mời kết bạn", error));
     return res.status(201).json({
       message: "Gửi lời mời kết bạn thành công",
       request: mapFriendRequest(result.rows[0]),
@@ -47,13 +75,22 @@ export const sendFriendRequest = async (req, res) => {
 export const acceptFriendRequest = async (req, res) => {
   try {
     const { requestId } = req.params;
-    if (!/^\d+$/.test(requestId)) return res.status(400).json({ message: "ID lời mời không hợp lệ" });
+    if (!/^\d{1,19}$/.test(requestId) || BigInt(requestId) <= 0n || BigInt(requestId) > 9223372036854775807n) return res.status(400).json({ message: "ID lời mời không hợp lệ" });
 
     const newFriend = await withTransaction(async (client) => {
       const found = await client.query("SELECT * FROM friend_requests WHERE id = $1 FOR UPDATE", [requestId]);
       const request = found.rows[0];
       if (!request) return { status: 404 };
       if (String(request.to_user_id) !== req.user._id) return { status: 403 };
+
+      const blocked = await client.query(
+        `SELECT 1 FROM blocked_users WHERE (blocker_id = $1 AND blocked_id = $2)
+         OR (blocker_id = $2 AND blocked_id = $1)`, [request.from_user_id, request.to_user_id],
+      );
+      if (blocked.rowCount) {
+        await client.query("DELETE FROM friend_requests WHERE id = $1", [requestId]);
+        return { status: 409 };
+      }
 
       await client.query(
         `INSERT INTO friends (user_a, user_b)
@@ -66,12 +103,51 @@ export const acceptFriendRequest = async (req, res) => {
         "SELECT id, username, display_name, avatar_url FROM users WHERE id = $1",
         [request.from_user_id],
       );
-      return { profile: profile.rows[0] };
+      const accepter = await client.query(
+        "SELECT id, username, display_name, avatar_url FROM users WHERE id = $1",
+        [request.to_user_id],
+      );
+      const accepterUser = accepter.rows[0];
+      const notificationMessage = `${accepterUser?.display_name ?? "Một người dùng"} đã chấp nhận lời mời kết bạn của bạn`;
+      const notificationResult = await client.query(
+        `INSERT INTO notifications (user_id, actor_id, type, message)
+         VALUES ($1, $2, 'friend_request_accepted', $3)
+         RETURNING id, type, message, read_at, created_at`,
+        [request.from_user_id, request.to_user_id, notificationMessage],
+      );
+      return {
+        profile: profile.rows[0],
+        accepter: accepterUser,
+        requesterId: String(request.from_user_id),
+        notification: notificationResult.rows[0],
+      };
     });
 
     if (newFriend.status === 404) return res.status(404).json({ message: "Không tìm thấy lời mời kết bạn" });
     if (newFriend.status === 403) return res.status(403).json({ message: "Bạn không có quyền chấp nhận lời mời này" });
+    if (newFriend.status === 409) return res.status(409).json({ message: "Không thể chấp nhận lời mời từ người dùng đã bị chặn" });
     const profile = newFriend.profile;
+    io.to(`user:${newFriend.requesterId}`).emit("friend-request-accepted", {
+      notification: {
+        _id: String(newFriend.notification.id),
+        type: newFriend.notification.type,
+        message: newFriend.notification.message,
+        readAt: newFriend.notification.read_at,
+        createdAt: newFriend.notification.created_at,
+        actor: newFriend.accepter ? {
+          _id: String(newFriend.accepter.id),
+          username: newFriend.accepter.username,
+          displayName: newFriend.accepter.display_name,
+          avatarUrl: newFriend.accepter.avatar_url ?? null,
+        } : null,
+      },
+    });
+    void sendPushToUser(newFriend.requesterId, {
+      title: "Lời mời kết bạn được chấp nhận",
+      body: newFriend.notification.message,
+      tag: `friend-accepted-${newFriend.notification.id}`,
+      url: "/",
+    }, "friendActivity").catch((error) => console.error("Không gửi được push chấp nhận kết bạn", error));
     return res.status(200).json({
       message: "Chấp nhận lời mời kết bạn thành công",
       newFriend: profile ? {
@@ -89,12 +165,58 @@ export const acceptFriendRequest = async (req, res) => {
 export const declineFriendRequest = async (req, res) => {
   try {
     const { requestId } = req.params;
-    if (!/^\d+$/.test(requestId)) return res.status(400).json({ message: "ID lời mời không hợp lệ" });
-    const deleted = await query(
-      "DELETE FROM friend_requests WHERE id = $1 AND to_user_id = $2 RETURNING id",
-      [requestId, req.user._id],
-    );
-    if (!deleted.rowCount) return res.status(404).json({ message: "Không tìm thấy lời mời hoặc bạn không có quyền từ chối" });
+    if (!/^\d{1,19}$/.test(requestId) || BigInt(requestId) <= 0n || BigInt(requestId) > 9223372036854775807n) return res.status(400).json({ message: "ID lời mời không hợp lệ" });
+    const declined = await withTransaction(async (client) => {
+      const deleted = await client.query(
+        `DELETE FROM friend_requests
+         WHERE id = $1 AND to_user_id = $2
+         RETURNING from_user_id, to_user_id`,
+        [requestId, req.user._id],
+      );
+      const request = deleted.rows[0];
+      if (!request) return null;
+
+      const [requesterResult, declinerResult] = await Promise.all([
+        client.query("SELECT id, username, display_name, avatar_url FROM users WHERE id = $1", [request.from_user_id]),
+        client.query("SELECT id, username, display_name, avatar_url FROM users WHERE id = $1", [request.to_user_id]),
+      ]);
+      const requester = requesterResult.rows[0];
+      const decliner = declinerResult.rows[0];
+      const message = `${decliner?.display_name ?? "Một người dùng"} đã từ chối lời mời kết bạn của bạn`;
+      const notificationResult = await client.query(
+        `INSERT INTO notifications (user_id, actor_id, type, message)
+         VALUES ($1, $2, 'friend_request_declined', $3)
+         RETURNING id, type, message, read_at, created_at`,
+        [request.from_user_id, request.to_user_id, message],
+      );
+
+      return { requester, decliner, notification: notificationResult.rows[0] };
+    });
+    if (!declined) return res.status(404).json({ message: "Không tìm thấy lời mời hoặc bạn không có quyền từ chối" });
+
+    if (declined.requester) {
+      io.to(`user:${declined.requester.id}`).emit("friend-request-declined", {
+        notification: {
+          _id: String(declined.notification.id),
+          type: declined.notification.type,
+          message: declined.notification.message,
+          readAt: declined.notification.read_at,
+          createdAt: declined.notification.created_at,
+          actor: declined.decliner ? {
+            _id: String(declined.decliner.id),
+            username: declined.decliner.username,
+            displayName: declined.decliner.display_name,
+            avatarUrl: declined.decliner.avatar_url ?? null,
+          } : null,
+        },
+      });
+      void sendPushToUser(String(declined.requester.id), {
+        title: "Lời mời kết bạn bị từ chối",
+        body: declined.notification.message,
+        tag: `friend-declined-${declined.notification.id}`,
+        url: "/",
+      }, "friendActivity").catch((error) => console.error("Không gửi được push từ chối kết bạn", error));
+    }
     return res.sendStatus(204);
   } catch (error) {
     console.error("Lỗi khi từ chối lời mời kết bạn", error);

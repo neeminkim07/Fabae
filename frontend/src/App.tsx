@@ -1,4 +1,4 @@
-import { BrowserRouter, Route, Routes } from "react-router";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router";
 import SignInPage from "./pages/SignInPage";
 import ChatAppPage from "./pages/ChatAppPage";
 import { Toaster } from "sonner";
@@ -8,6 +8,32 @@ import { useThemeStore } from "./stores/useThemeStore";
 import { useEffect } from "react";
 import { useAuthStore } from "./stores/useAuthStore";
 import { useSocketStore } from "./stores/useSocketStore";
+import { pushService } from "./services/pushService";
+import AdminReportsPage from "./pages/AdminReportsPage";
+import AdminAuditLogsPage from "./pages/AdminAuditLogsPage";
+import AdminDashboardPage from "./pages/AdminDashboardPage";
+import AdminUsersPage from "./pages/AdminUsersPage";
+import LibraryPage from "./pages/LibraryPage";
+import { notificationPreferencesService } from "./services/notificationPreferencesService";
+import { useNotificationStore } from "./stores/useNotificationStore";
+import LegalInfoPage from "./pages/LegalInfoPage";
+import ForgotPasswordPage from "./pages/ForgotPasswordPage";
+import ResetPasswordPage from "./pages/ResetPasswordPage";
+
+function AdminReportsRoute() {
+  const { user } = useAuthStore();
+  return user?.role === "admin" ? <AdminReportsPage /> : <Navigate to="/" replace />;
+}
+
+function AdminDashboardRoute() {
+  const { user } = useAuthStore();
+  return user?.role === "admin" ? <AdminDashboardPage /> : <Navigate to="/" replace />;
+}
+
+function AdminUsersRoute() {
+  const { user } = useAuthStore();
+  return user?.role === "admin" ? <AdminUsersPage /> : <Navigate to="/" replace />;
+}
 
 function App() {
   const { isDark, setTheme } = useThemeStore();
@@ -21,9 +47,28 @@ function App() {
   useEffect(() => {
     if (accessToken) {
       connectSocket();
+      void notificationPreferencesService.get()
+        .then((preferences) => useNotificationStore.getState().setPreferences(preferences))
+        .catch((error) => console.warn("Không tải được cài đặt thông báo", error));
     }
 
     return () => disconnectSocket();
+  }, [accessToken]);
+
+  useEffect(() => {
+    if (!accessToken || !("serviceWorker" in navigator)) return;
+    let cancelled = false;
+    const syncPushSubscription = async () => {
+      const registration = await navigator.serviceWorker.getRegistration();
+      const subscription = await registration?.pushManager.getSubscription();
+      if (subscription && !cancelled) {
+        await pushService.syncExistingSubscription(subscription);
+      }
+    };
+    void syncPushSubscription().catch((error) => {
+      console.warn("Không đồng bộ được đăng ký Web Push cho tài khoản hiện tại", error);
+    });
+    return () => { cancelled = true; };
   }, [accessToken]);
 
   return (
@@ -40,6 +85,10 @@ function App() {
             path="/signup"
             element={<SignUpPage />}
           />
+          <Route path="/terms" element={<LegalInfoPage kind="terms" />} />
+          <Route path="/privacy" element={<LegalInfoPage kind="privacy" />} />
+          <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+          <Route path="/reset-password" element={<ResetPasswordPage />} />
 
           {/* protectect routes */}
           <Route element={<ProtectedRoute />}>
@@ -47,6 +96,12 @@ function App() {
               path="/"
               element={<ChatAppPage />}
             />
+            <Route path="/library" element={<LibraryPage />} />
+            <Route path="/admin" element={<AdminDashboardRoute />} />
+            <Route path="/admin/dashboard" element={<AdminDashboardRoute />} />
+            <Route path="/admin/users" element={<AdminUsersRoute />} />
+            <Route path="/admin/reports" element={<AdminReportsRoute />} />
+            <Route path="/admin/audit-logs" element={<AdminAuditLogsPage />} />
           </Route>
         </Routes>
       </BrowserRouter>

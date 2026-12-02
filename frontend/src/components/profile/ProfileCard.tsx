@@ -14,15 +14,13 @@ const ProfileCard = ({ user }: ProfileCardProps) => {
   const { onlineUsers } = useSocketStore();
   if (!user) return;
 
-  if (!user.bio) {
-    user.bio = "Will code for food 💻";
-  }
+  const bio = user.bio || "Will code for food 💻";
 
   const isOnline = onlineUsers.includes(user._id) ? true : false;
 
   return (
-    <Card className="overflow-hidden p-0 h-52 bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500">
-      <CardContent className="mt-20 pb-8 flex flex-col sm:flex-row items-center sm:items-end gap-6">
+    <Card className="overflow-hidden p-0 min-h-60 bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500">
+      <CardContent className="pt-16 pb-6 flex flex-col sm:flex-row items-center sm:items-end gap-4 sm:gap-6">
         <div className="relative">
           <UserAvatar
             type="profile"
@@ -40,9 +38,9 @@ const ProfileCard = ({ user }: ProfileCardProps) => {
             {user.displayName}
           </h1>
 
-          {user.bio && (
+          {bio && (
             <p className="text-white/70 text-sm mt-2 max-w-lg line-clamp-2">
-              {user.bio}
+              {bio}
             </p>
           )}
         </div>

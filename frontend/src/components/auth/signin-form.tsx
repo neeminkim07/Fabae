@@ -9,7 +9,7 @@ import { useAuthStore } from "@/stores/useAuthStore";
 import { useNavigate } from "react-router";
 
 const signInSchema = z.object({
-  username: z.string().min(3, 'Tên đăng nhập phải có ít nhất 3 ký tự'),
+  identifier: z.string().trim().min(3, 'Nhập email hoặc username').max(254, 'Email hoặc username quá dài'),
   password: z.string().min(6, "Mật khẩu ít nhất phải có 6 ký tự")
 });
 
@@ -27,9 +27,10 @@ export function SigninForm({
   });
 
   const onSubmit = async (data: SignInFormValues) => {
-    const {username, password} = data;
-    await signIn(username, password);
-    navigate("/");
+    const {identifier, password} = data;
+    if (await signIn(identifier, password)) {
+      navigate("/");
+    }
   };
 
     return (
@@ -50,15 +51,15 @@ export function SigninForm({
                 </p>
               </div>
 
-              {/*username*/}
+              {/* email or username */}
               <div className="flex flex-col gap-3">
-                <label htmlFor="username" className="block text-sm">
-                  Tên đăng nhập
+                <label htmlFor="identifier" className="block text-sm">
+                  Email hoặc tên đăng nhập
                 </label>
-                <Input type="text" id="username" placeholder="username" {...register("username")}/>
-                {errors.username &&(
+                <Input type="text" id="identifier" autoComplete="username" placeholder="email@example.com hoặc username" {...register("identifier")}/>
+                {errors.identifier &&(
                     <p className="text-destructive text-sm">
-                      {errors.username.message}
+                      {errors.identifier.message}
                     </p>
                   )}
               </div>
@@ -74,6 +75,10 @@ export function SigninForm({
                       {errors.password.message}
                     </p>
                   )}
+              </div>
+
+              <div className="-mt-3 text-right text-sm">
+                <a href="/forgot-password" className="underline underline-offset-4">Quên mật khẩu?</a>
               </div>
 
               {/*nút đăng nhập */}
@@ -98,8 +103,8 @@ export function SigninForm({
         </CardContent>
       </Card>
       <div className="text-xs text-balance px-6 text-center *:[a]:hover:text-primary text-muted-foreground *:[a]:underline *:[a]:underline-offetset-4">
-        Bằng cách tiếp tục, bạn đồng ý với <a href="#">Điều khoản dịch vụ</a>{" "}
-        và <a href="#">Chính sách bảo mật</a> của chúng tôi.
+        Việc sử dụng Fabae tuân theo <a href="/terms">Điều khoản dịch vụ</a>{" "}
+        và <a href="/privacy">Chính sách bảo mật</a>.
       </div>
     </div>
   );

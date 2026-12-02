@@ -5,7 +5,8 @@
   "main": "src/server.js",
   "scripts": {
     "dev": "nodemon src/server.js",
-    "start": "node src/server.js"
+    "start": "node src/server.js",
+    "push:keys": "node scripts/generate-vapid-keys.js"
   },
   "keywords": [],
   "author": "",
@@ -22,7 +23,8 @@
     "multer": "^2.2.0",
     "pg": "^8.23.1",
     "socket.io": "^4.8.3",
-    "swagger-ui-express": "^5.0.1"
+    "swagger-ui-express": "^5.0.1",
+    "web-push": "^4.0.0"
   },
   "devDependencies": {
     "nodemon": "^3.1.14"

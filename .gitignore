@@ -1,6 +1,12 @@
 node_modules/
+__pycache__/
+*.py[cod]
+.venv/
 .env
 !.env.example
+frontend/.env*
+!frontend/.env.example
+backend/uploads/
 jsconfig.json
 
 # REACT

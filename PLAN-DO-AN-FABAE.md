@@ -63,13 +63,13 @@ Quản trị viên không được xem mật khẩu. Quyền admin phải đư�
 | 8 | **Chi tiết trò chuyện** | Tin nhắn realtime, ảnh, emoji, trạng thái gửi/đã xem, chọn thời hạn xem ảnh; quyền truy cập phải kiểm tra theo thành viên. |
 | 9 | **Thông báo** | Lời mời kết bạn, tin nhắn mới, Story; đánh dấu đã đọc và mở đúng nội dung. |
 | 10 | **Camera / tải ảnh** | Xin quyền camera có giải thích, chụp ảnh hoặc chọn file; hiển thị hướng dẫn khi trình duyệt/thiết bị không hỗ trợ camera. |
-| 11 | **Trình chỉnh sửa ảnh** | Canvas xem trước; thêm chữ, emoji, vẽ bằng bút/tẩy, chỉnh độ sáng/tương phản, làm mờ, xoay/cắt, hoàn tác/làm lại. |
+| 11 | **Trình chỉnh sửa ảnh** | Xem trước; thêm chữ/emoji, vẽ bằng bút/tẩy, cọ làm mờ vùng chọn, chỉnh ảnh bằng thuật toán OpenCV, xoay/cắt, hoàn tác/làm lại. |
 | 12 | **Thư viện / Kho lưu trữ** | Ảnh nháp và nội dung người dùng chọn lưu; lọc theo ngày/loại; xem, xóa. Phân biệt rõ ảnh tạm trong chat với ảnh đã lưu. |
 | 13 | **Cài đặt và quyền riêng tư** | Đổi mật khẩu, danh sách phiên/đăng xuất phiên, ai có thể liên hệ/xem Story, chặn người dùng, xóa tài khoản theo quy trình xác nhận. |
 | 14 | **Admin: Bảng điều khiển** | Tổng quan số người dùng, báo cáo đang chờ, nội dung bị gắn cờ; chỉ số tối thiểu, không cần biểu đồ phức tạp. |
 | 15 | **Admin: Kiểm duyệt** | Danh sách báo cáo, xem ngữ cảnh cần thiết, quyết định bỏ qua/ẩn nội dung/cảnh cáo/khóa tài khoản, ghi lý do và lưu lịch sử xử lý. |
 
-**Admin bổ sung nếu còn thời gian:** trang quản lý tài khoản riêng (tìm, lọc, khóa/mở khóa) có thể là tab trong màn hình 14 hoặc 15 để không tăng phạm vi. Không xây một hệ thống admin độc lập.
+**Admin bổ sung:** đã có trang `/admin/users` để tìm tài khoản và khóa/mở khóa; giữ trong cùng khu vực admin, không tách hệ thống quản trị riêng.
 
 ## 5. Luồng nghiệp vụ trọng tâm
 
@@ -77,7 +77,7 @@ Quản trị viên không được xem mật khẩu. Quyền admin phải đư�
 
 1. Người dùng mở camera hoặc chọn một ảnh.
 2. Trình duyệt kiểm tra sơ bộ định dạng/kích thước và tạo bản xem trước.
-3. Người dùng chỉnh sửa trên canvas, xem kết quả, chọn chat và thời hạn xem nếu là ảnh tạm.
+3. Người dùng chọn thao tác chỉnh sửa, xem kết quả trả về từ dịch vụ OpenCV, chọn chat và thời hạn xem nếu là ảnh tạm.
 4. Backend xác thực phiên, kiểm tra quyền gửi vào cuộc trò chuyện, xác minh file và giới hạn tài nguyên.
 5. Backend xử lý/lưu ảnh và tạo bản ghi nội dung ảnh; PostgreSQL lưu chủ sở hữu, đường dẫn, kích thước, thời điểm tạo/hết hạn và conversation.
 6. Socket.IO báo cho thành viên cuộc trò chuyện. Khi hết hạn, backend đánh dấu ảnh hết hạn và chạy tác vụ dọn file theo chính sách.
@@ -113,9 +113,10 @@ Quản trị viên không được xem mật khẩu. Quyền admin phải đư�
 
 ### Cách triển khai phù hợp
 
-- **Trên React:** dùng HTML Canvas API để hiển thị ảnh, lớp chữ/emoji/nét vẽ và cho xem trước tức thời. Lưu trạng thái chỉnh sửa dưới dạng các thao tác/metadata trong phiên; không bắt buộc lưu ảnh sau mỗi lần kéo thanh trượt.
-- **Xuất ảnh:** tạo blob JPEG/PNG/WebP từ canvas khi bấm “Gửi/Lưu”. Giữ ảnh gốc tạm trong trình duyệt cho tới khi người dùng xác nhận.
-- **Trên Node/Express:** kiểm tra và chuẩn hóa ảnh tải lên; có thể dùng `sharp` để giới hạn kích thước, chuyển định dạng, tạo thumbnail và loại metadata EXIF nhạy cảm. Canvas là phần tương tác; `sharp` là tối ưu hóa phía server, không thay thế phần thuật toán cần trình bày.
+- **Trên React:** xây giao diện chọn thao tác, điều chỉnh tham số và xem trước kết quả. Giữ ảnh gốc trong trình duyệt để người dùng có thể đổi hiệu ứng hoặc hoàn tác trước khi gửi.
+- **Dịch vụ Python/OpenCV:** dùng dịch vụ nội bộ với OpenCV/NumPy để giải mã ảnh, áp dụng thuật toán và mã hóa kết quả; dùng Pillow để vẽ chữ Unicode tiếng Việt và emoji/sticker. Nhóm bộ lọc gồm ảnh xám, Gaussian/bilateral blur, làm nét và chỉnh sáng/tương phản/bão hòa. Nhóm minh họa kiến thức môn học gồm HSV/kênh V, histogram, Otsu, erosion/dilation/opening/closing, Canny và contour. Nhóm hình học gồm cắt, xoay và lật ảnh; nét vẽ được ghép bằng `cv2.polylines`/`cv2.circle`; cọ làm mờ vùng dùng mask để ghép kết quả GaussianBlur vào phần được chọn.
+- **Trên Node/Express:** xác thực người dùng, giới hạn kích thước/định dạng, chuyển yêu cầu tới dịch vụ OpenCV chỉ lắng nghe trên loopback, rồi trả ảnh xem trước cho React. Khi người dùng xác nhận gửi, dùng luồng upload hiện có; có thể bổ sung `sharp` để tạo thumbnail/chuẩn hóa metadata sau.
+- **Vẽ chữ/emoji/nét:** giao diện có thể quản lý vị trí và tham số lớp phủ; khi xuất ảnh, backend chuyển các lớp phủ sang thao tác OpenCV tương ứng. Cần font hỗ trợ tiếng Việt và cách ghép ảnh riêng cho emoji.
 - **Bằng chứng học phần:** giải thích công thức/hiệu ứng đã chọn, cho thấy ảnh trước–sau, thông số đầu vào và kết quả. Không chỉ đặt CSS filter lên thẻ ảnh rồi gọi đó là xử lý ảnh.
 - **Phạm vi khuyến nghị:** làm tốt chữ, emoji, vẽ/undo, sáng/tương phản và một kiểu làm mờ. Cắt/xoay là phần bổ sung nếu còn thời gian.
 
@@ -128,8 +129,9 @@ flowchart LR
     U[Trình duyệt: React + TypeScript] -->|HTTPS REST API| E[Express + Node.js]
     U <-->|Socket.IO| E
     E -->|SQL tham số hóa| P[(PostgreSQL)]
+    E -->|ủy quyền xử lý ảnh nội bộ| I[Python + OpenCV]
     E -->|kiểm tra, chuẩn hóa, thumbnail| S[Image storage]
-    U -->|Canvas: chỉnh sửa và xem trước| U
+    U -->|điều khiển editor và xem trước| U
     E --> A[Email reset mật khẩu tùy chọn]
 ```
 
@@ -137,6 +139,7 @@ flowchart LR
 
 - Frontend hiện dùng React, TypeScript, Vite, React Router, Zustand, Axios và Socket.IO client.
 - Backend hiện dùng Express/Node.js, PostgreSQL (`pg`), Socket.IO, bcrypt, JWT, cookie-parser và Cloudinary SDK.
+- Dịch vụ Python/OpenCV là thành phần mới; chỉ Express gọi dịch vụ này, dịch vụ mặc định bind vào `127.0.0.1`.
 - Các chức năng đã có dấu hiệu/tệp triển khai: đăng ký/đăng nhập, chat, bạn bè, hồ sơ và avatar. Kế hoạch là mở rộng và hoàn thiện chúng, không dựng lại từ đầu.
 - Cần rà soát hiện trạng trước khi chốt phạm vi coding: đặc biệt upload ảnh, chính sách phiên, phân quyền theo hội thoại và xử lý lỗi.
 
@@ -165,7 +168,7 @@ Các route dưới đây là nhóm nghiệp vụ tham khảo, không phải cam 
 | Auth | signup, signin, signout, refresh, forgot-password, reset-password |
 | Users/settings | hồ sơ của tôi, sửa hồ sơ, tìm người, đổi mật khẩu, cài đặt riêng tư, chặn/bỏ chặn |
 | Friends | gửi/chấp nhận/từ chối/hủy yêu cầu, danh sách bạn bè |
-| Conversations/messages | danh sách chat, tạo chat, lấy tin nhắn theo trang, gửi text/ảnh, đánh dấu đã xem |
+| Conversations/messages | danh sách chat, tạo chat, lấy tin nhắn theo trang, gửi text/ảnh, xử lý ảnh qua dịch vụ OpenCV, đánh dấu đã xem |
 | Media | upload, lấy metadata, truy cập ảnh sau khi kiểm tra quyền, xóa ảnh của mình |
 | Stories | tạo, danh sách Story được phép xem, đánh dấu đã xem, xóa Story của mình |
 | Notifications | danh sách, đánh dấu đã đọc |
@@ -183,7 +186,7 @@ Socket.IO chỉ nên phát sự kiện đến các room mà người dùng đã 
 | SQL injection | Dùng truy vấn tham số hóa với `pg`; không nối chuỗi input vào SQL. |
 | XSS | Render nội dung người dùng dưới dạng text; làm sạch nội dung rich text nếu có; cấu hình CSP và security headers. |
 | CSRF/CORS | CORS chỉ cho origin frontend cần thiết; credentials cấu hình có chủ đích; token CSRF hoặc chiến lược SameSite phù hợp. CORS không thay thế xác thực. |
-| Upload file độc hại | Giới hạn kích thước/kích thước pixel; kiểm tra chữ ký file và decode ảnh; allowlist định dạng; đổi tên/key ngẫu nhiên; không thực thi/serve SVG tùy tiện; timeout và giới hạn số lần upload. |
+| Upload file độc hại | Giới hạn kích thước/kích thước pixel; kiểm tra chữ ký file và decode ảnh; allowlist định dạng; đổi tên/key ngẫu nhiên; không thực thi/serve SVG tùy tiện; timeout và giới hạn số lần upload. Dịch vụ xử lý ảnh chỉ bind loopback, Express kiểm soát truy cập. |
 | Lộ ảnh riêng tư | Backend xác thực quyền trước khi cấp ảnh hoặc URL ký ngắn hạn; không dùng đường dẫn đoán được; dọn file hết hạn theo lịch. |
 | Lạm dụng admin | Role kiểm tra ở server; tài khoản admin riêng; ghi audit log; xác nhận hành động khóa/ẩn; hạn chế dữ liệu hiển thị. |
 | Lộ bí mật cấu hình | `.env` nằm ngoài Git, có `.env.example` chỉ chứa tên biến; thay khóa đã bị lộ; không gửi API secret về trình duyệt. |
@@ -197,12 +200,12 @@ Socket.IO chỉ nên phát sự kiện đến các room mà người dùng đã 
 - Người dùng không truy cập được trang/API riêng tư khi chưa đăng nhập.
 - Người không thuộc cuộc trò chuyện không lấy được tin nhắn hoặc ảnh bằng cách đổi ID.
 - Đăng ký từ chối email/username trùng và input sai định dạng; lỗi hiển thị dễ hiểu.
-- Chỉnh ảnh hỗ trợ xem trước, undo/redo và xuất ảnh; ảnh xuất được gửi lên và hiển thị lại trong chat.
+- OpenCV xử lý được ảnh xem trước bằng các thuật toán đã chọn; ảnh kết quả gửi lên và hiển thị lại trong chat.
 - Người nhận không được xem ảnh hết hạn qua API thường; tiến trình dọn dẹp có thể chạy lại an toàn.
 - Story chỉ hiện với người nằm trong audience và biến mất khỏi danh sách khi hết hạn.
 - Báo cáo được tạo, admin xử lý được, mọi quyết định xử lý có actor/time/reason.
 - Hệ thống không ghi password, reset token hoặc refresh token có thể sử dụng vào log.
-- Có tài liệu chạy local bằng PostgreSQL, seed dữ liệu demo không nhạy cảm và tài khoản demo riêng.
+- Có tài liệu chạy local bằng PostgreSQL; tạo tài khoản qua form đăng ký hoặc dùng tài khoản local sẵn có. Không cần seed tài khoản riêng.
 
 ## 11. Kế hoạch thực hiện theo giai đoạn
 
@@ -210,8 +213,8 @@ Socket.IO chỉ nên phát sự kiện đến các room mà người dùng đã 
 |---|---|---|
 | 0. Khảo sát và chốt phạm vi | Chạy frontend/backend, lập danh sách chức năng đang hoạt động, kiểm tra schema và các luồng auth/chat/upload. Chốt 15 màn hình, wireframe và acceptance criteria. | Sơ đồ use case, sitemap, backlog MVP; biết phần nào tái sử dụng được. |
 | 1. Nền tảng PERN | Chuẩn hóa cấu hình local, migration/schema, response/error format, auth/session, role và validation. | Có thể đăng ký, đăng nhập, đăng xuất; schema dựng lại được từ đầu. |
-| 2. Luồng xã hội và chat | Hoàn thiện hồ sơ, tìm/kết bạn, chat trực tiếp realtime, phân trang tin nhắn, thông báo tối thiểu. | Hai tài khoản demo kết bạn và nhắn tin được; server kiểm tra quyền hội thoại. |
-| 3. Ảnh và editor | Chọn/chụp ảnh, Canvas editor, xuất ảnh, backend validate/resize, hiển thị ảnh trong chat. | Chụp/tải → chỉnh → gửi → người nhận xem được; có demo trước/sau thuật toán. |
+| 2. Luồng xã hội và chat | Hoàn thiện hồ sơ, tìm/kết bạn, chat trực tiếp realtime, phân trang tin nhắn, thông báo tối thiểu. | Hai tài khoản local kết bạn và nhắn tin được; server kiểm tra quyền hội thoại. |
+| 3. Ảnh và editor | Chọn/chụp ảnh, giao diện editor React, dịch vụ Python/OpenCV, backend validate/resize, hiển thị ảnh trong chat. | Chụp/tải → xử lý bằng OpenCV → gửi → người nhận xem được; có demo trước/sau thuật toán. |
 | 4. Story và thư viện | Audience, thời hạn, thư viện cá nhân, API lọc nội dung hết hạn, tác vụ dọn dẹp. | Story chỉ hiện đúng đối tượng, hết hạn theo quy tắc; phân biệt nội dung lưu và nội dung tạm. |
 | 5. Admin và bảo mật | Báo cáo, hàng đợi moderation, khóa tài khoản, audit log; hoàn thiện rate limit, security headers, upload defense và session revocation. | Người dùng thường không gọi được API admin; có demo xử lý report và bằng chứng kiểm tra bảo mật. |
 | 6. Hoàn thiện đồ án | Kiểm thử luồng chính và lỗi, sửa responsive/accessibility cơ bản, chuẩn bị tài liệu/slide/demo. | Bản demo ổn định, hướng dẫn cài đặt, sơ đồ, test cases và video/ảnh minh họa nếu cần. |
@@ -225,7 +228,7 @@ Socket.IO chỉ nên phát sự kiện đến các room mà người dùng đã 
 - Đăng ký hợp lệ, dữ liệu trùng, mật khẩu không hợp lệ; đăng nhập sai/đúng; đăng xuất và refresh phiên.
 - Gửi/nhận/chấp nhận/từ chối lời mời; chặn người dùng và xác nhận hành vi sau khi chặn.
 - Gửi text/ảnh, người nhận realtime, tải lịch sử theo trang, trạng thái đã xem.
-- Mở editor, thêm chữ/emoji/nét vẽ, chỉnh sáng và blur, undo/redo, xuất và gửi ảnh.
+- Mở editor, áp dụng bộ lọc/chỉnh ảnh bằng OpenCV, xem trước, xuất và gửi ảnh; mở rộng chữ/emoji/nét vẽ sau.
 - Tạo Story, kiểm tra audience, hết hạn; tạo và xử lý report.
 
 ### Kiểm tra bảo mật cơ bản
@@ -244,12 +247,12 @@ Mỗi kiểm thử cần ghi: điều kiện đầu vào, bước chạy, kết 
 - Lý do chọn PERN và sơ đồ frontend/API/database/socket/storage.
 - Luồng React gọi Express API, xác thực, validate, truy vấn SQL tham số hóa và phản hồi.
 - Thiết kế bảng/khóa ngoại/index; luồng realtime Socket.IO.
-- Cài đặt local, biến môi trường, migration/seed và hướng dẫn chạy.
+- Cài đặt local, biến môi trường, migration/schema và hướng dẫn chạy.
 
 ### Xử lý ảnh
 
-- Biểu diễn ảnh và các lớp chỉnh sửa trong Canvas.
-- Mô tả các thao tác đã làm: brightness/contrast, blur, ghép text/emoji, nét vẽ.
+- Luồng ảnh qua giao diện React, Express và dịch vụ Python/OpenCV.
+- Mô tả thuật toán OpenCV đã làm: đổi xám, Gaussian/bilateral blur, sharpening, brightness/contrast, chỉnh bão hòa qua HSV, histogram, Otsu, erosion/dilation/opening/closing, Canny, contour và cọ làm mờ vùng bằng mask.
 - Ảnh gốc, tham số, ảnh kết quả; ảnh hưởng của kích thước/định dạng tới thời gian và dung lượng.
 - Kết quả thử trên một bộ ảnh mẫu; nêu sai số/giới hạn và lý do chọn thuật toán.
 
@@ -264,18 +267,23 @@ Mỗi kiểm thử cần ghi: điều kiện đầu vào, bước chạy, kết 
 
 1. Source code frontend/backend, không chứa secrets.
 2. Tệp `.env.example`, hướng dẫn cài PostgreSQL và chạy local.
-3. Migration/schema và seed data demo an toàn.
+3. Migration/schema; dùng tài khoản local tạo qua form đăng ký để demo, không yêu cầu seed account.
 4. Đặc tả chức năng, sơ đồ use case, sitemap/15 màn hình, kiến trúc và ERD.
 5. Tài liệu mô tả thuật toán xử lý ảnh, ảnh test trước/sau và hướng dẫn demo.
 6. Tài liệu bảo mật gồm threat model, biện pháp đã áp dụng, test cases và giới hạn.
-7. Kịch bản trình diễn ngắn với tài khoản demo: đăng nhập → kết bạn → chỉnh ảnh → gửi chat/Story → báo cáo → admin xử lý.
+7. Kịch bản trình diễn ngắn với hai tài khoản local sẵn có: đăng nhập → kết bạn → chỉnh ảnh → gửi chat/Story → báo cáo → admin xử lý.
 
-## 15. Quyết định cần chốt trước khi bắt đầu code
+**Tài liệu khung đã tạo:** [docs/HO-SO-DO-AN.md](docs/HO-SO-DO-AN.md) gồm use case, sitemap 15 màn hình, ERD tóm tắt, threat model, checklist kiểm thử và kịch bản demo. Checklist chưa được chạy; nhóm cần ghi kết quả và đính kèm bằng chứng trước khi coi là nghiệm thu.
 
-- Story có phải tính năng bắt buộc của phiên bản nộp hay là phần mở rộng sau chat ảnh?
-- Ảnh trong chat mặc định lưu lâu dài hay tự hết hạn? Người gửi/người nhận có thể lưu vào thư viện không?
-- Reset mật khẩu có dùng email thật hay chỉ mô phỏng trong môi trường local/demo?
-- Chọn nơi lưu ảnh cho demo: Cloudinary cấu hình sẵn hay storage local riêng tư; cần thống nhất cách chia sẻ ảnh khi chạy nhiều máy.
+Trang tổng quan admin tại `/admin` đã được bổ sung với số tài khoản, trạng thái khóa, báo cáo đang mở, tin nhắn/người dùng bị báo cáo và Story còn hiệu lực. `/admin/users` cho phép tìm tài khoản và khóa/mở khóa; API giới hạn dữ liệu trả về và yêu cầu role admin phía backend. Schema khởi đầu hiện được đóng gói thành migration có phiên bản và backend áp dụng migration chưa chạy khi khởi động.
+
+## 15. Quyết định phạm vi
+
+- **Đã chốt:** Story nằm trong phạm vi phiên bản nộp; tính năng Story và thư viện đã có trong ứng dụng.
+- **Đã chốt:** ảnh chat mặc định không hết hạn để giữ hành vi hiện tại; người gửi có thể tùy chọn 1 giờ, 24 giờ hoặc 7 ngày. Khi hết hạn, ảnh bị chặn tải và file được dọn định kỳ; nội dung chữ đi kèm vẫn giữ lại. Ảnh đã lưu vào thư viện là bản độc lập, không bị ảnh hưởng.
+- **Đã chốt:** reset mật khẩu mô phỏng trong local/demo bằng liên kết dùng một lần; chưa cấu hình email thật. Khi chạy production, cần tích hợp email sender trước khi bật endpoint yêu cầu reset.
+- **Đã chốt:** ảnh demo lưu trong thư mục local riêng tư `backend/uploads`; API kiểm tra quyền trước khi trả ảnh. Khi triển khai production hoặc chạy nhiều máy, cần chuyển sang storage bền vững dùng chung.
+- **Đã chốt:** dùng các tài khoản local đã có hoặc tự đăng ký trong ứng dụng; không cần tạo tài khoản demo bằng seed script.
 - Có bao nhiêu thành viên và ai phụ trách frontend, backend/database, image editor, security/test/report?
 
-**Đề xuất MVP để bắt đầu:** hoàn thiện tài khoản, bạn bè, chat trực tiếp; thêm gửi ảnh với Canvas editor (text, emoji, bút, brightness/contrast, blur); làm bảo mật upload và phân quyền trước; sau đó mới làm Story, archive và admin moderation.
+**Đề xuất MVP để bắt đầu:** hoàn thiện tài khoản, bạn bè, chat trực tiếp; thêm gửi ảnh với editor dùng dịch vụ Python/OpenCV; làm bảo mật upload và phân quyền trước; sau đó mới làm Story, archive và admin moderation.

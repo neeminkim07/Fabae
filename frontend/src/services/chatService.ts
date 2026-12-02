@@ -9,6 +9,69 @@ interface FetchMessageProps {
 const pageLimit = 50;
 
 export const chatService = {
+  async processMessageImage(
+    file: File,
+    operation: string,
+    brightness = 0,
+    contrast = 1,
+    cropRect?: { x: number; y: number; width: number; height: number },
+    strokes?: Array<{
+      points: Array<{ x: number; y: number }>;
+      color: string;
+      widthRatio: number;
+      mode: "pen" | "eraser" | "blur" | "blur_eraser";
+    }>,
+    textOverlay?: {
+      text: string;
+      color: string;
+      x: number;
+      y: number;
+      sizeRatio: number;
+    },
+    emojiOverlay?: {
+      emoji: string;
+      x: number;
+      y: number;
+      sizeRatio: number;
+    },
+    saturation = 1,
+  ): Promise<Blob> {
+    const formData = new FormData();
+    formData.append("image", file);
+    formData.append("operation", operation);
+    formData.append("brightness", String(brightness));
+    formData.append("contrast", String(contrast));
+    formData.append("saturation", String(saturation));
+    if (cropRect) {
+      formData.append("cropX", String(cropRect.x));
+      formData.append("cropY", String(cropRect.y));
+      formData.append("cropWidth", String(cropRect.width));
+      formData.append("cropHeight", String(cropRect.height));
+    }
+    if (strokes?.length) formData.append("strokes", JSON.stringify(strokes));
+    if (textOverlay) formData.append("textOverlay", JSON.stringify(textOverlay));
+    if (emojiOverlay) formData.append("emojiOverlay", JSON.stringify(emojiOverlay));
+    const res = await api.post("/messages/process-image", formData, {
+      responseType: "blob",
+    });
+    return res.data;
+  },
+
+  async uploadMessageImage(file: File, conversationId: string): Promise<string> {
+    const formData = new FormData();
+    formData.append("image", file);
+    formData.append("conversationId", conversationId);
+    const res = await api.post("/messages/upload-image", formData);
+    return res.data.imgUrl;
+  },
+
+  async fetchMessageImage(source: string): Promise<Blob> {
+    const match = source.match(/^\/(?:api\/messages\/images|uploads)\/([\da-f-]{36}\.(?:jpg|png|webp|gif))$/i);
+    if (!match) throw new Error("Đường dẫn ảnh tin nhắn không hợp lệ");
+    const res = await api.get(`/messages/images/${match[1]}`, { responseType: "blob" });
+    return res.data;
+  },
+
   async fetchConversations(): Promise<ConversationResponse> {
     const res = await api.get("/conversations");
     return res.data;
@@ -26,13 +89,15 @@ export const chatService = {
     recipientId: string,
     content: string = "",
     imgUrl?: string,
-    conversationId?: string
+    conversationId?: string,
+    imageExpirySeconds?: number
   ) {
     const res = await api.post("/messages/direct", {
       recipientId,
       content,
       imgUrl,
       conversationId,
+      imageExpirySeconds,
     });
 
     return res.data.message;
@@ -41,12 +106,14 @@ export const chatService = {
   async sendGroupMessage(
     conversationId: string,
     content: string = "",
-    imgUrl?: string
+    imgUrl?: string,
+    imageExpirySeconds?: number
   ) {
     const res = await api.post("/messages/group", {
       conversationId,
       content,
       imgUrl,
+      imageExpirySeconds,
     });
     return res.data.message;
   },

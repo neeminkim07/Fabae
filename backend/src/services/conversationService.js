@@ -25,9 +25,13 @@ export const getConversationById = async (id) => {
   ]);
 
   const lastRow = lastMessageResult.rows[0];
+  const lastImageExpired = Boolean(lastRow?.image_expires_at
+    && (!lastRow.img_url || new Date(lastRow.image_expires_at).getTime() <= Date.now()));
   const lastMessage = lastRow ? {
     _id: String(lastRow.id),
-    content: lastRow.content,
+    content: lastRow.is_hidden
+      ? "Tin nhắn đã bị quản trị viên ẩn"
+      : lastRow.content ?? (lastImageExpired ? "Ảnh đã hết hạn" : lastRow.img_url ? "📷 Hình ảnh" : null),
     createdAt: lastRow.created_at,
     sender: {
       _id: String(lastRow.sender_id),

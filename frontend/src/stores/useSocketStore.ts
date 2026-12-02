@@ -3,6 +3,10 @@ import { io, type Socket } from "socket.io-client";
 import { useAuthStore } from "./useAuthStore";
 import type { SocketState } from "@/types/store";
 import { useChatStore } from "./useChatStore";
+import { useFriendStore } from "./useFriendStore";
+import { toast } from "sonner";
+import { playNotificationPing } from "@/lib/notificationSound";
+import { useNotificationStore } from "./useNotificationStore";
 
 const baseURL = import.meta.env.VITE_SOCKET_URL;
 
@@ -15,8 +19,18 @@ export const useSocketStore = create<SocketState>((set, get) => ({
 
     if (existingSocket) return; // tránh tạo nhiều socket
 
+    useFriendStore.setState({
+      receivedList: [],
+      sentList: [],
+      unreadFriendRequestIds: [],
+    });
+    useNotificationStore.setState({
+      notifications: [], unreadCount: 0,
+      preferences: { messages: true, friendRequests: true, friendActivity: true, sound: true },
+    });
+
     const socket: Socket = io(baseURL, {
-      auth: { token: accessToken },
+      auth: (callback) => callback({ token: useAuthStore.getState().accessToken ?? accessToken }),
       transports: ["websocket"],
     });
 
@@ -24,6 +38,45 @@ export const useSocketStore = create<SocketState>((set, get) => ({
 
     socket.on("connect", () => {
       console.log("Đã kết nối với socket");
+      void useFriendStore.getState().getAllFriendRequests().catch(() => undefined);
+      void useNotificationStore.getState().loadNotifications().catch(() => undefined);
+    });
+
+    socket.on("disconnect", (reason) => {
+      if (reason !== "io server disconnect") return;
+      set({ socket: null, onlineUsers: [] });
+      useAuthStore.getState().clearState();
+    });
+
+    socket.on("new-friend-request", ({ from }) => {
+      void useFriendStore.getState().getAllFriendRequests().catch(() => undefined);
+      const preferences = useNotificationStore.getState().preferences;
+      if (preferences.friendRequests) {
+        const senderName = from?.displayName ?? "Ai đó";
+        toast.info(`Lời mời kết bạn mới từ ${senderName}`);
+        if (preferences.sound) playNotificationPing();
+      }
+    });
+
+    socket.on("friend-request-accepted", ({ notification }) => {
+      useNotificationStore.getState().addNotification(notification);
+      void useFriendStore.getState().getAllFriendRequests().catch(() => undefined);
+      void useFriendStore.getState().getFriends();
+      const preferences = useNotificationStore.getState().preferences;
+      if (preferences.friendActivity) {
+        toast.success(notification.message);
+        if (preferences.sound) playNotificationPing();
+      }
+    });
+
+    socket.on("friend-request-declined", ({ notification }) => {
+      useNotificationStore.getState().addNotification(notification);
+      void useFriendStore.getState().getAllFriendRequests().catch(() => undefined);
+      const preferences = useNotificationStore.getState().preferences;
+      if (preferences.friendActivity) {
+        toast.info(notification.message);
+        if (preferences.sound) playNotificationPing();
+      }
     });
 
     // online users
@@ -33,30 +86,56 @@ export const useSocketStore = create<SocketState>((set, get) => ({
 
     // new message
     socket.on("new-message", ({ message, conversation, unreadCounts }) => {
-      useChatStore.getState().addMessage(message);
+      const { activeConversationId, upsertConversation, markAsSeen } = useChatStore.getState();
+      const currentUserId = useAuthStore.getState().user?._id;
+      if (!currentUserId || !conversation.participants.some((participant) => participant._id === currentUserId)) {
+        console.warn("Bỏ qua sự kiện tin nhắn không thuộc tài khoản đang đăng nhập");
+        return;
+      }
+      const isIncoming = message.senderId !== currentUserId;
+      const isConversationOpen = activeConversationId === message.conversationId;
 
-      const lastMessage = {
-        _id: conversation.lastMessage._id,
-        content: conversation.lastMessage.content,
-        createdAt: conversation.lastMessage.createdAt,
-        sender: {
-          _id: conversation.lastMessage.senderId,
-          displayName: "",
-          avatarUrl: null,
-        },
-      };
+      useChatStore.getState().addMessage(message);
 
       const updatedConversation = {
         ...conversation,
-        lastMessage,
         unreadCounts,
       };
+      upsertConversation(updatedConversation);
 
-      if (useChatStore.getState().activeConversationId === message.conversationId) {
-        useChatStore.getState().markAsSeen();
+      if (isIncoming && !isConversationOpen && useNotificationStore.getState().preferences.messages) {
+        const sender = conversation.participants.find((participant) => participant._id === message.senderId);
+        const title = conversation.type === "group" && conversation.group?.name
+          ? `${sender?.displayName ?? "Tin nhắn mới"} trong ${conversation.group.name}`
+          : `Tin nhắn mới từ ${sender?.displayName ?? "bạn bè"}`;
+        const description = message.content?.trim() || (message.imgUrl ? "Đã gửi một hình ảnh" : "Bạn có tin nhắn mới");
+        toast.info(title, { description: description.slice(0, 120) });
+        if (useNotificationStore.getState().preferences.sound) playNotificationPing();
       }
 
-      useChatStore.getState().updateConversation(updatedConversation);
+      if (isConversationOpen && isIncoming) markAsSeen();
+    });
+
+    socket.on("message-hidden", ({ conversationId, messageId, conversation }) => {
+      const currentUserId = useAuthStore.getState().user?._id;
+      if (!currentUserId || !conversation?.participants.some((participant) => participant._id === currentUserId)) return;
+      useChatStore.setState((state) => {
+        const stored = state.messages[conversationId];
+        return {
+          conversations: state.conversations.map((item) => item._id === conversationId ? conversation : item),
+          ...(stored ? {
+            messages: {
+              ...state.messages,
+              [conversationId]: {
+                ...stored,
+                items: stored.items.map((message) => message._id === messageId
+                  ? { ...message, content: "Tin nhắn đã bị quản trị viên ẩn", imgUrl: null }
+                  : message),
+              },
+            },
+          } : {}),
+        };
+      });
     });
 
     // read message
@@ -74,6 +153,8 @@ export const useSocketStore = create<SocketState>((set, get) => ({
 
     // new group chat
     socket.on("new-group", (conversation) => {
+      const currentUserId = useAuthStore.getState().user?._id;
+      if (!currentUserId || !conversation.participants.some((participant) => participant._id === currentUserId)) return;
       useChatStore.getState().addConvo(conversation);
       socket.emit("join-conversation", conversation._id);
     });
@@ -82,7 +163,9 @@ export const useSocketStore = create<SocketState>((set, get) => ({
     const socket = get().socket;
     if (socket) {
       socket.disconnect();
-      set({ socket: null });
+      set({ socket: null, onlineUsers: [] });
+    } else {
+      set({ onlineUsers: [] });
     }
   },
 }));

@@ -1,15 +1,20 @@
 import { withTransaction } from "../libs/db.js";
 import { getConversationById } from "../services/conversationService.js";
+import { sendPushToUser } from "../services/pushService.js";
 import { mapMessage } from "./dbMappers.js";
 
-export const createAndUpdateMessage = async ({ conversationId, senderId, content, imgUrl = null }) => {
+export const createAndUpdateMessage = async ({ conversationId, senderId, content, imgUrl = null, imageExpirySeconds = null }) => {
   const message = await withTransaction(async (client) => {
     const inserted = await client.query(
-      `INSERT INTO messages (conversation_id, sender_id, content, img_url)
-       VALUES ($1, $2, $3, $4) RETURNING *`,
-      [conversationId, senderId, content, imgUrl],
+      `INSERT INTO messages (conversation_id, sender_id, content, img_url, image_expires_at)
+       VALUES ($1, $2, $3, $4,
+         CASE WHEN $5::integer IS NULL THEN NULL
+           ELSE NOW() + ($5::integer * INTERVAL '1 second') END
+       ) RETURNING *`,
+      [conversationId, senderId, content, imgUrl, imageExpirySeconds],
     );
     const row = inserted.rows[0];
+    const conversationPreview = content?.trim() || (imgUrl ? "📷 Hình ảnh" : null);
     await client.query(
       `UPDATE conversations c SET
          last_message_id = $2,
@@ -25,7 +30,7 @@ export const createAndUpdateMessage = async ({ conversationId, senderId, content
          ), '{}'::jsonb),
          updated_at = NOW()
        WHERE c.id = $1`,
-      [conversationId, row.id, content, senderId, row.created_at],
+      [conversationId, row.id, conversationPreview, senderId, row.created_at],
     );
     return mapMessage(row);
   });
@@ -35,13 +40,32 @@ export const createAndUpdateMessage = async ({ conversationId, senderId, content
 };
 
 export const emitNewMessage = (io, message, conversation) => {
-  io.to(conversation._id).emit("new-message", {
+  const rooms = [
+    `conversation:${conversation._id}`,
+    ...conversation.participants.map((participant) => `user:${participant._id}`),
+  ];
+  let recipients = io.to(rooms[0]);
+  for (const room of rooms.slice(1)) recipients = recipients.to(room);
+
+  recipients.emit("new-message", {
     message,
-    conversation: {
-      _id: conversation._id,
-      lastMessage: conversation.lastMessage,
-      lastMessageAt: conversation.lastMessageAt,
-    },
+    conversation,
     unreadCounts: conversation.unreadCounts,
   });
+
+  const sender = conversation.participants.find((participant) => participant._id === message.senderId);
+  const senderName = sender?.displayName ?? "Bạn bè";
+  const title = conversation.type === "group" && conversation.group?.name
+    ? `${senderName} trong ${conversation.group.name}`
+    : `Tin nhắn mới từ ${senderName}`;
+  const body = message.content?.trim() || (message.imgUrl ? "Đã gửi một hình ảnh" : "Bạn có tin nhắn mới");
+  for (const participant of conversation.participants) {
+    if (participant._id === message.senderId) continue;
+    void sendPushToUser(participant._id, {
+      title,
+      body: body.slice(0, 120),
+      tag: `message-${message._id}`,
+      url: `/?conversation=${encodeURIComponent(conversation._id)}`,
+    }, "messages").catch((error) => console.error("Không gửi được push cho tin nhắn", error));
+  }
 };

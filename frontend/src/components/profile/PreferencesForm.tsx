@@ -1,4 +1,4 @@
-import { Sun, Moon } from "lucide-react";
+import { Sun, Moon, BellRing, MessageCircle, UserRoundPlus, UsersRound, Volume2 } from "lucide-react";
 import {
   Card,
   CardHeader,
@@ -9,15 +9,64 @@ import {
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { useThemeStore } from "@/stores/useThemeStore";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
+import { notificationPreferencesService, type NotificationPreferences } from "@/services/notificationPreferencesService";
+import { useNotificationStore } from "@/stores/useNotificationStore";
+import { privacyService, type PrivacySettings } from "@/services/privacyService";
+import { useSocketStore } from "@/stores/useSocketStore";
 
 const PreferencesForm = () => {
   const { isDark, toggleTheme } = useThemeStore();
 
-  //   các bạn cần handle logic setOnlineStatus
-  const [onlineStatus, setOnlineStatus] = useState(false);
+  const [privacy, setPrivacy] = useState<PrivacySettings>({ storyVisibility: "friends", allowFriendRequests: true, showOnlineStatus: true });
+  const [loadingPrivacy, setLoadingPrivacy] = useState(true);
+  const [savingOnlineStatus, setSavingOnlineStatus] = useState(false);
+  const { preferences, setPreferences } = useNotificationStore();
+  const [loadingNotifications, setLoadingNotifications] = useState(true);
+  const [savingNotifications, setSavingNotifications] = useState(false);
+
+  useEffect(() => {
+    void notificationPreferencesService.get()
+      .then(setPreferences)
+      .catch(() => toast.error("Không tải được tùy chỉnh thông báo"))
+      .finally(() => setLoadingNotifications(false));
+  }, [setPreferences]);
+
+  useEffect(() => {
+    void privacyService.get()
+      .then(setPrivacy)
+      .catch(() => toast.error("Không tải được trạng thái online"))
+      .finally(() => setLoadingPrivacy(false));
+  }, []);
+
+  const updateOnlineStatus = async (showOnlineStatus: boolean) => {
+    setSavingOnlineStatus(true);
+    try {
+      setPrivacy(await privacyService.update({ showOnlineStatus }));
+      useSocketStore.getState().socket?.emit("refresh-online-visibility");
+      toast.success(showOnlineStatus ? "Người khác có thể thấy bạn đang online" : "Đã ẩn trạng thái online");
+    } catch {
+      toast.error("Không lưu được trạng thái online");
+    } finally {
+      setSavingOnlineStatus(false);
+    }
+  };
+
+  const updateNotificationPreference = async (patch: Partial<NotificationPreferences>) => {
+    setSavingNotifications(true);
+    try {
+      setPreferences(await notificationPreferencesService.update(patch));
+      toast.success("Đã lưu tùy chỉnh thông báo");
+    } catch {
+      toast.error("Không lưu được tùy chỉnh thông báo");
+    } finally {
+      setSavingNotifications(false);
+    }
+  };
 
   return (
+    <div className="space-y-4">
     <Card className="glass-strong border-border/30">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
@@ -68,13 +117,39 @@ const PreferencesForm = () => {
           </div>
           <Switch
             id="online-status"
-            checked={onlineStatus}
-            onCheckedChange={setOnlineStatus}
+            checked={privacy.showOnlineStatus}
+            disabled={loadingPrivacy || savingOnlineStatus}
+            onCheckedChange={(checked) => void updateOnlineStatus(checked)}
             className="data-[state=checked]:bg-primary-glow"
           />
         </div>
       </CardContent>
     </Card>
+    <Card className="glass-strong border-border/30">
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2"><BellRing className="size-5 text-primary" />Tùy chỉnh thông báo</CardTitle>
+        <CardDescription>Bật hoặc tắt banner và thông báo trình duyệt theo từng hoạt động. Chấm chưa đọc trong ứng dụng vẫn được lưu.</CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-5">
+        <div className="flex items-center justify-between gap-4">
+          <div className="flex items-start gap-3"><MessageCircle className="mt-0.5 size-4 text-muted-foreground" /><div><Label htmlFor="notify-messages">Tin nhắn mới</Label><p className="text-sm text-muted-foreground">Thông báo khi có tin nhắn đến cuộc trò chuyện đang đóng.</p></div></div>
+          <Switch id="notify-messages" checked={preferences.messages} disabled={loadingNotifications || savingNotifications} onCheckedChange={(checked) => void updateNotificationPreference({ messages: checked })} />
+        </div>
+        <div className="flex items-center justify-between gap-4">
+          <div className="flex items-start gap-3"><UserRoundPlus className="mt-0.5 size-4 text-muted-foreground" /><div><Label htmlFor="notify-friend-requests">Lời mời kết bạn</Label><p className="text-sm text-muted-foreground">Thông báo khi có lời mời mới.</p></div></div>
+          <Switch id="notify-friend-requests" checked={preferences.friendRequests} disabled={loadingNotifications || savingNotifications} onCheckedChange={(checked) => void updateNotificationPreference({ friendRequests: checked })} />
+        </div>
+        <div className="flex items-center justify-between gap-4">
+          <div className="flex items-start gap-3"><UsersRound className="mt-0.5 size-4 text-muted-foreground" /><div><Label htmlFor="notify-friend-activity">Hoạt động kết bạn</Label><p className="text-sm text-muted-foreground">Thông báo khi lời mời được chấp nhận hoặc từ chối.</p></div></div>
+          <Switch id="notify-friend-activity" checked={preferences.friendActivity} disabled={loadingNotifications || savingNotifications} onCheckedChange={(checked) => void updateNotificationPreference({ friendActivity: checked })} />
+        </div>
+        <div className="flex items-center justify-between gap-4">
+          <div className="flex items-start gap-3"><Volume2 className="mt-0.5 size-4 text-muted-foreground" /><div><Label htmlFor="notify-sound">Âm báo</Label><p className="text-sm text-muted-foreground">Phát tiếng ping khi hiện thông báo trong ứng dụng.</p></div></div>
+          <Switch id="notify-sound" checked={preferences.sound} disabled={loadingNotifications || savingNotifications} onCheckedChange={(checked) => void updateNotificationPreference({ sound: checked })} />
+        </div>
+      </CardContent>
+    </Card>
+    </div>
   );
 };
 

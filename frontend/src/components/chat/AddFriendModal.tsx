@@ -13,6 +13,7 @@ import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import SearchForm from "@/components/addFriendModal/SearchForm";
 import SendFriendRequestForm from "@/components/addFriendModal/SendFriendRequestForm";
+import { useAuthStore } from "@/stores/useAuthStore";
 
 export interface IFormValues {
   username: string;
@@ -24,6 +25,7 @@ const AddFriendModal = () => {
   const [searchUser, setSearchUser] = useState<User>();
   const [searchedUsername, setSearchedUsername] = useState("");
   const { loading, searchByUsername, addFriend } = useFriendStore();
+  const currentUser = useAuthStore((state) => state.user);
 
   const {
     register,
@@ -46,11 +48,12 @@ const AddFriendModal = () => {
 
     try {
       const foundUser = await searchByUsername(username);
-      if (foundUser) {
+      if (foundUser && foundUser._id !== currentUser?._id) {
         setIsFound(true);
         setSearchUser(foundUser);
       } else {
         setIsFound(false);
+        setSearchUser(undefined);
       }
     } catch (error) {
       console.error(error);
@@ -68,6 +71,8 @@ const AddFriendModal = () => {
       handleCancel();
     } catch (error) {
       console.error("Lỗi xảy ra khi gửi request từ form", error);
+      const message = (error as { response?: { data?: { message?: string } } }).response?.data?.message;
+      toast.error(message ?? "Không thể gửi lời mời kết bạn. Hãy thử lại.");
     }
   });
 
@@ -75,6 +80,7 @@ const AddFriendModal = () => {
     reset();
     setSearchedUsername("");
     setIsFound(null);
+    setSearchUser(undefined);
   };
 
   return (

@@ -21,22 +21,24 @@ export const useAuthStore = create<AuthState>()(
       clearState: () => {
         set({ accessToken: null, user: null, loading: false });
         useChatStore.getState().reset();
-        localStorage.clear();
-        sessionStorage.clear();
+        localStorage.removeItem("auth-storage");
+        localStorage.removeItem("chat-storage");
       },
-      signUp: async (username, password, email, firstName, lastName) => {
+      signUp: async (username, password, email, firstName, lastName, acceptedTerms) => {
         try {
           set({ loading: true });
 
           //  gọi api
-          await authService.signUp(username, password, email, firstName, lastName);
+          await authService.signUp(username, password, email, firstName, lastName, acceptedTerms);
 
           toast.success(
             "Đăng ký thành công! Bạn sẽ được chuyển sang trang đăng nhập."
           );
+          return true;
         } catch (error) {
           console.error(error);
           toast.error("Đăng ký không thành công");
+          return false;
         } finally {
           set({ loading: false });
         }
@@ -50,24 +52,28 @@ export const useAuthStore = create<AuthState>()(
           get().setAccessToken(accessToken);
 
           await get().fetchMe();
-          useChatStore.getState().fetchConversations();
+          if (!get().user) return false;
 
           toast.success("Chào mừng bạn quay lại với Fabae 🎉");
+          return true;
         } catch (error) {
           console.error(error);
           toast.error("Đăng nhập không thành công!");
+          get().clearState();
+          return false;
         } finally {
           set({ loading: false });
         }
       },
       signOut: async () => {
         try {
-          get().clearState();
           await authService.signOut();
           toast.success("Logout thành công!");
         } catch (error) {
           console.error(error);
           toast.error("Lỗi xảy ra khi logout. Hãy thử lại!");
+        } finally {
+          get().clearState();
         }
       },
       fetchMe: async () => {
@@ -87,14 +93,11 @@ export const useAuthStore = create<AuthState>()(
       refresh: async () => {
         try {
           set({ loading: true });
-          const { user, fetchMe, setAccessToken } = get();
+          const { fetchMe, setAccessToken } = get();
           const accessToken = await authService.refresh();
 
           setAccessToken(accessToken);
-
-          if (!user) {
-            await fetchMe();
-          }
+          await fetchMe();
         } catch (error) {
           console.error(error);
           toast.error("Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại!");

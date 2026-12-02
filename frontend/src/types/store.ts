@@ -1,6 +1,7 @@
 import type { Socket } from "socket.io-client";
 import type { Conversation, Message } from "./chat";
-import type { Friend, FriendRequest, User } from "./user";
+import type { AppNotification, Friend, FriendRequest, User } from "./user";
+import type { NotificationPreferences } from "@/services/notificationPreferencesService";
 
 export interface AuthState {
   accessToken: string | null;
@@ -15,9 +16,10 @@ export interface AuthState {
     password: string,
     email: string,
     firstName: string,
-    lastName: string
-  ) => Promise<void>;
-  signIn: (username: string, password: string) => Promise<void>;
+    lastName: string,
+    acceptedTerms: boolean
+  ) => Promise<boolean>;
+  signIn: (username: string, password: string) => Promise<boolean>;
   signOut: () => Promise<void>;
   fetchMe: () => Promise<void>;
   refresh: () => Promise<void>;
@@ -31,6 +33,7 @@ export interface ThemeState {
 
 export interface ChatState {
   conversations: Conversation[];
+  ownerUserId: string | null;
   messages: Record<
     string,
     {
@@ -51,17 +54,20 @@ export interface ChatState {
   sendDirectMessage: (
     recipientId: string,
     content: string,
-    imgUrl?: string
+    imgUrl?: string,
+    imageExpirySeconds?: number
   ) => Promise<void>;
   sendGroupMessage: (
     conversationId: string,
     content: string,
-    imgUrl?: string
+    imgUrl?: string,
+    imageExpirySeconds?: number
   ) => Promise<void>;
   // add message
   addMessage: (message: Message) => Promise<void>;
   // update convo
   updateConversation: (conversation: Partial<Conversation> & { _id: string }) => void;
+  upsertConversation: (conversation: Conversation) => void;
   markAsSeen: () => Promise<void>;
   addConvo: (convo: Conversation) => void;
   createConversation: (
@@ -83,12 +89,24 @@ export interface FriendState {
   loading: boolean;
   receivedList: FriendRequest[];
   sentList: FriendRequest[];
+  unreadFriendRequestIds: string[];
   searchByUsername: (username: string) => Promise<User | null>;
   addFriend: (to: string, message?: string) => Promise<string>;
   getAllFriendRequests: () => Promise<void>;
+  markFriendRequestsRead: () => void;
   acceptRequest: (requestId: string) => Promise<void>;
   declineRequest: (requestId: string) => Promise<void>;
   getFriends: () => Promise<void>;
+}
+
+export interface NotificationState {
+  notifications: AppNotification[];
+  unreadCount: number;
+  preferences: NotificationPreferences;
+  setPreferences: (preferences: NotificationPreferences) => void;
+  loadNotifications: () => Promise<void>;
+  markNotificationsRead: () => Promise<void>;
+  addNotification: (notification: AppNotification) => void;
 }
 
 export interface UserState {

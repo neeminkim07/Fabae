@@ -50,6 +50,8 @@ export interface Message {
   senderId: string;
   content: string | null;
   imgUrl?: string | null;
+  imageExpiresAt?: string | null;
+  imageExpired?: boolean;
   updatedAt?: string | null;
   createdAt: string;
   isOwn?: boolean;

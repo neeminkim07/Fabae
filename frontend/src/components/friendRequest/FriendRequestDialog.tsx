@@ -9,6 +9,9 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useFriendStore } from "@/stores/useFriendStore";
 import SentRequests from "./SentRequests";
 import ReceivedRequests from "./ReceivedRequests";
+import NotificationList from "./NotificationList";
+import { useNotificationStore } from "@/stores/useNotificationStore";
+import BrowserNotificationControl from "./BrowserNotificationControl";
 
 interface FriendRequestDialogProps {
   open: boolean;
@@ -17,19 +20,34 @@ interface FriendRequestDialogProps {
 
 const FriendRequestDialog = ({ open, setOpen }: FriendRequestDialogProps) => {
   const [tab, setTab] = useState("received");
-  const { getAllFriendRequests } = useFriendStore();
+  const { getAllFriendRequests, markFriendRequestsRead } = useFriendStore();
+  const { loadNotifications, markNotificationsRead } = useNotificationStore();
 
   useEffect(() => {
     const loadRequest = async () => {
       try {
-        await getAllFriendRequests();
+        await Promise.all([getAllFriendRequests(), loadNotifications()]);
+        markFriendRequestsRead();
       } catch (error) {
         console.error("Lỗi xảy ra khi load requests", error);
       }
     };
 
-    loadRequest();
-  }, []);
+    if (open) loadRequest();
+  }, [open, getAllFriendRequests, markFriendRequestsRead, loadNotifications]);
+
+  useEffect(() => {
+    if (!open || tab !== "activity") return;
+    const markActivitySeen = async () => {
+      try {
+        await loadNotifications();
+        await markNotificationsRead();
+      } catch (error) {
+        console.error("Lỗi xảy ra khi đánh dấu thông báo đã đọc", error);
+      }
+    };
+    void markActivitySeen();
+  }, [open, tab, loadNotifications, markNotificationsRead]);
 
   return (
     <Dialog
@@ -37,17 +55,19 @@ const FriendRequestDialog = ({ open, setOpen }: FriendRequestDialogProps) => {
       onOpenChange={setOpen}
     >
       <DialogContent className="sm:max-w-lg">
-        <DialogHeader>
-          <DialogTitle>Lời mời kết bạn</DialogTitle>
+        <DialogHeader className="pr-8 sm:flex-row sm:items-center sm:justify-between">
+          <DialogTitle>Thông báo</DialogTitle>
+          <BrowserNotificationControl />
         </DialogHeader>
         <Tabs
           value={tab}
           onValueChange={setTab}
           className="w-full"
         >
-          <TabsList className="grid w-full grid-cols-2">
+          <TabsList className="grid w-full grid-cols-3">
             <TabsTrigger value="received">Đã nhận</TabsTrigger>
             <TabsTrigger value="sent">Đã gửi</TabsTrigger>
+            <TabsTrigger value="activity">Hoạt động</TabsTrigger>
           </TabsList>
 
           <TabsContent value="received">
@@ -56,6 +76,10 @@ const FriendRequestDialog = ({ open, setOpen }: FriendRequestDialogProps) => {
 
           <TabsContent value="sent">
             <SentRequests />
+          </TabsContent>
+
+          <TabsContent value="activity">
+            <NotificationList />
           </TabsContent>
         </Tabs>
       </DialogContent>

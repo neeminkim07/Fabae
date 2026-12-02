@@ -6,20 +6,31 @@ export const authService = {
         password: string,
         email: string,
         firstName: string,
-        lastName: string
+        lastName: string,
+        acceptedTerms: boolean,
     ) => {
         const res = await api.post(
             "/auth/signup",
-            { username, password, email, firstName, lastName },
+            { username, password, email, firstName, lastName, acceptedTerms },
             { withCredentials: true }
         );
 
         return res.data;
     },
 
-    signIn: async (username: string, password: string) => {
-        const res =await api.post("auth/signin", {username, password}, {withCredentials: true});
+    signIn: async (identifier: string, password: string) => {
+        const res =await api.post("/auth/signin", {identifier, password}, {withCredentials: true});
         return res.data; //access token
+    },
+
+    requestPasswordReset: async (email: string) => {
+        const res = await api.post("/auth/forgot-password", { email });
+        return res.data as { message: string; developmentResetUrl?: string };
+    },
+
+    resetPassword: async (token: string, newPassword: string) => {
+        const res = await api.post("/auth/reset-password", { token, newPassword });
+        return res.data as { message: string };
     },
 
     signOut: async () => {

@@ -20,6 +20,7 @@ api.interceptors.request.use((config) =>{
 // tự động gọi refresh api khi access token hết hạn
 api.interceptors.response.use((res) => res, async (error) =>{
     const originalRequest = error.config;
+    if (!originalRequest) return Promise.reject(error);
 
     // những api ko cần check
     if(originalRequest.url.includes("/auth/signin") || 
@@ -29,12 +30,9 @@ api.interceptors.response.use((res) => res, async (error) =>{
     return Promise.reject(error);
 }
 
-    originalRequest._retryCount = originalRequest._retryCount || 0;
-
-    if(error.response?.status === 403 && originalRequest._retryCount < 4) {
-        originalRequest._retryCount += 1;
-        
-        console.log("refresh", originalRequest._retryCount);
+    const hasAccessToken = Boolean(originalRequest.headers?.Authorization);
+    if(error.response?.status === 403 && hasAccessToken && !originalRequest._authRetry) {
+        originalRequest._authRetry = true;
 
         try {
             const res = await api.post("/auth/refresh", {withCredentials: true});
@@ -42,6 +40,7 @@ api.interceptors.response.use((res) => res, async (error) =>{
 
             useAuthStore.getState().setAccessToken(newAccessToken);
 
+            originalRequest.headers = originalRequest.headers ?? {};
             originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
             return api(originalRequest);
 

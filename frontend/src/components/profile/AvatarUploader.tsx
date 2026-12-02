@@ -2,6 +2,7 @@ import { useUserStore } from "@/stores/useUserStore";
 import { useRef } from "react";
 import { Button } from "../ui/button";
 import { Camera } from "lucide-react";
+import { toast } from "sonner";
 
 const AvatarUploader = () => {
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -13,7 +14,16 @@ const AvatarUploader = () => {
 
   const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    e.target.value = "";
     if (!file) {
+      return;
+    }
+    if (!["image/jpeg", "image/png", "image/webp", "image/gif"].includes(file.type)) {
+      toast.error("Chỉ hỗ trợ ảnh JPEG, PNG, WebP hoặc GIF.");
+      return;
+    }
+    if (file.size > 1024 * 1024) {
+      toast.error("Ảnh đại diện tối đa 1 MB.");
       return;
     }
 
@@ -37,6 +47,7 @@ const AvatarUploader = () => {
 
       <input
         type="file"
+        accept="image/jpeg,image/png,image/webp,image/gif"
         hidden
         ref={fileInputRef}
         onChange={handleUpload}

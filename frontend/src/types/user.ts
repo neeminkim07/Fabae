@@ -2,6 +2,7 @@ export interface User {
   _id: string;
   username: string;
   email: string;
+  role?: "user" | "admin";
   displayName: string;
   avatarUrl?: string;
   bio?: string;
@@ -34,4 +35,18 @@ export interface FriendRequest {
   message: string;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface AppNotification {
+  _id: string;
+  type: string;
+  message: string;
+  readAt: string | null;
+  createdAt: string;
+  actor?: {
+    _id: string;
+    username: string;
+    displayName: string;
+    avatarUrl?: string;
+  } | null;
 }

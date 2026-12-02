@@ -1,6 +1,9 @@
 import { query } from "../libs/db.js";
 
-const validId = (id) => /^\d+$/.test(String(id ?? "")) && BigInt(id) > 0n;
+const validId = (id) => {
+  const value = String(id ?? "");
+  return /^\d{1,19}$/.test(value) && BigInt(value) > 0n && BigInt(value) <= 9223372036854775807n;
+};
 
 export const checkFriendship = async (req, res, next) => {
   try {
@@ -10,7 +13,10 @@ export const checkFriendship = async (req, res, next) => {
       ? [req.body.recipientId]
       : Array.isArray(memberIds) ? memberIds : [];
 
-    if (!requestedIds.length || requestedIds.some((id) => !validId(id))) {
+    if (!requestedIds.length || requestedIds.length > 50) {
+      return res.status(400).json({ message: "Danh sách thành viên không hợp lệ (tối đa 50 người)" });
+    }
+    if (requestedIds.some((id) => !validId(id))) {
       return res.status(400).json({ message: "Cần cung cấp ID người nhận hợp lệ" });
     }
     if (requestedIds.some((id) => String(id) === me)) {
@@ -22,6 +28,11 @@ export const checkFriendship = async (req, res, next) => {
     }
 
     for (const id of uniqueIds) {
+      const blocked = await query(
+        `SELECT 1 FROM blocked_users WHERE (blocker_id = $1 AND blocked_id = $2)
+         OR (blocker_id = $2 AND blocked_id = $1)`, [me, id],
+      );
+      if (blocked.rowCount) return res.status(403).json({ message: "Không thể trò chuyện với người dùng này" });
       const result = await query(
         `SELECT 1 FROM friends
          WHERE user_a = LEAST($1::bigint, $2::bigint)

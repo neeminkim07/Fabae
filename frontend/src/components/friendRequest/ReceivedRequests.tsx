@@ -20,6 +20,7 @@ const ReceivedRequests = () => {
       toast.success("Đã đồng ý kết bạn thành công");
     } catch (error) {
       console.error(error);
+      toast.error("Không thể chấp nhận lời mời. Hãy thử lại.");
     }
   };
 
@@ -29,6 +30,7 @@ const ReceivedRequests = () => {
       toast.info("Đã từ chối kết bạn");
     } catch (error) {
       console.error(error);
+      toast.error("Không thể từ chối lời mời. Hãy thử lại.");
     }
   };
 

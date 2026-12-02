@@ -3,16 +3,14 @@ import { useEffect, useState } from "react";
 import { Navigate, Outlet } from "react-router";
 
 const ProtectedRoute = () => {
-    const {accessToken, user, loading, refresh, fetchMe} = useAuthStore();
+    const {accessToken, loading, refresh, fetchMe} = useAuthStore();
     const [starting, setStarting] = useState(true);
 
     const init = async () => {
-        //có thể xảy ra khi refresh trang
-        if(!accessToken){
+        const current = useAuthStore.getState();
+        if(!current.accessToken){
             await refresh();
-        }
-
-        if(accessToken && !user) {
+        } else {
             await fetchMe();
         }
 
@@ -21,7 +19,7 @@ const ProtectedRoute = () => {
 
     useEffect(() => {
         init();
-    }, []); 
+    }, []);
 
     if(starting || loading) {
         return (

@@ -9,6 +9,7 @@ export const useChatStore = create<ChatState>()(
   persist(
     (set, get) => ({
       conversations: [],
+      ownerUserId: null,
       messages: {},
       activeConversationId: null,
       convoLoading: false, // convo loading
@@ -19,6 +20,7 @@ export const useChatStore = create<ChatState>()(
       reset: () => {
         set({
           conversations: [],
+          ownerUserId: null,
           messages: {},
           activeConversationId: null,
           convoLoading: false,
@@ -26,11 +28,15 @@ export const useChatStore = create<ChatState>()(
         });
       },
       fetchConversations: async () => {
+        const ownerUserId = useAuthStore.getState().user?._id ?? null;
         try {
           set({ convoLoading: true });
           const { conversations } = await chatService.fetchConversations();
-
-          set({ conversations, convoLoading: false });
+          if (useAuthStore.getState().user?._id !== ownerUserId) {
+            set({ convoLoading: false });
+            return;
+          }
+          set({ conversations, ownerUserId, convoLoading: false });
         } catch (error) {
           console.error("Lỗi xảy ra khi fetchConversations:", error);
           set({ convoLoading: false });
@@ -84,14 +90,15 @@ export const useChatStore = create<ChatState>()(
           set({ messageLoading: false });
         }
       },
-      sendDirectMessage: async (recipientId, content, imgUrl) => {
+      sendDirectMessage: async (recipientId, content, imgUrl, imageExpirySeconds) => {
         try {
           const { activeConversationId } = get();
           await chatService.sendDirectMessage(
             recipientId,
             content,
             imgUrl,
-            activeConversationId || undefined
+            activeConversationId || undefined,
+            imageExpirySeconds
           );
           set((state) => ({
             conversations: state.conversations.map((c) =>
@@ -100,11 +107,12 @@ export const useChatStore = create<ChatState>()(
           }));
         } catch (error) {
           console.error("Lỗi xảy ra khi gửi direct message", error);
+          throw error;
         }
       },
-      sendGroupMessage: async (conversationId, content, imgUrl) => {
+      sendGroupMessage: async (conversationId, content, imgUrl, imageExpirySeconds) => {
         try {
-          await chatService.sendGroupMessage(conversationId, content, imgUrl);
+          await chatService.sendGroupMessage(conversationId, content, imgUrl, imageExpirySeconds);
           set((state) => ({
             conversations: state.conversations.map((c) =>
               c._id === get().activeConversationId ? { ...c, seenBy: [] } : c
@@ -112,6 +120,7 @@ export const useChatStore = create<ChatState>()(
           }));
         } catch (error) {
           console.error("Lỗi xảy ra gửi group message", error);
+          throw error;
         }
       },
       addMessage: async (message) => {
@@ -156,6 +165,16 @@ export const useChatStore = create<ChatState>()(
             c._id === conversation._id ? { ...c, ...conversation } : c
           ),
         }));
+      },
+      upsertConversation: (conversation) => {
+        set((state) => {
+          const exists = state.conversations.some((item) => item._id === conversation._id);
+          return {
+            conversations: exists
+              ? state.conversations.map((item) => item._id === conversation._id ? { ...item, ...conversation } : item)
+              : [conversation, ...state.conversations],
+          };
+        });
       },
       markAsSeen: async () => {
         try {
@@ -232,7 +251,10 @@ export const useChatStore = create<ChatState>()(
     }),
     {
       name: "chat-storage",
-      partialize: (state) => ({ conversations: state.conversations }),
+      partialize: (state) => ({
+        conversations: state.conversations,
+        ownerUserId: state.ownerUserId,
+      }),
     }
   )
 );

@@ -10,11 +10,18 @@ import { useAuthStore } from "@/stores/useAuthStore";
 import { useNavigate } from "react-router";
 
 const signUpSchema = z.object({
-  firstname: z.string().min(1, "Tên bắt buộc phải có"),
-  lastname: z.string().min(1, "Họ bắt buộc phải có"),
-  username: z.string().min(3, "Tên đăng nhập phải có ít nhất 3 ký tự"),
-  email: z.email("Email không hợp lệ"),
-  password: z.string().min(6, "Mật khẩu phải có ít nhất 6 ký tự"),
+  firstname: z.string().trim().min(1, "Tên bắt buộc phải có").max(80, "Tên tối đa 80 ký tự"),
+  lastname: z.string().trim().min(1, "Họ bắt buộc phải có").max(80, "Họ tối đa 80 ký tự"),
+  username: z.string().trim().min(3, "Tên đăng nhập phải có ít nhất 3 ký tự").max(40, "Tên đăng nhập tối đa 40 ký tự")
+    .regex(/^[a-zA-Z0-9_.]+$/, "Username chỉ gồm chữ, số, dấu chấm hoặc gạch dưới"),
+  email: z.email("Email không hợp lệ").max(254, "Email tối đa 254 ký tự"),
+  password: z.string().min(6, "Mật khẩu phải có ít nhất 6 ký tự")
+    .refine((value) => new TextEncoder().encode(value).byteLength <= 72, "Mật khẩu tối đa 72 byte UTF-8"),
+  confirmPassword: z.string().min(1, "Hãy nhập lại mật khẩu"),
+  acceptedTerms: z.boolean().refine((accepted) => accepted, "Bạn cần đồng ý với Điều khoản và Chính sách bảo mật"),
+}).refine((values) => values.password === values.confirmPassword, {
+  path: ["confirmPassword"],
+  message: "Mật khẩu nhập lại chưa khớp",
 });
 
 type SignUpFormValues = z.infer<typeof signUpSchema>;
@@ -31,12 +38,10 @@ export function SignupForm({ className, ...props }: React.ComponentProps<"div">)
   });
 
   const onSubmit = async (data: SignUpFormValues) => {
-    const { firstname, lastname, username, email, password } = data;
+    const { firstname, lastname, username, email, password, acceptedTerms } = data;
 
     // gọi backend để signup
-    await signUp(username, password, email, firstname, lastname);
-
-    navigate("/signin");
+    if (await signUp(username, password, email, firstname, lastname, acceptedTerms)) navigate("/signin");
   };
 
   return (
@@ -90,7 +95,7 @@ export function SignupForm({ className, ...props }: React.ComponentProps<"div">)
                 </div>
                 <div className="space-y-2">
                   <Label
-                    htmlFor="fistname"
+                    htmlFor="firstname"
                     className="block text-sm"
                   >
                     Tên
@@ -162,6 +167,22 @@ export function SignupForm({ className, ...props }: React.ComponentProps<"div">)
                 )}
               </div>
 
+              <div className="flex flex-col gap-3">
+                <Label htmlFor="confirmPassword" className="block text-sm">Nhập lại mật khẩu</Label>
+                <Input type="password" id="confirmPassword" autoComplete="new-password" {...register("confirmPassword")} />
+                {errors.confirmPassword && <p className="error-message">{errors.confirmPassword.message}</p>}
+              </div>
+
+              <div className="space-y-2">
+                <label htmlFor="acceptedTerms" className="flex items-start gap-2 text-sm text-muted-foreground">
+                  <input id="acceptedTerms" type="checkbox" className="mt-1 size-4 shrink-0 accent-primary" {...register("acceptedTerms")} />
+                  <span>
+                    Tôi đồng ý với <a href="/terms" target="_blank" rel="noreferrer" className="underline underline-offset-4">Điều khoản dịch vụ</a> và <a href="/privacy" target="_blank" rel="noreferrer" className="underline underline-offset-4">Chính sách bảo mật</a>.
+                  </span>
+                </label>
+                {errors.acceptedTerms && <p className="error-message">{errors.acceptedTerms.message}</p>}
+              </div>
+
               {/* nút đăng ký */}
               <Button
                 type="submit"
@@ -191,10 +212,6 @@ export function SignupForm({ className, ...props }: React.ComponentProps<"div">)
           </div>
         </CardContent>
       </Card>
-      <div className=" text-xs text-balance px-6 text-center *:[a]:hover:text-primary text-muted-foreground *:[a]:underline *:[a]:underline-offetset-4">
-        Bằng cách tiếp tục, bạn đồng ý với <a href="#">Điều khoản dịch vụ</a> và{" "}
-        <a href="#">Chính sách bảo mật</a> của chúng tôi.
-      </div>
     </div>
   );
 }

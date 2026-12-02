@@ -11,6 +11,31 @@
     }
   ],
   "paths": {
+    "/admin/overview": {
+      "get": {
+        "summary": "Get admin dashboard totals",
+        "tags": ["Admin"],
+        "responses": {
+          "200": { "description": "User, report and active Story totals" },
+          "403": { "description": "Admin role required" },
+          "500": { "description": "Internal server error" }
+        }
+      }
+    },
+    "/admin/users": {
+      "get": {
+        "summary": "Search user accounts for admins",
+        "tags": ["Admin"],
+        "parameters": [
+          { "name": "q", "in": "query", "schema": { "type": "string", "maxLength": 80 } }
+        ],
+        "responses": {
+          "200": { "description": "Up to 50 matching accounts without credentials or email" },
+          "403": { "description": "Admin role required" },
+          "500": { "description": "Internal server error" }
+        }
+      }
+    },
     "/auth/signup": {
       "post": {
         "summary": "SignUp",
@@ -27,7 +52,7 @@
                   },
                   "password": {
                     "type": "string",
-                    "format": "color"
+                    "format": "password"
                   },
                   "email": {
                     "type": "string",
@@ -38,8 +63,13 @@
                   },
                   "lastName": {
                     "type": "string"
+                  },
+                  "acceptedTerms": {
+                    "type": "boolean",
+                    "example": true
                   }
-                }
+                },
+                "required": ["username", "password", "email", "firstName", "lastName", "acceptedTerms"]
               }
             }
           }
@@ -49,7 +79,7 @@
     "/auth/signin": {
       "post": {
         "summary": "SignIn",
-        "description": "Log in với username và password. Trả về access token trong res và refresh token trong cookie.",
+        "description": "Đăng nhập với email hoặc username và password. Trả về access token trong response và refresh token trong cookie.",
         "tags": ["Authentication"],
         "responses": {
           "200": {
@@ -83,18 +113,67 @@
               "schema": {
                 "type": "object",
                 "properties": {
-                  "username": {
+                  "identifier": {
                     "type": "string"
                   },
                   "password": {
                     "type": "string",
-                    "format": "color"
+                    "format": "password"
                   }
                 },
-                "required": ["username", "password"]
+                "required": ["identifier", "password"]
               }
             }
           }
+        }
+      }
+    },
+    "/auth/forgot-password": {
+      "post": {
+        "summary": "Request a local password reset link",
+        "description": "In development, returns a one-time reset URL. Production requires a configured email sender and currently responds with 503.",
+        "tags": ["Authentication"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": { "email": { "type": "string", "format": "email" } },
+                "required": ["email"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Generic response, with developmentResetUrl in development when applicable" },
+          "400": { "description": "Invalid email" },
+          "503": { "description": "Email delivery is not configured" }
+        }
+      }
+    },
+    "/auth/reset-password": {
+      "post": {
+        "summary": "Reset password using a one-time link",
+        "tags": ["Authentication"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "token": { "type": "string" },
+                  "newPassword": { "type": "string", "format": "password", "minLength": 6, "maxLength": 72 }
+                },
+                "required": ["token", "newPassword"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Password reset; existing sessions are revoked" },
+          "400": { "description": "Invalid or expired token, or invalid password" }
         }
       }
     },
@@ -139,7 +218,8 @@
                   "message": {
                     "type": "string"
                   }
-                }
+                },
+                "required": ["to"]
               }
             }
           }
@@ -197,6 +277,15 @@
                   },
                   "content": {
                     "type": "string"
+                  },
+                  "imgUrl": {
+                    "type": "string",
+                    "description": "Đường dẫn ảnh đã tải lên"
+                  },
+                  "imageExpirySeconds": {
+                    "type": "integer",
+                    "enum": [3600, 86400, 604800],
+                    "description": "Thời hạn ảnh: 1 giờ, 24 giờ hoặc 7 ngày; bỏ trống để ảnh không hết hạn"
                   }
                 }
               }
@@ -263,6 +352,15 @@
                   },
                   "content": {
                     "type": "string"
+                  },
+                  "imgUrl": {
+                    "type": "string",
+                    "description": "Đường dẫn ảnh đã tải lên"
+                  },
+                  "imageExpirySeconds": {
+                    "type": "integer",
+                    "enum": [3600, 86400, 604800],
+                    "description": "Thời hạn ảnh: 1 giờ, 24 giờ hoặc 7 ngày; bỏ trống để ảnh không hết hạn"
                   }
                 }
               }

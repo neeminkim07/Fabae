@@ -183,7 +183,8 @@
   }
 
   .bg-gradient-chat {
-    background-color: hsl(var(--foreground));
+    background-color: hsl(var(--chat-bubble-sent));
+    @apply text-[hsl(var(--chat-bubble-sent-foreground))]!;
   }
 
   .bg-gradient-accent {

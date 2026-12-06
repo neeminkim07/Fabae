@@ -7,7 +7,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Label } from "../ui/label";
 import { useAuthStore } from "@/stores/useAuthStore";
-import { useNavigate } from "react-router";
+import { Link, useNavigate } from "react-router";
 
 const signUpSchema = z.object({
   firstname: z.string().trim().min(1, "Tên bắt buộc phải có").max(80, "Tên tối đa 80 ký tự"),
@@ -46,27 +46,28 @@ export function SignupForm({ className, ...props }: React.ComponentProps<"div">)
 
   return (
     <div
-      className={cn("flex flex-col gap-6", className)}
+      className={cn("flex flex-col gap-5", className)}
       {...props}
     >
-      <Card className="overflow-hidden p-0 border-border">
-        <CardContent className="grid p-0 md:grid-cols-2">
+      <Card className="border-border/80 bg-card shadow-sm">
+        <CardContent className="p-0">
           <form
-            className="p-6 md:p-8"
+            className="p-6 sm:p-8"
             onSubmit={handleSubmit(onSubmit)}
           >
             <div className="flex flex-col gap-6">
               {/* header - logo */}
               <div className="flex flex-col items-center text-center gap-2">
-                <a
-                  href="/"
-                  className="mx-auto block w-fit text-center"
+                <Link
+                  to="/"
+                  className="mx-auto block w-fit rounded-sm text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <img
                     src="/logo.svg"
-                    alt="logo"
+                    alt="Fabae"
+                    className="h-10 w-10"
                   />
-                </a>
+                </Link>
 
                 <h1 className="text-2xl font-bold">Tạo tài khoản Fabae</h1>
                 <p className="text-muted-foreground text-balance">
@@ -75,7 +76,7 @@ export function SignupForm({ className, ...props }: React.ComponentProps<"div">)
               </div>
 
               {/* họ & tên */}
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div className="space-y-2">
                   <Label
                     htmlFor="lastname"
@@ -86,11 +87,14 @@ export function SignupForm({ className, ...props }: React.ComponentProps<"div">)
                   <Input
                     type="text"
                     id="lastname"
+                    autoComplete="family-name"
+                    aria-invalid={!!errors.lastname}
+                    aria-describedby={errors.lastname ? "lastname-error" : undefined}
                     {...register("lastname")}
                   />
 
                   {errors.lastname && (
-                    <p className="error-message">{errors.lastname.message}</p>
+                    <p id="lastname-error" className="error-message" role="alert">{errors.lastname.message}</p>
                   )}
                 </div>
                 <div className="space-y-2">
@@ -103,16 +107,19 @@ export function SignupForm({ className, ...props }: React.ComponentProps<"div">)
                   <Input
                     type="text"
                     id="firstname"
+                    autoComplete="given-name"
+                    aria-invalid={!!errors.firstname}
+                    aria-describedby={errors.firstname ? "firstname-error" : undefined}
                     {...register("firstname")}
                   />
                   {errors.firstname && (
-                    <p className="error-message">{errors.firstname.message}</p>
+                    <p id="firstname-error" className="error-message" role="alert">{errors.firstname.message}</p>
                   )}
                 </div>
               </div>
 
               {/* username */}
-              <div className="flex flex-col gap-3">
+              <div className="space-y-2">
                 <Label
                   htmlFor="username"
                   className="block text-sm"
@@ -123,15 +130,18 @@ export function SignupForm({ className, ...props }: React.ComponentProps<"div">)
                   type="text"
                   id="username"
                   placeholder="username"
+                  autoComplete="username"
+                  aria-invalid={!!errors.username}
+                  aria-describedby={errors.username ? "username-error" : undefined}
                   {...register("username")}
                 />
                 {errors.username && (
-                  <p className="error-message">{errors.username.message}</p>
+                  <p id="username-error" className="error-message" role="alert">{errors.username.message}</p>
                 )}
               </div>
 
               {/* email */}
-              <div className="flex flex-col gap-3">
+              <div className="space-y-2">
                 <Label
                   htmlFor="email"
                   className="block text-sm"
@@ -142,15 +152,18 @@ export function SignupForm({ className, ...props }: React.ComponentProps<"div">)
                   type="email"
                   id="email"
                   placeholder="m@gmail.com"
+                  autoComplete="email"
+                  aria-invalid={!!errors.email}
+                  aria-describedby={errors.email ? "email-error" : undefined}
                   {...register("email")}
                 />
                 {errors.email && (
-                  <p className="error-message">{errors.email.message}</p>
+                  <p id="email-error" className="error-message" role="alert">{errors.email.message}</p>
                 )}
               </div>
 
               {/* password */}
-              <div className="flex flex-col gap-3">
+              <div className="space-y-2">
                 <Label
                   htmlFor="password"
                   className="block text-sm"
@@ -160,27 +173,30 @@ export function SignupForm({ className, ...props }: React.ComponentProps<"div">)
                 <Input
                   type="password"
                   id="password"
+                  autoComplete="new-password"
+                  aria-invalid={!!errors.password}
+                  aria-describedby={errors.password ? "signup-password-error" : undefined}
                   {...register("password")}
                 />
                 {errors.password && (
-                  <p className="error-message">{errors.password.message}</p>
+                  <p id="signup-password-error" className="error-message" role="alert">{errors.password.message}</p>
                 )}
               </div>
 
-              <div className="flex flex-col gap-3">
+              <div className="space-y-2">
                 <Label htmlFor="confirmPassword" className="block text-sm">Nhập lại mật khẩu</Label>
-                <Input type="password" id="confirmPassword" autoComplete="new-password" {...register("confirmPassword")} />
-                {errors.confirmPassword && <p className="error-message">{errors.confirmPassword.message}</p>}
+                <Input type="password" id="confirmPassword" autoComplete="new-password" aria-invalid={!!errors.confirmPassword} aria-describedby={errors.confirmPassword ? "confirm-password-error" : undefined} {...register("confirmPassword")} />
+                {errors.confirmPassword && <p id="confirm-password-error" className="error-message" role="alert">{errors.confirmPassword.message}</p>}
               </div>
 
               <div className="space-y-2">
-                <label htmlFor="acceptedTerms" className="flex items-start gap-2 text-sm text-muted-foreground">
+                <label htmlFor="acceptedTerms" className="flex items-start gap-2 text-sm leading-6 text-muted-foreground">
                   <input id="acceptedTerms" type="checkbox" className="mt-1 size-4 shrink-0 accent-primary" {...register("acceptedTerms")} />
                   <span>
-                    Tôi đồng ý với <a href="/terms" target="_blank" rel="noreferrer" className="underline underline-offset-4">Điều khoản dịch vụ</a> và <a href="/privacy" target="_blank" rel="noreferrer" className="underline underline-offset-4">Chính sách bảo mật</a>.
+                    Tôi đồng ý với <Link to="/terms" target="_blank" rel="noreferrer" className="text-foreground underline underline-offset-4">Điều khoản dịch vụ</Link> và <Link to="/privacy" target="_blank" rel="noreferrer" className="text-foreground underline underline-offset-4">Chính sách bảo mật</Link>.
                   </span>
                 </label>
-                {errors.acceptedTerms && <p className="error-message">{errors.acceptedTerms.message}</p>}
+                {errors.acceptedTerms && <p className="error-message" role="alert">{errors.acceptedTerms.message}</p>}
               </div>
 
               {/* nút đăng ký */}
@@ -192,24 +208,14 @@ export function SignupForm({ className, ...props }: React.ComponentProps<"div">)
                 Tạo tài khoản
               </Button>
 
-              <div className="text-center text-sm">
+              <div className="text-center text-sm text-muted-foreground">
                 Đã có tài khoản?{" "}
-                <a
-                  href="/signin"
-                  className="underline underline-offset-4"
-                >
+                <Link to="/signin" className="font-medium text-foreground underline underline-offset-4 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                   Đăng nhập
-                </a>
+                </Link>
               </div>
             </div>
           </form>
-          <div className="bg-muted relative hidden md:block">
-            <img
-              src="/placeholderSignUp.png"
-              alt="Image"
-              className="absolute top-1/2 -translate-y-1/2 object-cover"
-            />
-          </div>
         </CardContent>
       </Card>
     </div>

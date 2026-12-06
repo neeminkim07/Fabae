@@ -29,10 +29,14 @@ const ForgotPasswordPage = () => {
   };
 
   return (
-    <main className="flex min-h-svh items-center justify-center bg-gradient-purple p-4">
+    <main className="flex min-h-svh items-center justify-center bg-background px-4 py-8 sm:px-6">
       <Card className="w-full max-w-md">
-        <CardHeader>
-          <CardTitle>Quên mật khẩu</CardTitle>
+        <CardHeader className="gap-3">
+          <Link to="/signin" className="mb-2 flex w-fit items-center gap-2 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+            <img src="/logo.svg" alt="" className="h-7 w-7" />
+            <span className="font-semibold text-foreground">Fabae</span>
+          </Link>
+          <CardTitle className="text-2xl font-semibold tracking-tight">Quên mật khẩu</CardTitle>
           <CardDescription>Nhập email tài khoản để lấy liên kết đặt lại mật khẩu.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -43,7 +47,7 @@ const ForgotPasswordPage = () => {
             </div>
             <Button type="submit" className="w-full" disabled={submitting}>{submitting ? "Đang gửi yêu cầu..." : "Gửi liên kết đặt lại"}</Button>
           </form>
-          {message && <p role="status" className="rounded-md border p-3 text-sm">{message}</p>}
+          {message && <p role="status" className="rounded-md border border-border bg-muted/40 p-3 text-sm leading-6">{message}</p>}
           {developmentResetUrl && (
             <div className="space-y-2 rounded-md border border-amber-500/40 bg-amber-500/5 p-3 text-sm">
               <p>Chế độ local không gửi email. Link dùng một lần này chỉ dành cho môi trường phát triển:</p>

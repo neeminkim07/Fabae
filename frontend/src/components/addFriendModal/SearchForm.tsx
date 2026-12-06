@@ -43,7 +43,7 @@ const SearchForm = ({
         <Input
           id="username"
           placeholder="Gõ tên username vào đây..."
-          className="glass border-border/50 focus:border-primary/50 transition-smooth"
+          className="bg-background"
           {...register("username", {
             required: "Username không được bỏ trống",
           })}
@@ -66,7 +66,7 @@ const SearchForm = ({
             <Button
               type="button"
               variant="outline"
-              className="flex-1 glass hover:text-destructive"
+              className="flex-1"
               onClick={onCancel}
             >
               Cancel
@@ -77,7 +77,7 @@ const SearchForm = ({
         <Button
           type="submit"
           disabled={loading || !usernameValue?.trim()}
-          className="flex-1 bg-gradient-chat text-white hover:opacity-90 transition-smooth"
+          className="flex-1"
         >
           {loading ? (
             <span>Đang tìm ...</span>

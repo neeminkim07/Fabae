@@ -72,7 +72,7 @@ const NewGroupChatModal = () => {
           <Button
             variant="ghost"
             onClick={handleGetFriends}
-            className="flex z-10 justify-center items-center size-5 rounded-full hover:bg-sidebar-accent transition cursor-pointer"
+            className="z-10 flex size-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground"
           >
             <Users className="size-4" />
             <span className="sr-only">Tạo nhóm</span>
@@ -80,7 +80,7 @@ const NewGroupChatModal = () => {
         }
       />
 
-      <DialogContent className="sm:max-w-[425px] border-none">
+      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="capitalize">tạo nhóm chat mới</DialogTitle>
         </DialogHeader>
@@ -100,7 +100,7 @@ const NewGroupChatModal = () => {
             <Input
               id="groupName"
               placeholder="Gõ tên nhóm vào đây..."
-              className="glass border-border/50 focus:border-primary/50 transition-smooth"
+              className="bg-background"
               value={groupName}
               onChange={(e) => setGroupName(e.target.value)}
               required
@@ -143,7 +143,7 @@ const NewGroupChatModal = () => {
             <Button
               type="submit"
               disabled={loading}
-              className="flex-1 bg-gradient-chat text-white hover:opacity-90 transition-smooth"
+              className="flex-1"
             >
               {loading ? (
                 <span>Đang tạo...</span>

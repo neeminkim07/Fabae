@@ -76,14 +76,14 @@ const BrowserNotificationControl = () => {
   };
 
   if (permission === "unsupported" || pushSupported === false) {
-    return <span className="text-xs text-muted-foreground">Trình duyệt không hỗ trợ</span>;
+    return <span className="text-sm text-muted-foreground">Trình duyệt không hỗ trợ</span>;
   }
 
   if (permission === "denied") {
-    return <span className="text-xs text-muted-foreground">Bị chặn trong cài đặt trình duyệt</span>;
+    return <span className="text-sm text-muted-foreground">Bị chặn trong cài đặt trình duyệt</span>;
   }
 
-  if (pushSupported === null) return <span className="text-xs text-muted-foreground">Đang kiểm tra...</span>;
+  if (pushSupported === null) return <span className="text-sm text-muted-foreground">Đang kiểm tra...</span>;
 
   if (subscribed) {
     return (

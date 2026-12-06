@@ -19,14 +19,14 @@ const ProfileCard = ({ user }: ProfileCardProps) => {
   const isOnline = onlineUsers.includes(user._id) ? true : false;
 
   return (
-    <Card className="overflow-hidden p-0 min-h-60 bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500">
-      <CardContent className="pt-16 pb-6 flex flex-col sm:flex-row items-center sm:items-end gap-4 sm:gap-6">
+    <Card className="overflow-hidden border-border bg-card p-0">
+      <CardContent className="flex flex-col items-center gap-4 p-5 sm:flex-row sm:items-center sm:gap-6 sm:p-6">
         <div className="relative">
           <UserAvatar
             type="profile"
             name={user.displayName}
             avatarUrl={user.avatarUrl ?? undefined}
-            className="ring-4 ring-white shadow-lg"
+            className="ring-2 ring-background"
           />
 
           <AvatarUploader />
@@ -34,12 +34,12 @@ const ProfileCard = ({ user }: ProfileCardProps) => {
 
         {/* user info */}
         <div className="text-center sm:text-left flex-1">
-          <h1 className="text-2xl font-semibold tracking-tight text-white">
+          <h1 className="text-2xl font-semibold tracking-tight text-foreground">
             {user.displayName}
           </h1>
 
           {bio && (
-            <p className="text-white/70 text-sm mt-2 max-w-lg line-clamp-2">
+            <p className="mt-2 line-clamp-2 max-w-lg text-sm text-muted-foreground">
               {bio}
             </p>
           )}
@@ -49,13 +49,13 @@ const ProfileCard = ({ user }: ProfileCardProps) => {
         <Badge
           className={cn(
             "flex items-center gap-1 capitalize",
-            isOnline ? "bg-green-100 text-green-700" : "bg-slate-100 text-slate-700"
+            isOnline ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200" : "bg-muted text-muted-foreground"
           )}
         >
           <div
             className={cn(
               "size-2 rounded-full",
-              isOnline ? "bg-green-500 animate-pulse" : "bg-slate-500"
+              isOnline ? "bg-emerald-600" : "bg-muted-foreground"
             )}
           />
 

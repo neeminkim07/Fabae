@@ -91,19 +91,19 @@ const ChatWindowBody = () => {
 
   if (!messages?.length) {
     return (
-      <div className="flex h-full items-center justify-center text-muted-foreground ">
+      <div className="flex h-full items-center justify-center px-6 text-center text-sm text-muted-foreground">
         Chưa có tin nhắn nào trong cuộc trò chuyện này.
       </div>
     );
   }
 
   return (
-    <div className="p-4 bg-primary-foreground h-full flex flex-col overflow-hidden">
+    <div className="flex h-full min-h-0 flex-col overflow-hidden bg-background px-3 py-4 sm:px-5">
       <div
         id="scrollableDiv"
         ref={containerRef}
         onScroll={handleScrollSave}
-        className="flex flex-col-reverse overflow-y-auto overflow-x-hidden beautiful-scrollbar"
+        className="beautiful-scrollbar flex min-h-0 flex-col-reverse overflow-x-hidden overflow-y-auto"
       >
         <div ref={messagesEndRef}></div>
         <InfiniteScroll
@@ -111,7 +111,7 @@ const ChatWindowBody = () => {
           next={fetchMoreMessages}
           hasMore={hasMore}
           scrollableTarget="scrollableDiv"
-          loader={<p>Đang tải...</p>}
+          loader={<p className="py-3 text-center text-xs text-muted-foreground">Đang tải tin nhắn…</p>}
           inverse={true}
           style={{
             display: "flex",

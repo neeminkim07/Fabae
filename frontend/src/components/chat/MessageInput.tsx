@@ -2,7 +2,7 @@ import { useAuthStore } from "@/stores/useAuthStore";
 import type { Conversation } from "@/types/chat";
 import { useEffect, useId, useRef, useState } from "react";
 import { Button } from "../ui/button";
-import { Camera, Eraser, ImagePlus, LoaderCircle, Pencil, Send, SlidersHorizontal, Type, WandSparkles, X } from "lucide-react";
+import { Camera, Eraser, ImagePlus, LoaderCircle, Pencil, Send, SlidersHorizontal, WandSparkles, X } from "lucide-react";
 import { Input } from "../ui/input";
 import EmojiPicker from "./EmojiPicker";
 import { useChatStore } from "@/stores/useChatStore";
@@ -467,13 +467,13 @@ const MessageInput = ({ selectedConvo }: { selectedConvo: Conversation }) => {
   };
 
   return (
-    <div className="min-h-[56px] space-y-2 bg-background p-3">
+    <div className="min-h-[56px] space-y-3 border-t border-border bg-card p-3 sm:p-4">
       {imageFile && imagePreview && (
-        <div className="space-y-2 rounded-lg border bg-muted/40 p-2">
-          <p className="text-xs text-muted-foreground">
+        <div className="space-y-3 rounded-xl border border-border bg-background p-3 sm:p-4">
+          <p className="text-xs leading-relaxed text-muted-foreground">
             Chọn hiệu ứng, bấm <strong>Áp dụng</strong> để xem trước, rồi gửi ảnh trong khung chat.
           </p>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-start gap-3 sm:gap-4">
             <div
               className={`relative inline-block max-w-full ${operation === "crop" || operation === "draw" || operation === "blur_brush" || operation === "text" || operation === "emoji" ? "touch-none cursor-crosshair" : ""}`}
               onPointerDown={handlePreviewPointerDown}
@@ -490,7 +490,7 @@ const MessageInput = ({ selectedConvo }: { selectedConvo: Conversation }) => {
                 ref={previewImageRef}
                 src={processedPreview ?? imagePreview}
                 alt={processedPreview ? "Ảnh sau xử lý" : "Ảnh sẽ gửi"}
-                className="block max-h-60 max-w-80 select-none rounded-md object-contain"
+                className="block max-h-64 max-w-full select-none rounded-lg object-contain sm:max-w-80"
                 draggable={false}
                 onLoad={(event) => setPreviewDimensions({
                   width: event.currentTarget.naturalWidth,
@@ -694,7 +694,7 @@ const MessageInput = ({ selectedConvo }: { selectedConvo: Conversation }) => {
                 </svg>
               )}
             </div>
-            <span className="min-w-0 flex-1 truncate text-sm text-muted-foreground">
+            <span className="min-w-0 flex-1 truncate text-sm font-medium text-foreground">
               {processedFile?.name ?? imageFile.name}
             </span>
             <Button type="button" variant="ghost" size="icon-sm" onClick={clearImage} disabled={processing || sending} aria-label="Bỏ ảnh">
@@ -709,7 +709,7 @@ const MessageInput = ({ selectedConvo }: { selectedConvo: Conversation }) => {
               value={imageExpirySeconds ?? "never"}
               disabled={processing || sending}
               onChange={(event) => setImageExpirySeconds(event.target.value === "never" ? null : Number(event.target.value))}
-              className="h-8 rounded-md border bg-background px-2 text-foreground"
+              className="h-10 rounded-lg border border-input bg-card px-3 text-sm text-foreground"
             >
               <option value="never">Không hết hạn</option>
               <option value={3600}>1 giờ</option>
@@ -743,7 +743,7 @@ const MessageInput = ({ selectedConvo }: { selectedConvo: Conversation }) => {
                   drawingStrokeRef.current = null;
                 }
               }}
-              className="h-9 min-w-40 rounded-md border border-input bg-background px-2 text-sm"
+              className="h-10 min-w-40 rounded-lg border border-input bg-card px-3 text-sm"
             >
               <option value="original">Ảnh gốc</option>
               <optgroup label="Bộ lọc ảnh">
@@ -1021,7 +1021,7 @@ const MessageInput = ({ selectedConvo }: { selectedConvo: Conversation }) => {
         </div>
       )}
 
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-1.5 sm:gap-2">
         <input
           ref={imageInputRef}
           type="file"
@@ -1043,7 +1043,7 @@ const MessageInput = ({ selectedConvo }: { selectedConvo: Conversation }) => {
           type="button"
           variant="ghost"
           size="icon"
-          className="transition-smooth hover:bg-primary/10"
+          className="shrink-0"
           disabled={sending || processing}
           onClick={() => imageInputRef.current?.click()}
           aria-label="Đính kèm ảnh"
@@ -1054,7 +1054,7 @@ const MessageInput = ({ selectedConvo }: { selectedConvo: Conversation }) => {
           type="button"
           variant="ghost"
           size="icon"
-          className="shrink-0 transition-smooth hover:bg-primary/10"
+          className="shrink-0"
           disabled={sending || processing}
           onClick={() => cameraInputRef.current?.click()}
           aria-label="Chụp ảnh bằng camera (thiết bị không hỗ trợ sẽ mở chọn tệp)"
@@ -1070,10 +1070,10 @@ const MessageInput = ({ selectedConvo }: { selectedConvo: Conversation }) => {
             value={value}
             onChange={(event) => setValue(event.target.value)}
             placeholder={imageFile ? "Thêm lời nhắn cho ảnh..." : "Soạn tin nhắn..."}
-            className="h-9 resize-none border-border/50 bg-white pr-20 transition-smooth focus:border-primary/50"
+            className="h-10 min-w-0 resize-none border-border bg-background pr-12"
           />
-          <div className="absolute right-2 top-1/2 flex -translate-y-1/2 transform items-center gap-1">
-            <Button asChild variant="ghost" size="icon" className="size-8 transition-smooth hover:bg-primary/10">
+          <div className="absolute right-1 top-1/2 flex -translate-y-1/2 transform items-center gap-1">
+            <Button asChild variant="ghost" size="icon" className="size-9">
               <div>
                 <EmojiPicker onChange={(emoji: string) => setValue(`${value}${emoji}`)} />
               </div>
@@ -1084,14 +1084,14 @@ const MessageInput = ({ selectedConvo }: { selectedConvo: Conversation }) => {
         <Button
           type="button"
           onClick={sendMessage}
-          className="bg-gradient-chat transition-smooth hover:scale-105 hover:shadow-glow"
+          className="h-10 shrink-0 bg-primary text-primary-foreground shadow-none hover:bg-primary/90"
           disabled={(!value.trim() && !imageFile) || sending || processing}
           aria-label="Gửi tin nhắn"
         >
           {sending || processing ? (
-            <LoaderCircle className="size-4 animate-spin text-white" />
+            <LoaderCircle className="size-4 animate-spin" />
           ) : (
-            <Send className="size-4 text-white" />
+            <Send className="size-4" />
           )}
         </Button>
       </div>

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useChatStore } from "@/stores/useChatStore";
-import type { Conversation } from "@/types/chat";
+import type { Conversation, Participant } from "@/types/chat";
 import { SidebarTrigger } from "../ui/sidebar";
 import { useAuthStore } from "@/stores/useAuthStore";
 import { Separator } from "../ui/separator";
@@ -28,13 +28,13 @@ const ChatWindowHeader = ({ chat }: { chat?: Conversation }) => {
   const [blockDialogOpen, setBlockDialogOpen] = useState(false);
   const [blocking, setBlocking] = useState(false);
 
-  let otherUser;
+  let otherUser: Participant | null | undefined;
 
   chat = chat ?? conversations.find((c) => c._id === activeConversationId);
 
   if (!chat) {
     return (
-      <header className="md:hidden sticky top-0 z-10 flex items-center gap-2 px-4 py-2 w-full">
+      <header className="sticky top-0 z-10 flex w-full items-center gap-2 border-b border-border bg-card px-4 py-3 md:hidden">
         <SidebarTrigger className="-ml-1 text-foreground" />
       </header>
     );
@@ -88,15 +88,15 @@ const ChatWindowHeader = ({ chat }: { chat?: Conversation }) => {
 
   return (
     <>
-    <header className="sticky top-0 z-10 px-4 py-2 flex items-center bg-background">
-      <div className="flex items-center gap-2 w-full">
+    <header className="sticky top-0 z-10 flex items-center border-b border-border bg-card px-3 py-2 sm:px-4">
+      <div className="flex w-full items-center gap-2">
         <SidebarTrigger className="-ml-1 text-foreground" />
         <Separator
           orientation="vertical"
           className="mr-2 data-[orientation=vertical]:h-4"
         />
 
-        <div className="p-2 w-full flex items-center gap-3">
+        <div className="flex w-full min-w-0 items-center gap-3 py-1">
           {/* avatar */}
           <div className="relative">
             {chat.type === "direct" ? (
@@ -122,15 +122,25 @@ const ChatWindowHeader = ({ chat }: { chat?: Conversation }) => {
           </div>
 
           {/* name */}
-          <h2 className="font-semibold text-foreground">
-            {chat.type === "direct" ? otherUser?.displayName : chat.group?.name}
-          </h2>
+          <div className="min-w-0">
+            <h2 className="truncate text-sm font-semibold text-foreground sm:text-base">
+              {chat.type === "direct" ? otherUser?.displayName : chat.group?.name}
+            </h2>
+            {chat.type === "direct" && (
+              <p className="text-xs text-muted-foreground">
+                {onlineUsers.includes(otherUser?._id ?? "") ? "Đang hoạt động" : "Ngoại tuyến"}
+              </p>
+            )}
+            {chat.type === "group" && (
+              <p className="text-xs text-muted-foreground">{chat.participants.length} thành viên</p>
+            )}
+          </div>
           {chat.type === "direct" && (
             <div className="ml-auto flex items-center gap-1">
-              <Button type="button" variant="ghost" size="icon-sm" className="text-muted-foreground" onClick={() => setReportDialogOpen(true)} aria-label="Báo cáo người dùng" title="Báo cáo người dùng">
+              <Button type="button" variant="ghost" size="icon" className="text-muted-foreground" onClick={() => setReportDialogOpen(true)} aria-label="Báo cáo người dùng" title="Báo cáo người dùng">
                 <Flag className="size-4" />
               </Button>
-              <Button type="button" variant="ghost" size="icon-sm" className="text-destructive" onClick={() => setBlockDialogOpen(true)} aria-label="Chặn người dùng" title="Chặn người dùng">
+              <Button type="button" variant="ghost" size="icon" className="text-destructive" onClick={() => setBlockDialogOpen(true)} aria-label="Chặn người dùng" title="Chặn người dùng">
                 <ShieldBan className="size-4" />
               </Button>
             </div>

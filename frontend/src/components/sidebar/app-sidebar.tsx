@@ -34,84 +34,64 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   return (
     <Sidebar
       variant="inset"
+      className="border-r border-sidebar-border"
       {...props}
     >
       {/* Header */}
-      <SidebarHeader>
-        <SidebarMenu>
-          <SidebarMenuItem>
-            <SidebarMenuButton
-              size="lg"
-              className="bg-gradient-primary"
-              render={
-                <a href="#">
-                  <div className="flex w-full items-center px-2 justify-between">
-                    <h1 className="text-xl font-bold text-white">Fabae</h1>
-                    <div className="flex items-center gap-2">
-                      <Sun className="size-4 text-white/80" />
-                      <Switch
-                        checked={isDark}
-                        onCheckedChange={toggleTheme}
-                        className="data-[state=checked]:bg-background/80"
-                      />
-                      <Moon className="size-4 text-white/80" />
-                    </div>
-                  </div>
-                </a>
-              }
-            />
-          </SidebarMenuItem>
-        </SidebarMenu>
+      <SidebarHeader className="border-b border-sidebar-border px-4 py-3">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <img src="/logo.svg" alt="" className="size-7" />
+            <h1 className="text-lg font-semibold tracking-tight text-sidebar-foreground">Fabae</h1>
+          </div>
+          <div role="group" aria-label="Giao diện" className="flex items-center gap-2 rounded-full border border-sidebar-border px-2 py-1">
+            <Sun className="size-4 text-muted-foreground" aria-hidden="true" />
+            <Switch aria-label="Chuyển giao diện sáng hoặc tối" checked={isDark} onCheckedChange={toggleTheme} />
+            <Moon className="size-4 text-muted-foreground" aria-hidden="true" />
+          </div>
+        </div>
       </SidebarHeader>
 
       {/* Content */}
       <SidebarContent className="beautiful-scrollbar">
-        {/* New Chat */}
-        <SidebarGroup>
+        <SidebarGroup className="pb-1">
           <SidebarGroupContent>
             <CreateNewChat />
           </SidebarGroupContent>
         </SidebarGroup>
-        {user?.role === "admin" && (
-          <SidebarGroup>
-            <SidebarGroupContent>
-              <SidebarMenu>
-                <SidebarMenuItem>
-                  <SidebarMenuButton render={<Link to="/admin" />}>
-                    <LayoutDashboard />
-                    <span>Tổng quan quản trị</span>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-                <SidebarMenuItem>
-                  <SidebarMenuButton render={<Link to="/admin/users" />}>
-                    <UserRoundCog />
-                    <span>Quản lý tài khoản</span>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-                <SidebarMenuItem>
-                  <SidebarMenuButton render={<Link to="/admin/reports" />}>
-                    <ShieldAlert />
-                    <span>Kiểm duyệt báo cáo</span>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-                <SidebarMenuItem>
-                  <SidebarMenuButton render={<Link to="/admin/audit-logs" />}>
-                    <ClipboardList />
-                    <span>Nhật ký kiểm duyệt</span>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              </SidebarMenu>
-            </SidebarGroupContent>
-          </SidebarGroup>
-        )}
-
         <SidebarGroup>
+          <SidebarGroupLabel className="h-7 px-2 text-[11px] font-semibold uppercase tracking-wide">Stories</SidebarGroupLabel>
           <SidebarGroupContent>
             <StorySection />
           </SidebarGroupContent>
         </SidebarGroup>
 
         <SidebarGroup>
+          <SidebarGroupLabel className="h-7 px-2 text-[11px] font-semibold uppercase tracking-wide">Bạn bè · Tin nhắn</SidebarGroupLabel>
+          <SidebarGroupAction
+            title="Kết Bạn"
+            className="cursor-pointer"
+          >
+            <AddFriendModal />
+          </SidebarGroupAction>
+
+          <SidebarGroupContent>
+            {convoLoading ? <div role="status"><p className="px-2 pb-2 text-xs text-muted-foreground">Đang tải cuộc trò chuyện…</p><ConversationSkeleton /></div> : <DirectMessageList />}
+          </SidebarGroupContent>
+        </SidebarGroup>
+
+        <SidebarGroup>
+          <div className="flex items-center justify-between">
+            <SidebarGroupLabel className="h-7 px-2 text-[11px] font-semibold uppercase tracking-wide">Nhóm chat</SidebarGroupLabel>
+            <NewGroupChatModal />
+          </div>
+
+          <SidebarGroupContent>
+            {convoLoading ? <div role="status"><p className="px-2 pb-2 text-xs text-muted-foreground">Đang tải nhóm chat…</p><ConversationSkeleton /></div> : <GroupChatList />}
+          </SidebarGroupContent>
+        </SidebarGroup>
+
+        <SidebarGroup className="mt-auto border-t border-sidebar-border pt-3">
           <SidebarGroupContent>
             <SidebarMenu>
               <SidebarMenuItem>
@@ -121,39 +101,20 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                 </SidebarMenuButton>
               </SidebarMenuItem>
             </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
-
-        {/* Group Chat */}
-        <SidebarGroup>
-          <div className="flex items-center justify-between">
-            <SidebarGroupLabel className="uppercase">nhóm chat</SidebarGroupLabel>
-            <NewGroupChatModal />
-          </div>
-
-          <SidebarGroupContent>
-            {convoLoading ? <ConversationSkeleton /> : <GroupChatList />}
-          </SidebarGroupContent>
-        </SidebarGroup>
-
-        {/* Dirrect Message */}
-        <SidebarGroup>
-          <SidebarGroupLabel className="uppercase">bạn bè</SidebarGroupLabel>
-          <SidebarGroupAction
-            title="Kết Bạn"
-            className="cursor-pointer"
-          >
-            <AddFriendModal />
-          </SidebarGroupAction>
-
-          <SidebarGroupContent>
-            {convoLoading ? <ConversationSkeleton /> : <DirectMessageList />}
+            {user?.role === "admin" && (
+              <SidebarMenu className="mt-2 border-t border-sidebar-border pt-2">
+                <SidebarMenuItem><SidebarMenuButton render={<Link to="/admin" />}><LayoutDashboard /><span>Tổng quan quản trị</span></SidebarMenuButton></SidebarMenuItem>
+                <SidebarMenuItem><SidebarMenuButton render={<Link to="/admin/users" />}><UserRoundCog /><span>Quản lý tài khoản</span></SidebarMenuButton></SidebarMenuItem>
+                <SidebarMenuItem><SidebarMenuButton render={<Link to="/admin/reports" />}><ShieldAlert /><span>Kiểm duyệt báo cáo</span></SidebarMenuButton></SidebarMenuItem>
+                <SidebarMenuItem><SidebarMenuButton render={<Link to="/admin/audit-logs" />}><ClipboardList /><span>Nhật ký kiểm duyệt</span></SidebarMenuButton></SidebarMenuItem>
+              </SidebarMenu>
+            )}
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
 
       {/* Footer */}
-      <SidebarFooter>{user && <NavUser user={user} />}</SidebarFooter>
+      <SidebarFooter className="border-t border-sidebar-border">{user && <NavUser user={user} />}</SidebarFooter>
     </Sidebar>
   );
 }

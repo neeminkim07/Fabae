@@ -1,20 +1,17 @@
-import { SidebarInset } from "../ui/sidebar";
-import ChatWindowHeader from "./ChatWindowHeader";
+import { SidebarInset, SidebarTrigger } from "../ui/sidebar";
 
 const ChatWelcomeScreen = () => {
   return (
-    <SidebarInset className="flex w-full h-full bg-transparent">
-      <ChatWindowHeader />
-      <div className="flex bg-primary-foreground rounded-2xl flex-1 items-center justify-center">
-        <div className="text-center">
-          <div className="size-24 mx-auto mb-6 bg-gradient-chat rounded-full flex items-center justify-center shadow-glow pulse-ring">
-            <span className="text-3xl">💬</span>
-          </div>
-          <h2 className="text-2xl font-bold mb-2 bg-gradient-chat bg-clip-text text-transparent">
-            Chào mừng bạn đến với Fabae!
-          </h2>
-          <p className="text-muted-foreground">
-            Chọn một cuộc hội thoại để bắt đầu chat!
+    <SidebarInset className="flex h-full min-w-0 w-full bg-transparent">
+      <header className="flex h-12 shrink-0 items-center gap-2 border-b border-border px-3 md:hidden">
+        <SidebarTrigger aria-label="Mở danh sách cuộc trò chuyện" />
+        <span className="text-sm font-medium">Cuộc trò chuyện</span>
+      </header>
+      <div className="flex flex-1 items-center justify-center rounded-xl border border-border bg-card px-6 text-center">
+        <div className="max-w-sm">
+          <h2 className="text-xl font-semibold tracking-tight">Chia sẻ ảnh, bắt đầu câu chuyện</h2>
+          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+            Chọn một cuộc trò chuyện để gửi tin nhắn hoặc ảnh. Các cuộc trò chuyện của bạn sẽ hiện ở đây.
           </p>
         </div>
       </div>

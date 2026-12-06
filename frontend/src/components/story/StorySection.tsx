@@ -144,26 +144,26 @@ const StorySection = () => {
 
   return (
     <>
-      <section className="space-y-2">
+      <section aria-label="Stories" className="space-y-3">
         <h2 className="text-xs font-semibold uppercase text-muted-foreground">Story · 24 giờ</h2>
-        <div className="flex gap-3 overflow-x-auto pb-2">
-          <button type="button" className="flex min-w-14 flex-col items-center gap-1 text-xs" onClick={() => fileInput.current?.click()} disabled={uploading}>
-            <span className="flex size-12 items-center justify-center rounded-full border-2 border-dashed border-primary text-primary">
-              {uploading ? <span className="animate-pulse">…</span> : <ImagePlus className="size-5" />}
+        <div className="flex gap-3 overflow-x-auto pb-1">
+          <button type="button" className="flex min-w-14 flex-col items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md" onClick={() => fileInput.current?.click()} disabled={uploading}>
+            <span className="flex size-11 items-center justify-center rounded-full border border-dashed border-border bg-background text-foreground">
+              {uploading ? <span aria-label="Đang tải lên" role="status">…</span> : <ImagePlus className="size-5" />}
             </span>
             <span className="max-w-16 truncate">Thêm tin</span>
           </button>
-          <button type="button" className="flex min-w-14 flex-col items-center gap-1 text-xs" onClick={() => cameraInput.current?.click()} disabled={uploading} title="Chụp ảnh hoặc chọn tệp trên thiết bị không hỗ trợ camera">
-            <span className="flex size-12 items-center justify-center rounded-full border-2 border-dashed border-primary text-primary"><Camera className="size-5" /></span>
+          <button type="button" className="flex min-w-14 flex-col items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md" onClick={() => cameraInput.current?.click()} disabled={uploading} title="Chụp ảnh hoặc chọn tệp trên thiết bị không hỗ trợ camera">
+            <span className="flex size-11 items-center justify-center rounded-full border border-dashed border-border bg-background text-foreground"><Camera className="size-5" /></span>
             <span className="max-w-16 truncate">Chụp ảnh</span>
           </button>
           {owners.map(({ userId, stories: ownerItems }) => {
             const latest = ownerItems[0];
             const hasUnseen = ownerItems.some((story) => !story.isMine && !story.isViewed);
             return (
-              <button key={userId} type="button" className="flex min-w-14 flex-col items-center gap-1 text-xs" onClick={() => setActiveStoryId(latest._id)}>
-                <span className={`rounded-full p-0.5 ${hasUnseen ? "bg-gradient-to-tr from-fuchsia-500 to-amber-400" : "border-2 border-muted-foreground/40"}`}>
-                  <UserAvatar type="chat" name={latest.ownerDisplayName} avatarUrl={latest.ownerAvatarUrl ?? undefined} className="size-11 border-2 border-background" />
+              <button key={userId} type="button" aria-label={`${latest.isMine ? "Bạn" : latest.ownerDisplayName}, ${hasUnseen ? "có tin chưa xem" : "đã xem"}`} className="flex min-w-14 flex-col items-center gap-1.5 rounded-md text-xs text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" onClick={() => setActiveStoryId(latest._id)}>
+                <span className={`rounded-full border p-0.5 ${hasUnseen ? "border-primary" : "border-muted-foreground/50"}`}>
+                  <UserAvatar type="chat" name={latest.ownerDisplayName} avatarUrl={latest.ownerAvatarUrl ?? undefined} className="size-11 border border-background" />
                 </span>
                 <span className="max-w-16 truncate">{latest.isMine ? "Bạn" : latest.ownerDisplayName}</span>
               </button>
@@ -178,8 +178,8 @@ const StorySection = () => {
           </select>
         </div>
         {storyVisibility === "private" && <p className="text-xs text-muted-foreground">Cài đặt quyền riêng tư đang giới hạn Story ở chế độ chỉ mình tôi.</p>}
-        {loading && <p className="text-xs text-muted-foreground">Đang tải Story…</p>}
-        {!loading && !owners.length && <p className="text-xs text-muted-foreground">Chưa có Story nào.</p>}
+        {loading && <p className="text-xs text-muted-foreground" role="status">Đang tải Story…</p>}
+        {!loading && !owners.length && <p className="text-xs text-muted-foreground">Chưa có Story nào. Chia sẻ ảnh đầu tiên của bạn.</p>}
         <input ref={fileInput} type="file" accept="image/jpeg,image/png,image/webp,image/gif" className="hidden" onChange={(event) => void submitStory(event.target.files?.[0])} />
         <input ref={cameraInput} type="file" accept="image/jpeg,image/png,image/webp" capture="environment" className="hidden" onChange={(event) => void submitStory(event.target.files?.[0])} />
       </section>
@@ -196,8 +196,8 @@ const StorySection = () => {
                 </DialogDescription>
               </DialogHeader>
               <div className="relative flex min-h-48 items-center justify-center overflow-hidden rounded-lg bg-black">
-                {imageUrl ? <img src={imageUrl} alt={`Story của ${activeStory.ownerDisplayName}`} className="max-h-[65vh] w-full object-contain" /> : <p className="p-12 text-sm text-white/70">Đang tải ảnh…</p>}
-                {activeStory.caption && <p className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 to-transparent px-5 pb-4 pt-10 text-center text-white">{activeStory.caption}</p>}
+                {imageUrl ? <img src={imageUrl} alt={`Story của ${activeStory.ownerDisplayName}`} className="max-h-[65vh] w-full object-contain" /> : <p className="p-12 text-sm text-white/80" role="status">Đang tải ảnh…</p>}
+                {activeStory.caption && <p className="absolute inset-x-0 bottom-0 bg-black/75 px-5 py-3 text-center text-white">{activeStory.caption}</p>}
               </div>
               <div className="flex items-center justify-between gap-2">
                 <Button type="button" variant="outline" size="sm" disabled={activeIndex <= 0} onClick={() => moveStory(-1)}>Tin trước</Button>

@@ -4,11 +4,13 @@ import type { Conversation } from "@/types/chat";
 import ChatCard from "./ChatCard";
 import UnreadCountBadge from "./UnreadCountBadge";
 import GroupChatAvatar from "./GroupChatAvatar";
+import { useSidebar } from "@/components/ui/sidebar";
 
 const GroupChatCard = ({ convo }: { convo: Conversation }) => {
   const { user } = useAuthStore();
   const { activeConversationId, setActiveConversation, messages, fetchMessages } =
     useChatStore();
+  const { isMobile, setOpenMobile } = useSidebar();
 
   if(!user) return null;
 
@@ -16,6 +18,7 @@ const GroupChatCard = ({ convo }: { convo: Conversation }) => {
   const name = convo.group?.name ?? "";
   const handleSelectConversation = async (id: string) => {
     setActiveConversation(id);
+    if (isMobile) setOpenMobile(false);
     if (!messages[id]) {
       await fetchMessages();
     }
@@ -32,7 +35,7 @@ const GroupChatCard = ({ convo }: { convo: Conversation }) => {
       onSelect={handleSelectConversation}
       unreadCount={unreadCount} leftSection={
       <>
-        {unreadCount > 0 && <UnreadCountBadge unreadCount={unreadCount} />}
+        {unreadCount > 0 && <><UnreadCountBadge unreadCount={unreadCount} /><span className="sr-only">{unreadCount} tin chưa đọc</span></>}
         <GroupChatAvatar
           participants={convo.participants}
           type="chat"

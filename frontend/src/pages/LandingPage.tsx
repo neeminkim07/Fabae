@@ -45,7 +45,6 @@ function ConversationPreview() {
         <div className="border-b border-border/70 px-4 py-4 sm:px-5">
           <div className="mb-3 flex items-center justify-between">
             <h2 className="text-sm font-medium">Story bạn bè</h2>
-            <span className="text-xs text-muted-foreground">Mới xem</span>
           </div>
           <div className="flex gap-4">
             {[
@@ -64,7 +63,7 @@ function ConversationPreview() {
           </div>
         </div>
 
-        <div className="grid min-h-[286px] grid-cols-[minmax(0,0.78fr)_minmax(0,1.22fr)] sm:min-h-[310px]">
+        <div className="grid min-h-[286px] grid-cols-1 sm:min-h-[310px] sm:grid-cols-[minmax(0,0.78fr)_minmax(0,1.22fr)]">
           <aside className="hidden border-r border-border/70 p-4 sm:block">
             <h3 className="mb-3 text-xs font-medium text-muted-foreground">Gần đây</h3>
             <div className="rounded-xl bg-accent px-3 py-3">

@@ -19,6 +19,19 @@ import { useNotificationStore } from "./stores/useNotificationStore";
 import LegalInfoPage from "./pages/LegalInfoPage";
 import ForgotPasswordPage from "./pages/ForgotPasswordPage";
 import ResetPasswordPage from "./pages/ResetPasswordPage";
+import LandingPage from "./pages/LandingPage";
+
+function HomeRoute() {
+  const { user } = useAuthStore();
+
+  if (!user) return <LandingPage />;
+
+  return (
+    <ProtectedRoute>
+      <ChatAppPage />
+    </ProtectedRoute>
+  );
+}
 
 function AdminReportsRoute() {
   const { user } = useAuthStore();
@@ -90,12 +103,10 @@ function App() {
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />
           <Route path="/reset-password" element={<ResetPasswordPage />} />
 
-          {/* protectect routes */}
+          <Route path="/" element={<HomeRoute />} />
+
+          {/* protected routes */}
           <Route element={<ProtectedRoute />}>
-            <Route
-              path="/"
-              element={<ChatAppPage />}
-            />
             <Route path="/library" element={<LibraryPage />} />
             <Route path="/admin" element={<AdminDashboardRoute />} />
             <Route path="/admin/dashboard" element={<AdminDashboardRoute />} />

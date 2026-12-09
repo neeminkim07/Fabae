@@ -6,7 +6,7 @@ export type ReportStatus = "open" | "resolved" | "dismissed" | "all";
 
 export interface AdminAuditLog {
   _id: string;
-  action: "report_resolved" | "report_dismissed" | "message_hidden" | "account_locked" | "account_unlocked";
+  action: "report_resolved" | "report_dismissed" | "message_hidden" | "account_locked" | "account_unlocked" | "account_created" | "account_updated" | "account_deleted";
   reason: string;
   createdAt: string;
   moderatorUsername: string;
@@ -27,10 +27,45 @@ export interface AdminOverview {
 export interface AdminUserSummary {
   _id: string;
   username: string;
+  email: string;
   displayName: string;
   role: string;
   isSuspended: boolean;
   createdAt: string;
+  updatedAt?: string;
+  termsAccepted?: boolean;
+}
+
+export interface AdminAccountForm {
+  username: string;
+  email: string;
+  displayName: string;
+  password?: string;
+  acceptedTerms?: boolean;
+}
+
+export interface AdminImportPreview {
+  total: number;
+  validCount: number;
+  invalidCount: number;
+  rows: { row: number; username: string; errors: string[] }[];
+}
+
+export interface AdminUserFilters {
+  q: string;
+  userId: string;
+  username: string;
+  usernameOp: "contains" | "equals" | "startsWith" | "endsWith";
+  email: string;
+  emailOp: "contains" | "equals" | "startsWith" | "endsWith";
+  displayName: string;
+  displayNameOp: "contains" | "equals" | "startsWith" | "endsWith";
+  role: "" | "user" | "admin";
+  status: "" | "active" | "suspended";
+  createdOp: "" | "on" | "before" | "after";
+  createdDate: string;
+  page: number;
+  pageSize: number;
 }
 
 export interface ModerationReport {
@@ -58,9 +93,9 @@ export const reportService = {
     return response.data.overview;
   },
 
-  async searchAdminUsers(query = ""): Promise<AdminUserSummary[]> {
-    const response = await api.get("/admin/users", { params: { q: query } });
-    return response.data.users;
+  async searchAdminUsers(filters: AdminUserFilters): Promise<{ users: AdminUserSummary[]; pagination: { page: number; pageSize: number; total: number; totalPages: number } }> {
+    const response = await api.get("/admin/users", { params: filters });
+    return response.data;
   },
 
   async createReport(input: {
@@ -85,6 +120,47 @@ export const reportService = {
 
   async setUserSuspension(userId: string, suspended: boolean, reason: string) {
     return api.patch(`/admin/users/${userId}/status`, { suspended, reason });
+  },
+
+  async getAdminUser(userId: string): Promise<AdminUserSummary> {
+    const response = await api.get(`/admin/users/${userId}`);
+    return response.data.account;
+  },
+
+  async createAdminUser(input: AdminAccountForm) {
+    return api.post("/admin/users", input);
+  },
+
+  async updateAdminUser(userId: string, input: AdminAccountForm) {
+    return api.patch(`/admin/users/${userId}`, input);
+  },
+
+  async deleteAdminUsers(userIds: string[]) {
+    if (userIds.length === 1) return api.delete(`/admin/users/${userIds[0]}`);
+    return api.post("/admin/users/bulk-delete", { userIds });
+  },
+
+  async exportAdminUsers(filters: AdminUserFilters, format: "xlsx" | "json" | "xml"): Promise<Blob> {
+    const response = await api.get("/admin/users/export", { params: { ...filters, format }, responseType: "blob" });
+    return response.data;
+  },
+
+  async previewAdminUserImport(file: File): Promise<AdminImportPreview> {
+    const formData = new FormData();
+    formData.append("file", file);
+    const response = await api.post("/admin/users/import/preview", formData);
+    return response.data;
+  },
+
+  async importAdminUsers(file: File) {
+    const formData = new FormData();
+    formData.append("file", file);
+    return api.post("/admin/users/import", formData);
+  },
+
+  async downloadAdminUserImportTemplate(): Promise<Blob> {
+    const response = await api.get("/admin/users/import/template", { responseType: "blob" });
+    return response.data;
   },
 
   async reviewAdminReport(

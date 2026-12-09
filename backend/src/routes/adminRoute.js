@@ -1,13 +1,24 @@
 import express from "express";
 import { listReports, reviewReport } from "../controllers/reportController.js";
 import { getDashboardOverview, listAuditLogs, searchAdminUsers, setUserSuspension } from "../controllers/adminController.js";
+import { createAdminAccount, deleteAdminAccounts, downloadAdminAccountImportTemplate, exportAdminAccounts, getAdminAccount, importAdminAccounts, previewAdminAccountImport, updateAdminAccount } from "../controllers/adminAccountController.js";
 import { adminOnly } from "../middlewares/authMiddleware.js";
+import multer from "multer";
 
 const router = express.Router();
 
 router.use(adminOnly);
 router.get("/overview", getDashboardOverview);
 router.get("/users", searchAdminUsers);
+router.get("/users/export", exportAdminAccounts);
+router.get("/users/import/template", downloadAdminAccountImportTemplate);
+router.post("/users/import/preview", multer({ storage: multer.memoryStorage(), limits: { fileSize: 8 * 1024 * 1024 } }).single("file"), previewAdminAccountImport);
+router.post("/users/import", multer({ storage: multer.memoryStorage(), limits: { fileSize: 8 * 1024 * 1024 } }).single("file"), importAdminAccounts);
+router.post("/users/bulk-delete", deleteAdminAccounts);
+router.post("/users", createAdminAccount);
+router.get("/users/:userId", getAdminAccount);
+router.patch("/users/:userId", updateAdminAccount);
+router.delete("/users/:userId", deleteAdminAccounts);
 router.get("/reports", listReports);
 router.patch("/reports/:reportId", reviewReport);
 router.get("/audit-logs", listAuditLogs);

@@ -111,9 +111,11 @@ Khi backend khởi động, nó lấy khóa PostgreSQL để áp dụng tuần t
 Mở thêm một cửa sổ PowerShell tại thư mục gốc `Fabae`:
 
 ```powershell
-python -m pip install -r image_service/requirements.txt
-python image_service/app.py
+py -m pip install -r image_service/requirements.txt
+py image_service/app.py
 ```
+
+Nếu PowerShell báo `python` hoặc `py` không khởi chạy được hay mở Microsoft Store, máy chưa có Python Launcher hoạt động. Cài Python cho Windows, bật **Install launcher** và **Add Python to PATH**, rồi đóng/mở lại PowerShell. Trong PowerShell, dùng `py` như các lệnh trên; không nối lệnh bằng dấu `\`.
 
 Dịch vụ chỉ lắng nghe trên `127.0.0.1:8001`; Express gọi dịch vụ này để xác minh giải mã ảnh trước khi lưu và để xử lý hiệu ứng OpenCV. Muốn gửi ảnh trong tin nhắn hoặc áp dụng hiệu ứng, cần giữ dịch vụ này đang chạy.
 
@@ -170,7 +172,7 @@ Nếu đã tắt hoặc khởi động lại máy tính, PostgreSQL hiện chưa
 2. Chạy `.\scripts\setup-local-postgres.ps1`.
 3. Nhập mật khẩu PostgreSQL hiện có khi được hỏi.
 4. Khi script báo database đã sẵn sàng, chạy `npm run dev`.
-5. Mở terminal khác, chạy `python image_service/app.py` tại thư mục gốc `Fabae`.
+5. Mở terminal khác, chạy `py image_service/app.py` tại thư mục gốc `Fabae`.
 6. Mở terminal khác, chạy `npm run dev` trong `frontend`.
 
 Chạy script trên database đã tạo sẽ khởi động lại cụm database hiện có; không xóa database và không tạo lại tài khoản từ đầu. Có thể cấu hình PostgreSQL thành Windows service để tự khởi động, nhưng việc đó phải thực hiện riêng trên từng máy.
@@ -185,7 +187,9 @@ Nếu script đã dừng trước khi tạo database với lỗi PowerShell gọ
 
 ### Không kết nối được dịch vụ Python/OpenCV
 
-Hiệu ứng ảnh cần dịch vụ OpenCV chạy trong một cửa sổ PowerShell riêng bằng `python image_service/app.py`. Nếu thiếu thư viện, cài bằng `python -m pip install -r image_service/requirements.txt`. Có thể kiểm tra dịch vụ tại <http://127.0.0.1:8001/health>.
+Hiệu ứng ảnh cần dịch vụ OpenCV chạy trong một cửa sổ PowerShell riêng bằng `py image_service/app.py`. Nếu thiếu thư viện, cài bằng `py -m pip install -r image_service/requirements.txt`. Có thể kiểm tra dịch vụ tại <http://127.0.0.1:8001/health>.
+
+Trang **Quản lý tài khoản** nằm trong khu vực admin. Rê chuột lên tiêu đề cột để mở bộ lọc phù hợp theo mã, username, tên hiển thị, vai trò, trạng thái hoặc ngày tạo. Danh sách phân trang 10 hoặc 15 tài khoản mỗi trang.
 
 ### `Port 5436 is already in use`
 

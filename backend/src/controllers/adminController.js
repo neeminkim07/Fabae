@@ -36,23 +36,60 @@ export const getDashboardOverview = async (_req, res) => {
 
 export const searchAdminUsers = async (req, res) => {
   const search = typeof req.query.q === "string" ? req.query.q.trim().slice(0, 80) : "";
+  const page = Math.max(1, Math.min(100000, Number.parseInt(req.query.page, 10) || 1));
+  const pageSize = [10, 15].includes(Number(req.query.pageSize)) ? Number(req.query.pageSize) : 10;
+  const userId = typeof req.query.userId === "string" && /^\d{1,19}$/.test(req.query.userId) ? req.query.userId : "";
+  const username = typeof req.query.username === "string" ? req.query.username.trim().slice(0, 40) : "";
+  const usernameOp = ["contains", "equals", "startsWith", "endsWith"].includes(req.query.usernameOp) ? req.query.usernameOp : "contains";
+  const email = typeof req.query.email === "string" ? req.query.email.trim().slice(0, 254) : "";
+  const emailOp = ["contains", "equals", "startsWith", "endsWith"].includes(req.query.emailOp) ? req.query.emailOp : "contains";
+  const displayName = typeof req.query.displayName === "string" ? req.query.displayName.trim().slice(0, 120) : "";
+  const displayNameOp = ["contains", "equals", "startsWith", "endsWith"].includes(req.query.displayNameOp) ? req.query.displayNameOp : "contains";
+  const role = ["user", "admin"].includes(req.query.role) ? req.query.role : "";
+  const status = ["active", "suspended"].includes(req.query.status) ? req.query.status : "";
+  const createdOp = ["on", "before", "after"].includes(req.query.createdOp) ? req.query.createdOp : "";
+  const createdDate = typeof req.query.createdDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(req.query.createdDate) ? req.query.createdDate : "";
+  const conditions = [];
+  const values = [];
+  if (search) {
+    const escaped = `%${search.replace(/[\\%_]/g, "\\$&")}%`;
+    values.push(escaped);
+    conditions.push(`(username ILIKE $${values.length} ESCAPE '\\' OR display_name ILIKE $${values.length} ESCAPE '\\' OR email ILIKE $${values.length} ESCAPE '\\')`);
+  }
+  const add = (sql, value) => { values.push(value); conditions.push(sql.replace("?", `$${values.length}`)); };
+  const addTextFilter = (column, value, operator) => {
+    if (!value) return;
+    const escaped = value.replace(/[\\%_]/g, "\\$&");
+    const pattern = operator === "equals" ? escaped : operator === "startsWith" ? `${escaped}%` : operator === "endsWith" ? `%${escaped}` : `%${escaped}%`;
+    add(`${column} ILIKE ? ESCAPE '\\'`, pattern);
+  };
+  addTextFilter("username", username, usernameOp);
+  addTextFilter("email", email, emailOp);
+  addTextFilter("display_name", displayName, displayNameOp);
+  if (role) add("role = ?", role);
+  if (status) add("is_suspended = ?", status === "suspended");
+  if (createdDate && createdOp) {
+    const comparator = createdOp === "before" ? "<" : createdOp === "after" ? ">" : "=";
+    add(`created_at::date ${comparator} ?::date`, createdDate);
+  }
+  if (userId) add("id::text = ?", userId);
+  const where = conditions.length ? `WHERE ${conditions.join(" AND ")}` : "";
+  const offset = (page - 1) * pageSize;
   try {
-    const result = await query(
-      `SELECT id, username, display_name, role, is_suspended, created_at
-       FROM users
-       WHERE $1 = '' OR username ILIKE $2 OR display_name ILIKE $2
-       ORDER BY created_at DESC, id DESC
-       LIMIT 50`,
-      [search, `%${search.replace(/[\\%_]/g, "\\$&")}%`],
-    );
+    const [result, count] = await Promise.all([
+      query(`SELECT id, username, email, display_name, role, is_suspended, created_at FROM users ${where} ORDER BY created_at DESC, id DESC LIMIT $${values.length + 1} OFFSET $${values.length + 2}`, [...values, pageSize, offset]),
+      query(`SELECT COUNT(*)::text AS total FROM users ${where}`, values),
+    ]);
+    const total = Number(count.rows[0].total);
     return res.status(200).json({ users: result.rows.map((row) => ({
       _id: String(row.id),
       username: row.username,
+      email: row.email,
       displayName: row.display_name,
       role: row.role,
       isSuspended: row.is_suspended,
       createdAt: row.created_at,
-    })) });
+    })), pagination: { page, pageSize, total, totalPages: Math.max(1, Math.ceil(total / pageSize)) } });
   } catch (error) {
     console.error("Lỗi khi tìm tài khoản quản trị", error);
     return res.status(500).json({ message: "Không thể tìm tài khoản" });

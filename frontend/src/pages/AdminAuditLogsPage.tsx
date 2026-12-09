@@ -12,6 +12,9 @@ const actionLabels: Record<AdminAuditLog["action"], string> = {
   message_hidden: "Đã ẩn tin nhắn",
   account_locked: "Đã khóa tài khoản",
   account_unlocked: "Đã mở khóa tài khoản",
+  account_created: "Đã tạo tài khoản",
+  account_updated: "Đã cập nhật tài khoản",
+  account_deleted: "Đã xóa tài khoản",
 };
 
 const AdminAuditLogsPage = () => {

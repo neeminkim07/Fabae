@@ -1,5 +1,6 @@
 import { friendService } from "@/services/friendService";
 import type { FriendState } from "@/types/store";
+import type { FriendRequest } from "@/types/user";
 import { create } from "zustand";
 import { toast } from "sonner";
 import { useAuthStore } from "./useAuthStore";
@@ -57,7 +58,7 @@ export const useFriendStore = create<FriendState>((set, get) => ({
       set({ loading: true });
 
       const result = await friendService.getAllFriendRequest();
-      const { received, sent } = result;
+      const { received, sent } = result as { received: FriendRequest[]; sent: FriendRequest[] };
       const userId = useAuthStore.getState().user?._id;
       const seenIds = userId ? getSeenRequestIds(userId) : [];
       const unreadFriendRequestIds = received

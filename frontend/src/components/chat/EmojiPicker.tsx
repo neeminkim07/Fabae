@@ -12,14 +12,15 @@ const EmojiPicker = ({ onChange }: EmojiPickerProps) => {
 
   return (
     <Popover>
-      <PopoverTrigger className="cursor-pointer">
+      <PopoverTrigger aria-label="Mở bảng emoji" className="flex size-full items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
         <Smile className="size-4" />
       </PopoverTrigger>
 
       <PopoverContent
-        side="right"
-        sideOffset={40}
-        className="bg-tranparent border-none shadow-none drop-shadow-none mb-12"
+        side="top"
+        align="end"
+        sideOffset={8}
+        className="mb-2 border-border bg-popover p-0 shadow-md"
       >
         <Picker
           theme={isDark ? "dark" : "light"}

@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          ".superpowers/brainstorm/1901-1796575349/content/fabae-film-roll.html"
+        ],
+        "createdAt": "2026-12-06T16:49:44.010Z",
+        "reason": "User confirmed warm ivory palette for the Cuộn phim đời thường mockup."
+      }
+    ]
+  }
+}

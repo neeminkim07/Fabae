@@ -54,8 +54,8 @@ const FriendRequestDialog = ({ open, setOpen }: FriendRequestDialogProps) => {
       open={open}
       onOpenChange={setOpen}
     >
-      <DialogContent className="sm:max-w-lg">
-        <DialogHeader className="pr-8 sm:flex-row sm:items-center sm:justify-between">
+      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-xl">
+        <DialogHeader className="gap-3 pr-8 sm:flex-row sm:items-center sm:justify-between">
           <DialogTitle>Thông báo</DialogTitle>
           <BrowserNotificationControl />
         </DialogHeader>
@@ -64,7 +64,7 @@ const FriendRequestDialog = ({ open, setOpen }: FriendRequestDialogProps) => {
           onValueChange={setTab}
           className="w-full"
         >
-          <TabsList className="grid w-full grid-cols-3">
+          <TabsList className="grid h-auto w-full grid-cols-3 rounded-xl border border-border bg-muted/50 p-1">
             <TabsTrigger value="received">Đã nhận</TabsTrigger>
             <TabsTrigger value="sent">Đã gửi</TabsTrigger>
             <TabsTrigger value="activity">Hoạt động</TabsTrigger>

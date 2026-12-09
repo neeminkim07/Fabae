@@ -47,8 +47,8 @@ function LibraryThumbnail({ item, onOpen }: { item: LibraryItem; onOpen: (item: 
   }, [item._id]);
 
   return (
-    <button ref={container} type="button" className="flex h-48 w-full items-center justify-center overflow-hidden rounded-md bg-muted" onClick={() => onOpen(item)} aria-label="Mở ảnh trong thư viện">
-      {imageUrl ? <img src={imageUrl} alt="Ảnh đã lưu" className="h-full w-full object-cover" loading="lazy" /> : <span className="px-3 text-xs text-muted-foreground">{failed ? "Không tải được ảnh" : "Đang tải ảnh…"}</span>}
+    <button ref={container} type="button" className="flex aspect-[4/3] w-full items-center justify-center overflow-hidden rounded-lg bg-muted transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2" onClick={() => onOpen(item)} aria-label="Mở ảnh trong thư viện">
+      {imageUrl ? <img src={imageUrl} alt="Ảnh đã lưu" className="h-full w-full object-cover transition-transform duration-200 hover:scale-[1.02]" loading="lazy" /> : <span className="px-3 text-center text-sm text-muted-foreground">{failed ? "Không tải được ảnh" : "Đang tải ảnh…"}</span>}
     </button>
   );
 }
@@ -141,57 +141,58 @@ const LibraryPage = () => {
   };
 
   return (
-    <main className="min-h-screen bg-background p-4 md:p-8">
-      <div className="mx-auto flex max-w-6xl flex-col gap-5">
-        <header className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <Bookmark className="size-6 text-primary" />
+    <main className="min-h-screen bg-background px-4 py-6 text-foreground sm:px-6 md:py-10">
+      <div className="mx-auto flex max-w-6xl flex-col gap-7">
+        <header className="flex flex-wrap items-center justify-between gap-5 border-b border-border pb-6">
+          <div className="flex items-start gap-4">
+            <div className="mt-0.5 rounded-xl border border-border bg-card p-3 text-foreground"><Bookmark className="size-5" /></div>
             <div>
-              <h1 className="text-2xl font-semibold">Thư viện ảnh</h1>
-              <p className="text-sm text-muted-foreground">Ảnh bạn chủ động lưu từ tin nhắn và Story. Bản sao trong thư viện không mất khi nội dung gốc bị xóa hoặc hết hạn.</p>
+              <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Thư viện ảnh</h1>
+              <p className="mt-1 max-w-2xl text-sm leading-relaxed text-muted-foreground">Ảnh bạn chủ động lưu từ tin nhắn và Story. Bản sao trong thư viện vẫn còn khi nội dung gốc bị xóa hoặc hết hạn.</p>
             </div>
           </div>
-          <div className="flex gap-2">
+          <div className="flex w-full flex-wrap gap-2 sm:w-auto">
             <input ref={uploadInput} type="file" accept="image/jpeg,image/png,image/webp,image/gif" className="hidden" onChange={(event) => void uploadImage(event.target.files?.[0])} />
-            <Button type="button" disabled={uploading} onClick={() => uploadInput.current?.click()}><ImagePlus className="size-4" />{uploading ? "Đang tải…" : "Thêm ảnh"}</Button>
-            <Button variant="outline" asChild><Link to="/">Quay lại chat</Link></Button>
+            <Button type="button" className="flex-1 sm:flex-none" disabled={uploading} onClick={() => uploadInput.current?.click()}><ImagePlus className="size-4" />{uploading ? "Đang tải…" : "Thêm ảnh"}</Button>
+            <Button variant="outline" className="flex-1 sm:flex-none" asChild><Link to="/">Quay lại chat</Link></Button>
           </div>
         </header>
 
-        <div className="flex flex-wrap items-center gap-3 text-sm">
-          <label className="flex items-center gap-2">
+        <section aria-label="Bộ lọc thư viện" className="flex flex-wrap items-end gap-3 rounded-xl border border-border bg-card p-4 sm:p-5">
+          <label className="flex min-w-40 flex-1 flex-col gap-1.5 text-xs font-medium text-muted-foreground sm:flex-none">
             Nguồn ảnh
-            <select className="h-9 rounded-md border bg-background px-3" value={filter} onChange={(event) => setFilter(event.target.value as LibraryFilter)}>
+            <select className="h-10 rounded-lg border border-input bg-background px-3 text-sm font-normal text-foreground outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring" value={filter} onChange={(event) => setFilter(event.target.value as LibraryFilter)}>
               <option value="all">Tất cả</option>
               <option value="message">Tin nhắn</option>
               <option value="story">Story</option>
               <option value="upload">Ảnh tải lên</option>
             </select>
           </label>
-          <label className="flex items-center gap-2">
+          <label className="flex min-w-40 flex-1 flex-col gap-1.5 text-xs font-medium text-muted-foreground sm:flex-none">
             Ngày lưu
-            <select className="h-9 rounded-md border bg-background px-3" value={dateRange} onChange={(event) => setDateRange(event.target.value as LibraryDateFilter)}>
+            <select className="h-10 rounded-lg border border-input bg-background px-3 text-sm font-normal text-foreground outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring" value={dateRange} onChange={(event) => setDateRange(event.target.value as LibraryDateFilter)}>
               <option value="all">Mọi thời điểm</option>
               <option value="7d">7 ngày gần đây</option>
               <option value="30d">30 ngày gần đây</option>
             </select>
           </label>
-          <span className="text-muted-foreground">{items.length} ảnh{items.length === 100 ? " · đang hiển thị tối đa 100 ảnh" : ""}</span>
-        </div>
+          <p className="pb-2 text-sm text-muted-foreground sm:ml-auto">{items.length} ảnh{items.length === 100 ? " · đang hiển thị tối đa 100 ảnh" : ""}</p>
+        </section>
 
-        {loading && <p className="text-sm text-muted-foreground">Đang tải thư viện…</p>}
-        {!loading && items.length === 0 && <p className="rounded-lg border p-8 text-center text-sm text-muted-foreground">Chưa có ảnh. Trong chat hoặc khi xem Story, nhấn <strong>Lưu ảnh</strong> để thêm ảnh vào đây.</p>}
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+        {loading && <p role="status" className="rounded-xl border border-border bg-card px-5 py-8 text-center text-sm text-muted-foreground">Đang tải thư viện…</p>}
+        {!loading && items.length === 0 && <div className="rounded-xl border border-dashed border-border bg-card px-6 py-12 text-center"><p className="text-base font-medium">Chưa có ảnh trong mục này</p><p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-muted-foreground">Trong chat hoặc khi xem Story, nhấn <strong className="font-semibold text-foreground">Lưu ảnh</strong> để thêm ảnh vào thư viện.</p></div>}
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {items.map((item) => (
-            <Card key={item._id} className="overflow-hidden">
-              <CardContent className="space-y-2 p-2">
+            <Card key={item._id} className="overflow-hidden rounded-xl border-border bg-card shadow-sm shadow-foreground/[0.03]">
+              <CardContent className="space-y-3 p-3">
                 <LibraryThumbnail item={item} onOpen={setSelected} />
-                <div className="flex items-center justify-between gap-2 px-1">
-                  <div className="min-w-0 text-left text-xs">
+                <div className="flex items-start justify-between gap-2 px-1 pb-1">
+                  <div className="min-w-0 text-left text-sm">
                     <p className="font-medium">{item.sourceType === "story" ? "Story" : item.sourceType === "upload" ? "Tải lên riêng" : "Tin nhắn"}</p>
-                    <p className="truncate text-muted-foreground">Lưu lúc {new Date(item.savedAt).toLocaleString()}</p>
+                    <p className="mt-1 truncate text-xs text-muted-foreground">Đã lưu {new Date(item.savedAt).toLocaleString()}</p>
+                    <p className="mt-0.5 truncate text-xs text-muted-foreground">Ảnh gốc {new Date(item.sourceCreatedAt).toLocaleDateString()}</p>
                   </div>
-                  <Button type="button" size="icon-sm" variant="ghost" aria-label="Xóa ảnh khỏi thư viện" title="Xóa ảnh khỏi thư viện" onClick={() => setPendingDelete(item)}><Trash2 className="size-4" /></Button>
+                  <Button type="button" size="icon-sm" variant="ghost" className="shrink-0" aria-label="Xóa ảnh khỏi thư viện" title="Xóa ảnh khỏi thư viện" onClick={() => setPendingDelete(item)}><Trash2 className="size-4" /></Button>
                 </div>
               </CardContent>
             </Card>

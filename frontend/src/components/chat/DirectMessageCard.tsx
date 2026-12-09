@@ -7,12 +7,14 @@ import UserAvatar from "./UserAvatar";
 import StatusBadge from "./StatusBadge";
 import UnreadCountBadge from "./UnreadCountBadge";
 import { useSocketStore } from "@/stores/useSocketStore";
+import { useSidebar } from "@/components/ui/sidebar";
 
 const DirectMessageCard = ({ convo }: { convo: Conversation }) => {
   const { user } = useAuthStore();
   const { activeConversationId, setActiveConversation, messages, fetchMessages } =
     useChatStore();
-    const { onlineUsers } = useSocketStore();
+  const { onlineUsers } = useSocketStore();
+  const { isMobile, setOpenMobile } = useSidebar();
 
   if (!user || !convo.participants.some((participant) => participant._id === user._id)) return null;
 
@@ -21,9 +23,11 @@ const DirectMessageCard = ({ convo }: { convo: Conversation }) => {
 
   const unreadCount = convo.unreadCounts?.[user._id] ?? 0;
   const lastMessage = convo.lastMessage?.content ?? "";
+  const isOnline = onlineUsers.includes(otherUser._id);
 
   const handleSelectConversation = async (id: string) => {
     setActiveConversation(id);
+    if (isMobile) setOpenMobile(false);
     if (!messages?.[id]) { // Thêm dấu hỏi chấm ở đây để an toàn
       await fetchMessages();
     }
@@ -47,22 +51,23 @@ const DirectMessageCard = ({ convo }: { convo: Conversation }) => {
         />
         <StatusBadge
                   status={
-                    onlineUsers.includes(otherUser?._id ?? "") ? "online" : "offline"
+                    isOnline ? "online" : "offline"
                   }
                 />
+        <span className="sr-only">{isOnline ? "Đang hoạt động" : "Ngoại tuyến"}</span>
 
-        {unreadCount > 0 && <UnreadCountBadge unreadCount={unreadCount} />}
+        {unreadCount > 0 && <><UnreadCountBadge unreadCount={unreadCount} /><span className="sr-only">{unreadCount} tin chưa đọc</span></>}
       </>
     }
     subtitle={
-      <p
-        className={cn(
-          "text-sm truncate",
-          unreadCount > 0 ? "font-medium text-foreground" : "text-muted-foreground"
-        )}
-      >
-        {lastMessage}
-      </p>
+      <>
+        <span className={cn("shrink-0 text-xs", isOnline ? "text-emerald-700 dark:text-emerald-400" : "text-muted-foreground")}>
+          {isOnline ? "Đang hoạt động" : "Ngoại tuyến"}
+        </span>
+        <p className={cn("min-w-0 truncate text-sm", unreadCount > 0 ? "font-medium text-foreground" : "text-muted-foreground")}>
+          {lastMessage}
+        </p>
+      </>
     }
   />;
 };

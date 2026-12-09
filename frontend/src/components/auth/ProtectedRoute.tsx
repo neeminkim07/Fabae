@@ -1,8 +1,13 @@
 import { useAuthStore } from "@/stores/useAuthStore";
+import type { ReactNode } from "react";
 import { useEffect, useState } from "react";
 import { Navigate, Outlet } from "react-router";
 
-const ProtectedRoute = () => {
+type ProtectedRouteProps = {
+    children?: ReactNode;
+};
+
+const ProtectedRoute = ({ children }: ProtectedRouteProps) => {
     const {accessToken, loading, refresh, fetchMe} = useAuthStore();
     const [starting, setStarting] = useState(true);
 
@@ -33,9 +38,7 @@ const ProtectedRoute = () => {
         )
     }
 
-    return (
-        <Outlet></Outlet>
-    )
+    return children ?? <Outlet />;
 }
 
 export default ProtectedRoute

@@ -55,13 +55,13 @@ const ChatAppPage = () => {
     }, [targetConversationId, conversationsLoaded, conversations, fetchMessages, setActiveConversation, setSearchParams]);
 
     if (!conversationsLoaded) {
-        return <div className="flex h-screen items-center justify-center">Đang tải cuộc trò chuyện...</div>;
+    return <div className="flex h-dvh items-center justify-center bg-background text-sm text-muted-foreground" role="status">Đang tải cuộc trò chuyện...</div>;
     }
 
     return(
         <SidebarProvider>
             <AppSidebar />
-            <div className="flex h-screen w-full p-2">
+            <div className="flex h-dvh min-w-0 w-full overflow-hidden p-2">
                 <ChatWindowLayout />
             </div>
         </SidebarProvider>

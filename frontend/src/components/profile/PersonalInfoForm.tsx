@@ -70,7 +70,7 @@ const PersonalInfoForm = ({ userInfo }: Props) => {
   };
 
   return (
-    <Card className="glass-strong border-border/30">
+    <Card className="border-border bg-card">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <Heart className="size-5 text-primary" />
@@ -94,7 +94,7 @@ const PersonalInfoForm = ({ userInfo }: Props) => {
                 type={type ?? "text"}
                 value={form[key] ?? ""}
                 onChange={(event) => updateField(key, event.target.value)}
-                className="glass-light border-border/30"
+                className="bg-background"
               />
             </div>
           ))}
@@ -108,11 +108,11 @@ const PersonalInfoForm = ({ userInfo }: Props) => {
             value={form.bio}
             maxLength={500}
             onChange={(event) => updateField("bio", event.target.value)}
-            className="glass-light border-border/30 resize-none"
+            className="resize-none bg-background"
           />
         </div>
 
-        <Button onClick={saveProfile} disabled={saving} className="w-full md:w-auto bg-gradient-primary hover:opacity-90 transition-opacity">
+        <Button onClick={saveProfile} disabled={saving} className="w-full md:w-auto">
           {saving ? "Đang lưu..." : "Lưu thay đổi"}
         </Button>
       </CardContent>

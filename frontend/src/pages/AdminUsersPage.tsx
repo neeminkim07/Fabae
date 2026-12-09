@@ -64,19 +64,22 @@ const AdminUsersPage = () => {
   };
 
   return (
-    <main className="min-h-screen bg-background p-4 md:p-8">
+    <main className="min-h-screen bg-background px-4 py-6 md:px-8 md:py-10">
       <div className="mx-auto flex max-w-5xl flex-col gap-5">
-        <header className="flex flex-wrap items-center justify-between gap-3">
+        <header className="border-b border-border pb-5">
           <div>
             <h1 className="text-2xl font-semibold">Quản lý tài khoản</h1>
             <p className="text-sm text-muted-foreground">Tìm theo username hoặc tên hiển thị; tối đa 50 tài khoản gần đây.</p>
           </div>
-          <div className="flex flex-wrap gap-2">
-            <Button variant="outline" asChild><Link to="/admin">Tổng quan</Link></Button>
-            <Button variant="outline" asChild><Link to="/admin/reports">Báo cáo</Link></Button>
-            <Button variant="outline" asChild><Link to="/admin/audit-logs">Nhật ký</Link></Button>
-          </div>
         </header>
+
+        <nav aria-label="Điều hướng quản trị" className="flex flex-wrap gap-2">
+          <Button size="sm" variant="outline" asChild><Link to="/admin">Tổng quan</Link></Button>
+          <Button size="sm" variant="outline" asChild><Link to="/admin/reports">Báo cáo</Link></Button>
+          <Button size="sm" aria-current="page" asChild><Link to="/admin/users">Tài khoản</Link></Button>
+          <Button size="sm" variant="outline" asChild><Link to="/admin/audit-logs">Nhật ký kiểm duyệt</Link></Button>
+          <Button size="sm" variant="ghost" asChild><Link to="/">Quay lại chat</Link></Button>
+        </nav>
 
         <Card>
           <CardHeader>
@@ -97,12 +100,15 @@ const AdminUsersPage = () => {
           {users.map((account) => {
             const protectedAccount = account.role === "admin" || account._id === user?._id;
             return (
-              <Card key={account._id}>
+              <Card key={account._id} className="shadow-none">
                 <CardContent className="flex flex-col gap-3 pt-5 sm:flex-row sm:items-center sm:justify-between">
                   <div className="min-w-0">
                     <p className="truncate font-medium">{account.displayName} <span className="text-sm text-muted-foreground">@{account.username}</span></p>
                     <p className="text-xs text-muted-foreground">{account.role === "admin" ? "Quản trị viên" : "Người dùng"} · Tạo {new Date(account.createdAt).toLocaleDateString()}</p>
-                    <p className={`mt-1 text-xs ${account.isSuspended ? "text-destructive" : "text-emerald-600"}`}>{account.isSuspended ? "Đã khóa" : "Đang hoạt động"}</p>
+                    <p className={`mt-2 inline-flex items-center gap-2 rounded-full px-2.5 py-1 text-xs font-medium ${account.isSuspended ? "bg-destructive/10 text-destructive" : "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"}`}>
+                      <span aria-hidden="true" className={`size-1.5 rounded-full ${account.isSuspended ? "bg-destructive" : "bg-emerald-600 dark:bg-emerald-400"}`} />
+                      {account.isSuspended ? "Đã khóa" : "Đang hoạt động"}
+                    </p>
                   </div>
                   <Button
                     className="shrink-0"

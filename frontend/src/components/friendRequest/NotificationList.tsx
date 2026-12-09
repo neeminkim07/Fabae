@@ -13,7 +13,7 @@ const NotificationList = () => {
       {notifications.map((notification) => (
         <div
           key={notification._id}
-          className={`flex items-start gap-3 rounded-lg border p-3 ${notification.readAt ? "border-border bg-background" : "border-primary/30 bg-primary/5"}`}
+          className={`flex items-start gap-3 rounded-xl border p-3 ${notification.readAt ? "border-border bg-card" : "border-primary/50 bg-primary/10"}`}
         >
           <span className="mt-0.5 rounded-full bg-muted p-2">
             {notification.type === "friend_request_accepted" ? (

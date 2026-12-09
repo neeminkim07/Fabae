@@ -67,7 +67,7 @@ const PreferencesForm = () => {
 
   return (
     <div className="space-y-4">
-    <Card className="glass-strong border-border/30">
+    <Card className="border-border bg-card">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <Sun className="h-5 w-5 text-primary" />
@@ -96,7 +96,7 @@ const PreferencesForm = () => {
               id="theme-toggle"
               checked={isDark}
               onCheckedChange={toggleTheme}
-              className="data-[state=checked]:bg-primary-glow"
+              className="data-[state=checked]:bg-primary"
             />
             <Moon className="h-4 w-4 text-muted-foreground" />
           </div>
@@ -120,12 +120,12 @@ const PreferencesForm = () => {
             checked={privacy.showOnlineStatus}
             disabled={loadingPrivacy || savingOnlineStatus}
             onCheckedChange={(checked) => void updateOnlineStatus(checked)}
-            className="data-[state=checked]:bg-primary-glow"
+            className="data-[state=checked]:bg-primary"
           />
         </div>
       </CardContent>
     </Card>
-    <Card className="glass-strong border-border/30">
+    <Card className="border-border bg-card">
       <CardHeader>
         <CardTitle className="flex items-center gap-2"><BellRing className="size-5 text-primary" />Tùy chỉnh thông báo</CardTitle>
         <CardDescription>Bật hoặc tắt banner và thông báo trình duyệt theo từng hoạt động. Chấm chưa đọc trong ứng dụng vẫn được lưu.</CardDescription>

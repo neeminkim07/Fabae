@@ -1,4 +1,5 @@
 node_modules/
+.worktrees/
 __pycache__/
 *.py[cod]
 .venv/
@@ -8,7 +9,9 @@ frontend/.env*
 !frontend/.env.example
 backend/uploads/
 jsconfig.json
-
+.impeccable
+.superpowers
+.worktrees/
 # REACT
 # Logs
 logs
@@ -18,7 +21,7 @@ yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
-
+docs/superpowers
 node_modules
 dist
 dist-ssr

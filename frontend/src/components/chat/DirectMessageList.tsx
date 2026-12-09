@@ -8,8 +8,12 @@ const DirectMessageList = () => {
 
   const directConversations = conversations.filter((convo) => convo.type === 'direct');
 
+  if (directConversations.length === 0) {
+    return <p className="px-2 py-3 text-xs leading-relaxed text-muted-foreground">Chưa có tin nhắn riêng. Thêm bạn bè để bắt đầu trò chuyện.</p>;
+  }
+
   return (
-    <div className="flex-1 overflow-y-auto p-2 space-y-2">
+    <div className="flex-1 space-y-1">
       {
         directConversations.map((convo) => (
           <DirectMessageCard

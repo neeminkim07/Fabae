@@ -177,7 +177,7 @@ const PrivacySettings = () => {
 
   return (
     <div className="space-y-4">
-      <Card className="glass-strong border-border/30">
+      <Card className="border-border bg-card">
         <CardHeader>
           <CardTitle className="flex items-center gap-2"><Shield className="size-5 text-primary" />Quyền riêng tư</CardTitle>
           <CardDescription>Chọn ai có thể xem Story và gửi lời mời kết bạn.</CardDescription>
@@ -200,7 +200,7 @@ const PrivacySettings = () => {
         </CardContent>
       </Card>
 
-      <Card className="glass-strong border-border/30">
+      <Card className="border-border bg-card">
         <CardHeader>
           <CardTitle className="flex items-center gap-2"><Shield className="size-5 text-primary" />Mật khẩu</CardTitle>
           <CardDescription>Đổi mật khẩu để bảo vệ tài khoản. Các thiết bị khác sẽ cần đăng nhập lại.</CardDescription>
@@ -304,7 +304,7 @@ const PrivacySettings = () => {
         </DialogContent>
       </Dialog>
 
-      <Card className="glass-strong border-border/30">
+      <Card className="border-border bg-card">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Shield className="h-5 w-5 text-primary" />
@@ -346,7 +346,7 @@ const PrivacySettings = () => {
         </CardContent>
       </Card>
 
-      <Card className="glass-strong border-border/30">
+      <Card className="border-border bg-card">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <ShieldBan className="size-5 text-destructive" />

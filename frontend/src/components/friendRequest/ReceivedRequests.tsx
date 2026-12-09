@@ -8,7 +8,7 @@ const ReceivedRequests = () => {
 
   if (!receivedList || receivedList.length === 0) {
     return (
-      <p className="text-sm text-muted-foreground">
+      <p className="mt-4 rounded-xl border border-dashed border-border px-4 py-8 text-center text-sm text-muted-foreground">
         Bạn chưa có lời mời kết bạn nào.
       </p>
     );
@@ -35,7 +35,7 @@ const ReceivedRequests = () => {
   };
 
   return (
-    <div className="space-y-3 mt-4">
+    <div className="mt-4 space-y-3">
       {receivedList.map((req) => (
         <FriendRequestItem
           key={req._id}

@@ -88,14 +88,14 @@ const AddFriendModal = () => {
       <DialogTrigger
         nativeButton={false}
         render={
-          <div className="flex justify-center items-center size-5 rounded-full hover:bg-sidebar-accent cursor-pointer z-10">
+          <div className="z-10 flex size-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground">
             <UserPlus className="size-4" />
             <span className="sr-only">Kết bạn</span>
           </div>
         }
       />
 
-      <DialogContent className="sm:max-w-[425px] border-none">
+      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Kết Bạn</DialogTitle>
         </DialogHeader>

@@ -36,13 +36,13 @@ const MessageImageAttachment = ({ source }: { source: string }) => {
   }, [source]);
 
   if (!imageUrl) {
-    return <div className="flex min-h-20 min-w-32 items-center justify-center rounded-md bg-muted px-3 py-2 text-xs text-muted-foreground">
+    return <div className="flex min-h-24 min-w-36 items-center justify-center rounded-xl border border-border bg-muted/50 px-3 py-2 text-xs text-muted-foreground">
       {failed ? "Không thể tải ảnh" : "Đang tải ảnh…"}
     </div>;
   }
   return (
     <a href={imageUrl} target="_blank" rel="noreferrer">
-      <img src={imageUrl} alt="Ảnh đính kèm" className="max-h-80 max-w-full rounded-md object-contain" loading="lazy" />
+      <img src={imageUrl} alt="Ảnh đính kèm" className="max-h-80 max-w-full rounded-lg object-contain" loading="lazy" />
     </a>
   );
 };
@@ -132,14 +132,14 @@ const MessageItem = ({
     <>
       {/* time */}
       {isShowTime && (
-        <span className="flex justify-center text-xs text-muted-foreground px-1">
+        <span className="my-3 flex justify-center px-1 text-[11px] font-medium tabular-nums text-muted-foreground">
           {formatMessageTime(new Date(message.createdAt))}
         </span>
       )}
 
       <div
         className={cn(
-          "flex gap-2 message-bounce mt-1",
+          "message-bounce flex gap-2",
           message.isOwn ? "justify-end" : "justify-start"
         )}
       >
@@ -159,21 +159,21 @@ const MessageItem = ({
         {/* tin nhắn */}
         <div
           className={cn(
-            "max-w-xs lg:max-w-md space-y-1 flex flex-col",
+            "flex max-w-[min(82vw,24rem)] flex-col space-y-1.5 sm:max-w-md",
             message.isOwn ? "items-end" : "items-start"
           )}
         >
           <Card
             className={cn(
-              "p-3",
-              message.isOwn ? "chat-bubble-sent border-0" : "chat-bubble-received"
+              "rounded-2xl border px-3.5 py-2.5 shadow-none sm:px-4",
+              message.isOwn ? "chat-bubble-sent border-transparent" : "chat-bubble-received border-border"
             )}
           >
             {message.imgUrl && !imageExpired && <MessageImageAttachment source={message.imgUrl} />}
-            {imageExpired && <p className="rounded-md bg-muted px-3 py-2 text-xs text-muted-foreground">Ảnh đã hết hạn và được gỡ khỏi tin nhắn.</p>}
+            {imageExpired && <p className="rounded-lg bg-muted/70 px-3 py-2 text-xs leading-relaxed text-muted-foreground">Ảnh đã hết hạn và được gỡ khỏi tin nhắn.</p>}
             {message.content && <p className="text-sm leading-relaxed break-words">{message.content}</p>}
             {message.imageExpiresAt && !imageExpired && (
-              <p className="text-[10px] text-muted-foreground">Ảnh hết hạn {new Date(message.imageExpiresAt).toLocaleString()}</p>
+              <p className="pt-1 text-[11px] text-muted-foreground">Ảnh hết hạn {new Date(message.imageExpiresAt).toLocaleString()}</p>
             )}
           </Card>
 
@@ -182,24 +182,24 @@ const MessageItem = ({
             <Badge
               variant="outline"
               className={cn(
-                "text-xs px-1.5 py-0.5 h-4 border-0",
+                "h-auto border-0 px-1.5 py-0.5 text-[11px] font-medium",
                 lastMessageStatus === "seen"
-                  ? "bg-primary/20 text-primary"
+                  ? "bg-primary/20 text-foreground"
                   : "bg-muted text-muted-foreground"
               )}
             >
-              {lastMessageStatus}
+              {lastMessageStatus === "seen" ? "Đã xem" : "Đã gửi"}
             </Badge>
           )}
           <div className="flex items-center gap-1">
             {message.imgUrl && !imageExpired && (
-              <Button type="button" variant="ghost" size="sm" className="h-7 px-2 text-xs text-muted-foreground" onClick={() => void saveImage()}>
-                <Bookmark className="mr-1 size-3" /> Lưu ảnh
+              <Button type="button" variant="ghost" size="sm" className="h-8 px-2 text-xs text-muted-foreground" onClick={() => void saveImage()}>
+                <Bookmark className="mr-1 size-3.5" /> Lưu ảnh
               </Button>
             )}
             {!message.isOwn && (
-              <Button type="button" variant="ghost" size="sm" className="h-7 px-2 text-xs text-muted-foreground" onClick={() => setReportDialogOpen(true)}>
-                <Flag className="mr-1 size-3" /> Báo cáo
+              <Button type="button" variant="ghost" size="sm" className="h-8 px-2 text-xs text-muted-foreground" onClick={() => setReportDialogOpen(true)}>
+                <Flag className="mr-1 size-3.5" /> Báo cáo
               </Button>
             )}
           </div>

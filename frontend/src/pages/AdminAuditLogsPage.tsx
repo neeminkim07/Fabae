@@ -34,29 +34,31 @@ const AdminAuditLogsPage = () => {
   if (user?.role !== "admin") return <Navigate to="/" replace />;
 
   return (
-    <main className="min-h-screen bg-background p-4 md:p-8">
+    <main className="min-h-screen bg-background px-4 py-6 md:px-8 md:py-10">
       <div className="mx-auto flex max-w-4xl flex-col gap-5">
-        <header className="flex flex-wrap items-center justify-between gap-3">
+        <header className="border-b border-border pb-5">
           <div>
             <h1 className="text-2xl font-semibold">Nhật ký kiểm duyệt</h1>
             <p className="text-sm text-muted-foreground">Tối đa 200 thao tác gần nhất</p>
           </div>
-          <div className="flex gap-2">
-            <Button variant="outline" asChild><Link to="/admin">Tổng quan</Link></Button>
-            <Button variant="outline" asChild><Link to="/admin/users">Tài khoản</Link></Button>
-            <Button variant="outline" asChild><Link to="/admin/reports">Báo cáo</Link></Button>
-            <Button variant="outline" asChild><Link to="/">Quay lại chat</Link></Button>
-          </div>
         </header>
+
+        <nav aria-label="Điều hướng quản trị" className="flex flex-wrap gap-2">
+          <Button size="sm" variant="outline" asChild><Link to="/admin">Tổng quan</Link></Button>
+          <Button size="sm" variant="outline" asChild><Link to="/admin/reports">Báo cáo</Link></Button>
+          <Button size="sm" variant="outline" asChild><Link to="/admin/users">Tài khoản</Link></Button>
+          <Button size="sm" aria-current="page" asChild><Link to="/admin/audit-logs">Nhật ký kiểm duyệt</Link></Button>
+          <Button size="sm" variant="ghost" asChild><Link to="/">Quay lại chat</Link></Button>
+        </nav>
 
         {loading && <p className="text-sm text-muted-foreground">Đang tải nhật ký…</p>}
         {!loading && logs.length === 0 && <p className="rounded-lg border p-6 text-center text-sm text-muted-foreground">Chưa có thao tác nào.</p>}
         <div className="grid gap-3">
           {logs.map((log) => (
-            <Card key={log._id}>
+            <Card key={log._id} className="shadow-none">
               <CardHeader className="pb-2">
                 <CardTitle className="text-base">{actionLabels[log.action]}</CardTitle>
-                <p className="text-xs text-muted-foreground">{new Date(log.createdAt).toLocaleString()} · Admin @{log.moderatorUsername}</p>
+                <p className="text-xs text-muted-foreground"><time dateTime={log.createdAt}>{new Date(log.createdAt).toLocaleString()}</time> · Admin @{log.moderatorUsername}</p>
               </CardHeader>
               <CardContent className="space-y-1 text-sm">
                 {log.targetUsername && <p><strong>Tài khoản liên quan:</strong> @{log.targetUsername}</p>}

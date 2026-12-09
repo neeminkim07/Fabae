@@ -24,10 +24,10 @@ const SendFriendRequestForm = ({
   return (
     <form onSubmit={onSubmit}>
       <div className="space-y-4">
-        <span className="success-message">
+        <p className="rounded-lg border border-emerald-600/30 bg-emerald-600/10 px-3 py-2 text-sm text-emerald-800 dark:text-emerald-200">
           Tìm thấy <span className="font-semibold">@{searchedUsername}</span> rồi nè
           🎉
-        </span>
+        </p>
 
         <div className="space-y-4">
           <Label
@@ -40,7 +40,7 @@ const SendFriendRequestForm = ({
             id="message"
             rows={3}
             placeholder="Chào bạn ~ Có thể kết bạn được không?..."
-            className="glass border-border/50 focus:border-primary/50 transition-smooth resize-none"
+            className="resize-none bg-background"
             {...register("message")}
           />
         </div>
@@ -49,7 +49,7 @@ const SendFriendRequestForm = ({
           <Button
             type="button"
             variant="outline"
-            className="flex-1 glass hover:text-destructive"
+            className="flex-1"
             onClick={onBack}
           >
             Quay lại
@@ -58,7 +58,7 @@ const SendFriendRequestForm = ({
           <Button
             type="submit"
             disabled={loading}
-            className="flex-1 bg-gradient-chat text-white hover:opactity-90 transition-smooth"
+            className="flex-1"
           >
             {loading ? (
               <span>Đang gửi...</span>

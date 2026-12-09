@@ -17,6 +17,13 @@ const reasonLabels: Record<string, string> = {
   other: "Khác",
 };
 
+const statusLabels: Record<ReportStatus, string> = {
+  open: "Đang chờ",
+  resolved: "Đã xử lý",
+  dismissed: "Đã bỏ qua",
+  all: "Tất cả",
+};
+
 const AdminReportsPage = () => {
   const { user } = useAuthStore();
   const [status, setStatus] = useState<ReportStatus>("open");
@@ -110,24 +117,26 @@ const AdminReportsPage = () => {
   };
 
   return (
-    <main className="min-h-screen bg-background p-4 md:p-8">
+    <main className="min-h-screen bg-background px-4 py-6 md:px-8 md:py-10">
       <div className="mx-auto flex max-w-4xl flex-col gap-5">
-        <header className="flex flex-wrap items-center justify-between gap-3">
+        <header className="border-b border-border pb-5">
           <div>
             <h1 className="text-2xl font-semibold">Kiểm duyệt báo cáo</h1>
             <p className="text-sm text-muted-foreground">Đăng nhập quản trị: {user.username}</p>
           </div>
-          <div className="flex gap-2">
-            <Button variant="outline" asChild><Link to="/admin">Tổng quan</Link></Button>
-            <Button variant="outline" asChild><Link to="/admin/users">Tài khoản</Link></Button>
-            <Button variant="outline" asChild><Link to="/admin/audit-logs">Nhật ký kiểm duyệt</Link></Button>
-            <Button variant="outline" asChild><Link to="/">Quay lại chat</Link></Button>
-          </div>
         </header>
 
-        <label className="flex items-center gap-3 text-sm">
+        <nav aria-label="Điều hướng quản trị" className="flex flex-wrap gap-2">
+          <Button size="sm" variant="outline" asChild><Link to="/admin">Tổng quan</Link></Button>
+          <Button size="sm" aria-current="page" asChild><Link to="/admin/reports">Báo cáo</Link></Button>
+          <Button size="sm" variant="outline" asChild><Link to="/admin/users">Tài khoản</Link></Button>
+          <Button size="sm" variant="outline" asChild><Link to="/admin/audit-logs">Nhật ký kiểm duyệt</Link></Button>
+          <Button size="sm" variant="ghost" asChild><Link to="/">Quay lại chat</Link></Button>
+        </nav>
+
+        <label className="flex flex-wrap items-center gap-3 text-sm font-medium">
           Trạng thái
-          <select className="h-9 rounded-md border bg-background px-3" value={status} onChange={(event) => setStatus(event.target.value as ReportStatus)}>
+          <select className="h-10 min-w-40 rounded-md border border-input bg-card px-3 text-sm font-normal outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50" value={status} onChange={(event) => setStatus(event.target.value as ReportStatus)}>
             <option value="open">Đang chờ</option>
             <option value="resolved">Đã xử lý</option>
             <option value="dismissed">Đã bỏ qua</option>
@@ -139,13 +148,13 @@ const AdminReportsPage = () => {
         {!loading && reports.length === 0 && <p className="rounded-lg border p-6 text-center text-sm text-muted-foreground">Không có báo cáo ở trạng thái này.</p>}
         <div className="grid gap-3">
           {reports.map((report) => (
-            <Card key={report._id}>
+            <Card key={report._id} className="shadow-none">
               <CardHeader className="flex-row items-start justify-between gap-3">
                 <div className="space-y-1">
                   <CardTitle>{report.targetType === "message" ? "Báo cáo tin nhắn" : "Báo cáo người dùng"}</CardTitle>
                   <p className="text-xs text-muted-foreground">#{report._id} · {new Date(report.createdAt).toLocaleString()}</p>
                 </div>
-                <Badge variant="outline">{report.status}</Badge>
+                <Badge variant="outline" className={report.status === "open" ? "border-warning/40 bg-warning/10 text-warning" : report.status === "resolved" ? "border-emerald-600/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400" : "text-muted-foreground"}>{statusLabels[report.status]}</Badge>
               </CardHeader>
               <CardContent className="space-y-2 text-sm">
                 <p><strong>Người báo cáo:</strong> {report.reporterUsername}</p>

@@ -2,6 +2,7 @@ import { create } from "zustand";
 import { io, type Socket } from "socket.io-client";
 import { useAuthStore } from "./useAuthStore";
 import type { SocketState } from "@/types/store";
+import type { Participant } from "@/types/chat";
 import { useChatStore } from "./useChatStore";
 import { useFriendStore } from "./useFriendStore";
 import { toast } from "sonner";
@@ -88,7 +89,7 @@ export const useSocketStore = create<SocketState>((set, get) => ({
     socket.on("new-message", ({ message, conversation, unreadCounts }) => {
       const { activeConversationId, upsertConversation, markAsSeen } = useChatStore.getState();
       const currentUserId = useAuthStore.getState().user?._id;
-      if (!currentUserId || !conversation.participants.some((participant) => participant._id === currentUserId)) {
+      if (!currentUserId || !conversation.participants.some((participant: Participant) => participant._id === currentUserId)) {
         console.warn("Bỏ qua sự kiện tin nhắn không thuộc tài khoản đang đăng nhập");
         return;
       }
@@ -104,7 +105,7 @@ export const useSocketStore = create<SocketState>((set, get) => ({
       upsertConversation(updatedConversation);
 
       if (isIncoming && !isConversationOpen && useNotificationStore.getState().preferences.messages) {
-        const sender = conversation.participants.find((participant) => participant._id === message.senderId);
+        const sender = conversation.participants.find((participant: Participant) => participant._id === message.senderId);
         const title = conversation.type === "group" && conversation.group?.name
           ? `${sender?.displayName ?? "Tin nhắn mới"} trong ${conversation.group.name}`
           : `Tin nhắn mới từ ${sender?.displayName ?? "bạn bè"}`;
@@ -118,7 +119,7 @@ export const useSocketStore = create<SocketState>((set, get) => ({
 
     socket.on("message-hidden", ({ conversationId, messageId, conversation }) => {
       const currentUserId = useAuthStore.getState().user?._id;
-      if (!currentUserId || !conversation?.participants.some((participant) => participant._id === currentUserId)) return;
+      if (!currentUserId || !conversation?.participants.some((participant: Participant) => participant._id === currentUserId)) return;
       useChatStore.setState((state) => {
         const stored = state.messages[conversationId];
         return {
@@ -154,7 +155,7 @@ export const useSocketStore = create<SocketState>((set, get) => ({
     // new group chat
     socket.on("new-group", (conversation) => {
       const currentUserId = useAuthStore.getState().user?._id;
-      if (!currentUserId || !conversation.participants.some((participant) => participant._id === currentUserId)) return;
+      if (!currentUserId || !conversation.participants.some((participant: Participant) => participant._id === currentUserId)) return;
       useChatStore.getState().addConvo(conversation);
       socket.emit("join-conversation", conversation._id);
     });

@@ -1,12 +1,13 @@
 import { useUserStore } from "@/stores/useUserStore";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { Button } from "../ui/button";
-import { Camera } from "lucide-react";
+import { Camera, LoaderCircle } from "lucide-react";
 import { toast } from "sonner";
 
 const AvatarUploader = () => {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { updateAvatarUrl } = useUserStore();
+  const [uploading, setUploading] = useState(false);
 
   const handleClick = () => {
     fileInputRef.current?.click();
@@ -31,7 +32,12 @@ const AvatarUploader = () => {
 
     formData.append("file", file);
 
-    await updateAvatarUrl(formData);
+    setUploading(true);
+    try {
+      await updateAvatarUrl(formData);
+    } finally {
+      setUploading(false);
+    }
   };
 
   return (
@@ -40,10 +46,11 @@ const AvatarUploader = () => {
         size="icon"
         variant="secondary"
         onClick={handleClick}
-        aria-label="Đổi ảnh đại diện"
+        disabled={uploading}
+        aria-label={uploading ? "Đang cập nhật ảnh đại diện" : "Đổi ảnh đại diện"}
         className="absolute -bottom-2 -right-2 size-9 rounded-full border border-border shadow-sm"
       >
-        <Camera className="size-4" />
+        {uploading ? <LoaderCircle className="size-4 animate-spin" /> : <Camera className="size-4" />}
       </Button>
 
       <input

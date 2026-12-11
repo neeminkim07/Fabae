@@ -1,5 +1,5 @@
 import api from "@/lib/axios";
-import type { ConversationResponse, Message } from "@/types/chat";
+import type { ConversationMediaImage, ConversationResponse, Message, MessageSearchResult } from "@/types/chat";
 
 interface FetchMessageProps {
   messages: Message[];
@@ -77,12 +77,32 @@ export const chatService = {
     return res.data;
   },
 
+  async setConversationPinned(conversationId: string, isPinned: boolean) {
+    const res = await api.patch(`/conversations/${conversationId}/pin`, { isPinned });
+    return res.data as { conversationId: string; isPinned: boolean };
+  },
+
   async fetchMessages(id: string, cursor?: string): Promise<FetchMessageProps> {
     const res = await api.get(
       `/conversations/${id}/messages?limit=${pageLimit}&cursor=${cursor}`
     );
 
     return { messages: res.data.messages, cursor: res.data.nextCursor };
+  },
+
+  async fetchMessagesAround(id: string, messageId: string): Promise<FetchMessageProps> {
+    const res = await api.get(`/conversations/${id}/messages?around=${encodeURIComponent(messageId)}`);
+    return { messages: res.data.messages, cursor: res.data.nextCursor };
+  },
+
+  async searchConversationMessages(id: string, query: string): Promise<MessageSearchResult[]> {
+    const res = await api.get(`/conversations/${id}/search`, { params: { q: query } });
+    return res.data.messages;
+  },
+
+  async fetchConversationMedia(id: string): Promise<ConversationMediaImage[]> {
+    const res = await api.get(`/conversations/${id}/media`);
+    return res.data.images;
   },
 
   async sendDirectMessage(

@@ -34,6 +34,8 @@ Fabae is a course project centered on conversations that can include photos and 
 - The existing frontend uses React, TypeScript, Vite, Tailwind CSS, and shared shadcn-style components. Keep its current services, stores, routes, and backend contracts.
 - Existing routes include sign-in, sign-up, legal pages, password recovery, chat, image library, and admin pages.
 - The chat supports direct and group conversations, realtime updates, photo messages, and configurable photo expiry. Saved library copies remain separate from expiring source content.
+- The conversation list supports account-synced pinning, unread/direct/group filters, and search across names and recent previews. Within a conversation, users can search message history and open the matching timeline context.
+- Conversation details show participants and recent available shared photos; selecting a photo returns to its message in the conversation.
 - The chat composer includes photo selection/capture, OpenCV image operations, overlays and drawing tools, preview/history, expiry selection, and sending. Redesign these controls without removing or changing their current behavior.
 - Users can create, view, and delete Stories. Story privacy and expiry behavior must remain accurate.
 - Friend requests, notifications, profile and privacy settings, account actions, reports, and moderation logs are existing product areas.

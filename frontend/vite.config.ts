@@ -18,7 +18,7 @@ const contentSecurityPolicy = [
   "form-action 'self'",
   "script-src 'self'",
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob: https://res.cloudinary.com",
+  "img-src 'self' data: blob: https://res.cloudinary.com http://localhost:5001 http://127.0.0.1:5001",
   "font-src 'self' data:",
   "connect-src 'self' http://localhost:5001 http://127.0.0.1:5001 ws://localhost:* ws://127.0.0.1:*",
   "worker-src 'self' blob:",

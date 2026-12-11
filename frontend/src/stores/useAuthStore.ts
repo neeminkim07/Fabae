@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { toast } from "sonner";
+import axios from "axios";
 import { authService } from "@/services/authService";
 import type { AuthState } from "@/types/store";
 import { persist } from "zustand/middleware";
@@ -37,7 +38,15 @@ export const useAuthStore = create<AuthState>()(
           return true;
         } catch (error) {
           console.error(error);
-          toast.error("Đăng ký không thành công");
+          const responseMessage = axios.isAxiosError<{ message?: unknown }>(error)
+            ? error.response?.data?.message
+            : undefined;
+          const message = typeof responseMessage === "string"
+            ? responseMessage
+            : axios.isAxiosError(error) && error.code === "ERR_NETWORK"
+              ? "Không thể kết nối máy chủ. Hãy kiểm tra backend và thử lại."
+              : "Đăng ký không thành công. Vui lòng thử lại.";
+          toast.error(message);
           return false;
         } finally {
           set({ loading: false });

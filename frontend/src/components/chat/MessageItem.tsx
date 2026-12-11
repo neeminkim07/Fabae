@@ -53,6 +53,7 @@ interface MessageItemProps {
   messages: Message[];
   selectedConvo: Conversation;
   lastMessageStatus: "delivered" | "seen";
+  highlighted?: boolean;
 }
 
 const MessageItem = ({
@@ -61,6 +62,7 @@ const MessageItem = ({
   messages,
   selectedConvo,
   lastMessageStatus,
+  highlighted = false,
 }: MessageItemProps) => {
   const imageExpiryTime = message.imageExpiresAt ? Date.parse(message.imageExpiresAt) : null;
   const [clientImageExpired, setClientImageExpired] = useState(() => Boolean(
@@ -138,8 +140,10 @@ const MessageItem = ({
       )}
 
       <div
+        data-message-id={message._id}
         className={cn(
-          "message-bounce flex gap-2",
+          "message-bounce flex gap-2 rounded-xl transition-shadow",
+          highlighted && "ring-2 ring-primary ring-offset-2 ring-offset-background",
           message.isOwn ? "justify-end" : "justify-start"
         )}
       >

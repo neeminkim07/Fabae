@@ -43,6 +43,7 @@ export interface ChatState {
     }
   >;
   activeConversationId: string | null;
+  jumpToMessageId: string | null;
   convoLoading: boolean;
   messageLoading: boolean;
   loading: boolean;
@@ -50,7 +51,10 @@ export interface ChatState {
 
   setActiveConversation: (id: string | null) => void;
   fetchConversations: () => Promise<void>;
+  setConversationPinned: (conversationId: string, isPinned: boolean) => Promise<void>;
   fetchMessages: (conversationId?: string) => Promise<void>;
+  fetchMessagesAround: (conversationId: string, messageId: string) => Promise<void>;
+  clearJumpToMessage: () => void;
   sendDirectMessage: (
     recipientId: string,
     content: string,
@@ -110,5 +114,5 @@ export interface NotificationState {
 }
 
 export interface UserState {
-  updateAvatarUrl: (formData: FormData) => Promise<void>;
+  updateAvatarUrl: (formData: FormData) => Promise<boolean>;
 }

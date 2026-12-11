@@ -20,12 +20,15 @@ export const useUserStore = create<UserState>(() => ({
 
         useChatStore.getState().fetchConversations();
       }
+      toast.success("Đã cập nhật ảnh đại diện.");
+      return true;
     } catch (error) {
       console.error("Lỗi khi updateAvatarUrl", error);
       const message = axios.isAxiosError(error) && typeof error.response?.data?.message === "string"
         ? error.response.data.message
         : "Upload avatar không thành công!";
       toast.error(message);
+      return false;
     }
   },
 }));

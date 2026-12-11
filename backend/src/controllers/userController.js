@@ -1,10 +1,11 @@
 import bcrypt from "bcrypt";
 import path from "node:path";
-import { unlink } from "node:fs/promises";
+import { mkdir, unlink, writeFile } from "node:fs/promises";
+import { randomUUID } from "node:crypto";
 import { v2 as cloudinary } from "cloudinary";
-import { hasValidAvatarImageSignature, uploadImageFromBuffer } from "../middlewares/uploadMiddleware.js";
+import { avatarsDirectory, hasValidAvatarImageSignature, uploadImageFromBuffer } from "../middlewares/uploadMiddleware.js";
 import { query, withTransaction } from "../libs/db.js";
-import { uploadsDirectory } from "../middlewares/messageImageUpload.js";
+import { getMessageImageExtension, uploadsDirectory } from "../middlewares/messageImageUpload.js";
 import { io } from "../socket/index.js";
 import { mapUser } from "../utils/dbMappers.js";
 
@@ -126,7 +127,7 @@ export const deleteAccount = async (req, res) => {
   try {
     const deleted = await withTransaction(async (client) => {
       const selected = await client.query(
-        "SELECT hashed_password, avatar_id FROM users WHERE id = $1 FOR UPDATE",
+        "SELECT hashed_password, avatar_id, avatar_url FROM users WHERE id = $1 FOR UPDATE",
         [req.user._id],
       );
       const account = selected.rows[0];
@@ -175,7 +176,7 @@ export const deleteAccount = async (req, res) => {
       );
 
       await client.query("DELETE FROM users WHERE id = $1", [req.user._id]);
-      return { invalid: false, avatarId: account.avatar_id, mediaFilenames: [...mediaFilenames] };
+      return { invalid: false, avatarId: account.avatar_id, avatarUrl: account.avatar_url, mediaFilenames: [...mediaFilenames] };
     });
     if (deleted.invalid) return res.status(401).json({ message: "Mật khẩu hiện tại không chính xác" });
 
@@ -194,6 +195,13 @@ export const deleteAccount = async (req, res) => {
       await cloudinary.uploader.destroy(deleted.avatarId).catch((error) => {
         console.error("Không xóa được avatar Cloudinary của tài khoản đã xóa", error);
       });
+    } else if (deleted.avatarUrl) {
+      const localAvatar = deleted.avatarUrl.match(/\/avatars\/([\da-f-]{36}\.(?:jpg|png|webp|gif))$/i);
+      if (localAvatar) {
+        await unlink(path.join(avatarsDirectory, localAvatar[1])).catch((error) => {
+          if (error.code !== "ENOENT") console.error("Không xóa được avatar cục bộ của tài khoản đã xóa", error);
+        });
+      }
     }
     return res.status(200).json({ message: "Tài khoản và dữ liệu riêng của bạn đã được xóa." });
   } catch (error) {
@@ -260,23 +268,88 @@ export const searchUserByUsername = async (req, res) => {
 };
 
 export const uploadAvatar = async (req, res) => {
+  let newPublicId = null;
+  let localFilename = null;
   try {
     if (!req.file) return res.status(400).json({ message: "Chọn ảnh JPEG, PNG, WebP hoặc GIF" });
     if (!hasValidAvatarImageSignature(req.file.mimetype, req.file.buffer)) {
       return res.status(400).json({ message: "Ảnh đại diện phải là JPEG, PNG, WebP hoặc GIF hợp lệ" });
     }
 
-    const result = await uploadImageFromBuffer(req.file.buffer);
+    const current = await query("SELECT avatar_id, avatar_url FROM users WHERE id = $1", [req.user._id]);
+    if (!current.rows[0]) return res.status(404).json({ message: "Người dùng không tồn tại" });
+
+    let avatarUrl;
+    let avatarId = null;
+    const cloudinaryConfigured = Boolean(process.env.CLOUDINARY_CLOUD_NAME && process.env.CLOUDINARY_API_KEY && process.env.CLOUDINARY_API_SECRET);
+    if (cloudinaryConfigured) {
+      try {
+        const uploaded = await uploadImageFromBuffer(req.file.buffer);
+        avatarUrl = uploaded.secure_url;
+        avatarId = uploaded.public_id;
+        newPublicId = uploaded.public_id;
+      } catch (error) {
+        console.warn("Cloudinary không nhận ảnh đại diện; lưu ảnh cục bộ thay thế", error.message);
+      }
+    }
+
+    if (!avatarUrl) {
+      const extension = getMessageImageExtension(req.file.mimetype);
+      if (!extension) return res.status(400).json({ message: "Định dạng ảnh đại diện không hợp lệ" });
+      localFilename = `${randomUUID()}${extension}`;
+      await mkdir(avatarsDirectory, { recursive: true });
+      await writeFile(path.join(avatarsDirectory, localFilename), req.file.buffer, { flag: "wx" });
+      const protocol = process.env.NODE_ENV === "production" ? "https" : req.protocol;
+      avatarUrl = `${protocol}://${req.get("host")}/avatars/${localFilename}`;
+    }
+
     const updated = await query(
       `UPDATE users SET avatar_url = $1, avatar_id = $2, updated_at = NOW()
        WHERE id = $3 RETURNING avatar_url`,
-      [result.secure_url, result.public_id, req.user._id],
+      [avatarUrl, avatarId, req.user._id],
     );
-    if (!updated.rows[0]?.avatar_url) return res.status(404).json({ message: "Người dùng không tồn tại" });
+    if (!updated.rows[0]?.avatar_url) {
+      if (localFilename) await unlink(path.join(avatarsDirectory, localFilename)).catch(() => undefined);
+      if (newPublicId) await cloudinary.uploader.destroy(newPublicId).catch(() => undefined);
+      return res.status(404).json({ message: "Người dùng không tồn tại" });
+    }
+
+    const previous = current.rows[0];
+    if (previous.avatar_id && previous.avatar_id !== avatarId) {
+      void cloudinary.uploader.destroy(previous.avatar_id).catch((error) => console.warn("Không xóa được avatar Cloudinary cũ", error.message));
+    } else if (previous.avatar_url) {
+      const match = previous.avatar_url.match(/\/avatars\/([\da-f-]{36}\.(?:jpg|png|webp|gif))$/i);
+      if (match && match[1] !== localFilename) {
+        await unlink(path.join(avatarsDirectory, match[1])).catch((error) => {
+          if (error.code !== "ENOENT") console.warn("Không xóa được avatar cục bộ cũ", error.message);
+        });
+      }
+    }
+
+    const visibleTo = await query(
+      `SELECT DISTINCT user_id FROM (
+         SELECT CASE WHEN user_a = $1 THEN user_b ELSE user_a END AS user_id
+         FROM friends WHERE user_a = $1 OR user_b = $1
+         UNION
+         SELECT other.user_id
+         FROM conversation_participants mine
+         JOIN conversations c ON c.id = mine.conversation_id AND c.type = 'group'
+         JOIN conversation_participants other ON other.conversation_id = mine.conversation_id
+         WHERE mine.user_id = $1 AND other.user_id <> $1
+       ) visible_users`,
+      [req.user._id],
+    );
+    const rooms = [`user:${req.user._id}`, ...visibleTo.rows.map(({ user_id }) => `user:${user_id}`)];
+    io.to(rooms).emit("profile-avatar-updated", {
+      userId: String(req.user._id),
+      avatarUrl: updated.rows[0].avatar_url,
+    });
 
     return res.status(200).json({ avatarUrl: updated.rows[0].avatar_url });
   } catch (error) {
     console.error("Lỗi xảy ra khi upload avatar", error);
-    return res.status(500).json({ message: "Upload failed" });
+    if (localFilename) await unlink(path.join(avatarsDirectory, localFilename)).catch(() => undefined);
+    if (newPublicId) await cloudinary.uploader.destroy(newPublicId).catch(() => undefined);
+    return res.status(500).json({ message: "Không lưu được ảnh đại diện. Hãy thử lại." });
   }
 };

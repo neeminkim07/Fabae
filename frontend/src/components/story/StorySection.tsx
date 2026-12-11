@@ -8,16 +8,19 @@ import { storyService, type StoryItem } from "@/services/storyService";
 import UserAvatar from "@/components/chat/UserAvatar";
 import { libraryService } from "@/services/libraryService";
 import { privacyService, privacyUpdatedEvent, type PrivacySettings } from "@/services/privacyService";
+import { useAuthStore } from "@/stores/useAuthStore";
 
 const StorySection = () => {
   const fileInput = useRef<HTMLInputElement>(null);
   const cameraInput = useRef<HTMLInputElement>(null);
+  const currentUser = useAuthStore((state) => state.user);
   const [stories, setStories] = useState<StoryItem[]>([]);
   const [audience, setAudience] = useState<"friends" | "private">("friends");
   const [storyVisibility, setStoryVisibility] = useState<PrivacySettings["storyVisibility"]>("friends");
   const [caption, setCaption] = useState("");
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState<{ current: number; total: number } | null>(null);
   const [activeStoryId, setActiveStoryId] = useState<string | null>(null);
   const [imageUrl, setImageUrl] = useState<string | null>(null);
 
@@ -47,6 +50,17 @@ const StorySection = () => {
     return () => window.removeEventListener(privacyUpdatedEvent, handlePrivacyUpdate);
   }, []);
 
+  useEffect(() => {
+    const handleAvatarUpdate = (event: Event) => {
+      const { userId, avatarUrl } = (event as CustomEvent<{ userId: string; avatarUrl: string }>).detail;
+      setStories((current) => current.map((story) => story.userId === userId
+        ? { ...story, ownerAvatarUrl: avatarUrl }
+        : story));
+    };
+    window.addEventListener("profile-avatar-updated", handleAvatarUpdate);
+    return () => window.removeEventListener("profile-avatar-updated", handleAvatarUpdate);
+  }, []);
+
   const owners = useMemo(() => {
     const grouped = new Map<string, StoryItem[]>();
     for (const story of stories) {
@@ -58,7 +72,16 @@ const StorySection = () => {
   }, [stories]);
 
   const activeStory = stories.find((story) => story._id === activeStoryId) ?? null;
-  const ownerStories = activeStory ? stories.filter((story) => story.userId === activeStory.userId) : [];
+  const ownerStories = activeStory
+    ? stories.filter((story) => story.userId === activeStory.userId)
+      .sort((left, right) => {
+        const timeDelta = Date.parse(left.createdAt) - Date.parse(right.createdAt);
+        if (timeDelta) return timeDelta;
+        const leftId = BigInt(left._id);
+        const rightId = BigInt(right._id);
+        return leftId < rightId ? -1 : leftId > rightId ? 1 : 0;
+      })
+    : [];
   const activeIndex = activeStory ? ownerStories.findIndex((story) => story._id === activeStory._id) : -1;
 
   useEffect(() => {
@@ -90,24 +113,53 @@ const StorySection = () => {
     };
   }, [activeStory?._id]);
 
-  const submitStory = async (file?: File) => {
-    if (!file) return;
-    if (!file.type.startsWith("image/")) {
-      toast.error("Hãy chọn một tệp ảnh.");
+  const submitStories = async (selectedFiles?: FileList | File[] | null) => {
+    const files = selectedFiles ? Array.from(selectedFiles) : [];
+    if (!files.length) return;
+    if (files.length > 10) {
+      toast.error("Mỗi lần có thể đăng tối đa 10 ảnh Story.");
       return;
     }
+    if (files.some((file) => file.size > 5 * 1024 * 1024)) {
+      toast.error("Mỗi ảnh Story tối đa 5 MB.");
+      return;
+    }
+    if (files.some((file) => !["image/jpeg", "image/png", "image/webp", "image/gif"].includes(file.type))) {
+      toast.error("Chỉ hỗ trợ ảnh JPEG, PNG, WebP hoặc GIF. Hãy bỏ ảnh không hợp lệ rồi thử lại.");
+      return;
+    }
+
     setUploading(true);
+    setUploadProgress({ current: 0, total: files.length });
+    let uploadedCount = 0;
+    const failedFiles: string[] = [];
     try {
-      await storyService.create(file, audience, caption.trim());
-      setCaption("");
-      await loadStories();
-      toast.success("Đã đăng Story. Tin sẽ tự hết hạn sau 24 giờ.");
-    } catch (error) {
-      console.error("Không đăng được Story", error);
-      toast.error("Không đăng được Story. Kiểm tra dịch vụ ảnh và thử lại.");
+      for (const [index, file] of files.entries()) {
+        setUploadProgress({ current: index + 1, total: files.length });
+        try {
+          await storyService.create(file, audience, caption.trim());
+          uploadedCount += 1;
+        } catch (error) {
+          console.error(`Không đăng được Story ${file.name}`, error);
+          failedFiles.push(file.name);
+        }
+      }
+      if (uploadedCount) {
+        setCaption("");
+        await loadStories();
+      }
+      if (failedFiles.length && uploadedCount) {
+        toast.warning(`Đã đăng ${uploadedCount}/${files.length} ảnh. Không đăng được: ${failedFiles.slice(0, 2).join(", ")}${failedFiles.length > 2 ? "…" : ""}`);
+      } else if (failedFiles.length) {
+        toast.error(`Không đăng được ảnh${failedFiles[0] ? ` ${failedFiles[0]}` : ""}. Kiểm tra dịch vụ ảnh rồi thử lại.`);
+      } else {
+        toast.success(`Đã đăng ${uploadedCount} Story. Tin sẽ tự hết hạn sau 24 giờ.`);
+      }
     } finally {
       setUploading(false);
+      setUploadProgress(null);
       if (fileInput.current) fileInput.current.value = "";
+      if (cameraInput.current) cameraInput.current.value = "";
     }
   };
 
@@ -121,9 +173,13 @@ const StorySection = () => {
     if (!activeStory?.isMine) return;
     try {
       await storyService.delete(activeStory._id);
+      const remainingOwnStories = Math.max(0, ownerStories.length - 1);
+      setStories((current) => current.filter((story) => story._id !== activeStory._id));
       setActiveStoryId(null);
       await loadStories();
-      toast.success("Đã xóa Story.");
+      toast.success(remainingOwnStories
+        ? `Đã xóa Story này. Bạn còn ${remainingOwnStories} Story khác trong 24 giờ qua.`
+        : "Đã xóa Story.");
     } catch (error) {
       console.error("Không xóa được Story", error);
       toast.error("Không xóa được Story.");
@@ -146,12 +202,12 @@ const StorySection = () => {
     <>
       <section aria-label="Stories" className="space-y-3">
         <h2 className="text-xs font-semibold uppercase text-muted-foreground">Story · 24 giờ</h2>
-        <div className="flex gap-3 overflow-x-auto pb-1">
-          <button type="button" className="flex min-w-14 flex-col items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md" onClick={() => fileInput.current?.click()} disabled={uploading}>
+        <div className="no-scrollbar flex gap-3 overflow-x-auto pb-1">
+          <button type="button" title="Chọn tối đa 10 ảnh để đăng thành một chuỗi Story" className="flex min-w-14 flex-col items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md" onClick={() => fileInput.current?.click()} disabled={uploading}>
             <span className="flex size-11 items-center justify-center rounded-full border border-dashed border-border bg-background text-foreground">
               {uploading ? <span aria-label="Đang tải lên" role="status">…</span> : <ImagePlus className="size-5" />}
             </span>
-            <span className="max-w-16 truncate">Thêm tin</span>
+            <span className="max-w-16 truncate">Thêm ảnh</span>
           </button>
           <button type="button" className="flex min-w-14 flex-col items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md" onClick={() => cameraInput.current?.click()} disabled={uploading} title="Chụp ảnh hoặc chọn tệp trên thiết bị không hỗ trợ camera">
             <span className="flex size-11 items-center justify-center rounded-full border border-dashed border-border bg-background text-foreground"><Camera className="size-5" /></span>
@@ -162,8 +218,9 @@ const StorySection = () => {
             const hasUnseen = ownerItems.some((story) => !story.isMine && !story.isViewed);
             return (
               <button key={userId} type="button" aria-label={`${latest.isMine ? "Bạn" : latest.ownerDisplayName}, ${hasUnseen ? "có tin chưa xem" : "đã xem"}`} className="flex min-w-14 flex-col items-center gap-1.5 rounded-md text-xs text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" onClick={() => setActiveStoryId(latest._id)}>
-                <span className={`rounded-full border p-0.5 ${hasUnseen ? "border-primary" : "border-muted-foreground/50"}`}>
-                  <UserAvatar type="chat" name={latest.ownerDisplayName} avatarUrl={latest.ownerAvatarUrl ?? undefined} className="size-11 border border-background" />
+              <span className={`relative rounded-full border p-0.5 ${hasUnseen ? "border-primary" : "border-muted-foreground/50"}`}>
+                <UserAvatar type="chat" name={latest.ownerDisplayName} avatarUrl={(latest.isMine ? currentUser?.avatarUrl : latest.ownerAvatarUrl) ?? undefined} className="size-11 border border-background" />
+                {ownerItems.length > 1 && <span className="absolute -bottom-1 -right-1 inline-flex min-w-5 items-center justify-center rounded-full border border-background bg-card px-1 text-[10px] font-semibold leading-4 text-foreground">{ownerItems.length}</span>}
                 </span>
                 <span className="max-w-16 truncate">{latest.isMine ? "Bạn" : latest.ownerDisplayName}</span>
               </button>
@@ -171,17 +228,18 @@ const StorySection = () => {
           })}
         </div>
         <div className="flex gap-2">
-          <Input aria-label="Chú thích Story" maxLength={300} value={caption} onChange={(event) => setCaption(event.target.value)} placeholder="Chú thích (tùy chọn)" className="h-8 text-xs" />
-          <select aria-label="Đối tượng xem Story" value={storyVisibility === "private" ? "private" : audience} onChange={(event) => setAudience(event.target.value as "friends" | "private")} className="h-8 rounded-md border bg-background px-1 text-xs">
+          <Input aria-label="Chú thích Story" disabled={uploading} maxLength={300} value={caption} onChange={(event) => setCaption(event.target.value)} placeholder="Chú thích (áp dụng cho ảnh đã chọn)" className="h-8 text-xs" />
+          <select aria-label="Đối tượng xem Story" disabled={uploading} value={storyVisibility === "private" ? "private" : audience} onChange={(event) => setAudience(event.target.value as "friends" | "private")} className="h-8 rounded-md border bg-background px-1 text-xs">
             {storyVisibility === "friends" && <option value="friends">Bạn bè</option>}
             <option value="private">Chỉ mình tôi</option>
           </select>
         </div>
         {storyVisibility === "private" && <p className="text-xs text-muted-foreground">Cài đặt quyền riêng tư đang giới hạn Story ở chế độ chỉ mình tôi.</p>}
+        {uploading && uploadProgress && <p className="text-xs text-muted-foreground" role="status">Đang đăng ảnh {uploadProgress.current}/{uploadProgress.total}…</p>}
         {loading && <p className="text-xs text-muted-foreground" role="status">Đang tải Story…</p>}
         {!loading && !owners.length && <p className="text-xs text-muted-foreground">Chưa có Story nào. Chia sẻ ảnh đầu tiên của bạn.</p>}
-        <input ref={fileInput} type="file" accept="image/jpeg,image/png,image/webp,image/gif" className="hidden" onChange={(event) => void submitStory(event.target.files?.[0])} />
-        <input ref={cameraInput} type="file" accept="image/jpeg,image/png,image/webp" capture="environment" className="hidden" onChange={(event) => void submitStory(event.target.files?.[0])} />
+        <input ref={fileInput} type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple className="hidden" onChange={(event) => { const files = Array.from(event.currentTarget.files ?? []); event.currentTarget.value = ""; void submitStories(files); }} />
+        <input ref={cameraInput} type="file" accept="image/jpeg,image/png,image/webp" capture="environment" className="hidden" onChange={(event) => { const file = event.currentTarget.files?.[0]; event.currentTarget.value = ""; void submitStories(file ? [file] : []); }} />
       </section>
 
       <Dialog open={Boolean(activeStory)} onOpenChange={(open) => { if (!open) setActiveStoryId(null); }}>
@@ -196,6 +254,9 @@ const StorySection = () => {
                 </DialogDescription>
               </DialogHeader>
               <div className="relative flex min-h-48 items-center justify-center overflow-hidden rounded-lg bg-black">
+                {ownerStories.length > 1 && <div className="absolute inset-x-3 top-3 z-10 flex gap-1" role="progressbar" aria-label={`Tin ${activeIndex + 1} trên ${ownerStories.length}`} aria-valuemin={1} aria-valuemax={ownerStories.length} aria-valuenow={activeIndex + 1}>
+                  {ownerStories.map((story, index) => <span key={story._id} className={`h-1 flex-1 rounded-full ${index <= activeIndex ? "bg-primary" : "bg-white/45"}`} />)}
+                </div>}
                 {imageUrl ? <img src={imageUrl} alt={`Story của ${activeStory.ownerDisplayName}`} className="max-h-[65vh] w-full object-contain" /> : <p className="p-12 text-sm text-white/80" role="status">Đang tải ảnh…</p>}
                 {activeStory.caption && <p className="absolute inset-x-0 bottom-0 bg-black/75 px-5 py-3 text-center text-white">{activeStory.caption}</p>}
               </div>

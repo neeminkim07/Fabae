@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router";
-import { ArrowDown, Camera, Clock3, Images, Menu, MessageCircle, X } from "lucide-react";
+import { ArrowDown, Camera, Clock3, Images, Menu, MessageCircle, Pin, Search, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 const focusRing = "rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background";
@@ -126,6 +126,21 @@ const features = [
     icon: Images,
     title: "Lưu điều muốn giữ",
     description: "Xem lại những ảnh đã lưu trong thư viện của bạn.",
+  },
+  {
+    icon: Search,
+    title: "Tìm lại cuộc trò chuyện",
+    description: "Lọc tin chưa đọc, nhóm chat, hoặc tìm nội dung trong lịch sử trò chuyện.",
+  },
+  {
+    icon: Pin,
+    title: "Ghim người và nhóm quan trọng",
+    description: "Đưa cuộc trò chuyện ưu tiên lên đầu danh sách, đồng bộ theo tài khoản.",
+  },
+  {
+    icon: Images,
+    title: "Xem lại ảnh đã chia sẻ",
+    description: "Mở bảng thông tin cuộc trò chuyện để xem thành viên và ảnh còn khả dụng.",
   },
 ];
 

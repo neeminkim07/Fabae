@@ -28,6 +28,7 @@ const ChatAppPage = () => {
                 conversations: [],
                 messages: {},
                 activeConversationId: null,
+                jumpToMessageId: null,
                 ownerUserId: userId,
             });
         }

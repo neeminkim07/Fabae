@@ -13,9 +13,7 @@ export const userService = {
   },
 
   uploadAvatar: async (formData: FormData) => {
-    const res = await api.post("/users/uploadAvatar", formData, {
-      headers: { "Content-Type": "multipart/form-data" },
-    });
+    const res = await api.post("/users/uploadAvatar", formData);
 
     if (res.status === 400) {
       throw new Error(res.data.message);

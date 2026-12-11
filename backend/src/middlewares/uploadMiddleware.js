@@ -1,5 +1,12 @@
 import multer from "multer";
 import { v2 as cloudinary } from "cloudinary";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+export const avatarsDirectory = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  "../../uploads/avatars",
+);
 
 const avatarMimeTypes = new Set(["image/jpeg", "image/png", "image/webp", "image/gif"]);
 

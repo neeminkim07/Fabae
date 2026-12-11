@@ -22,6 +22,7 @@ import swaggerUi from "swagger-ui-express";
 import fs from "fs";
 import { app, server } from "./socket/index.js";
 import { v2 as cloudinary } from "cloudinary";
+import { avatarsDirectory } from "./middlewares/uploadMiddleware.js";
 
 dotenv.config();
 
@@ -33,6 +34,16 @@ app.disable("x-powered-by");
 app.use(express.json());
 app.use(cookieParser());
 app.use(cors({ origin: process.env.CLIENT_URL, credentials: true }));
+app.use("/avatars", express.static(avatarsDirectory, {
+  dotfiles: "deny",
+  index: false,
+  maxAge: "1y",
+  immutable: true,
+  setHeaders: (response) => {
+    response.set("X-Content-Type-Options", "nosniff");
+    response.set("Content-Security-Policy", "default-src 'none'; sandbox");
+  },
+}));
 
 // CLOUDINARY Configuration
 cloudinary.config({

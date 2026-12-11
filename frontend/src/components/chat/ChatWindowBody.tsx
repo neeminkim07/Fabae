@@ -10,6 +10,8 @@ const ChatWindowBody = () => {
     conversations,
     messages: allMessages,
     fetchMessages,
+    jumpToMessageId,
+    clearJumpToMessage,
   } = useChatStore();
   const [lastMessageStatus, setLastMessageStatus] = useState<"delivered" | "seen">(
     "delivered"
@@ -85,6 +87,19 @@ const ChatWindowBody = () => {
     }
   }, [messages.length]);
 
+  useLayoutEffect(() => {
+    if (!jumpToMessageId || !containerRef.current) return;
+    const target = Array.from(containerRef.current.querySelectorAll<HTMLElement>("[data-message-id]"))
+      .find((element) => element.dataset.messageId === jumpToMessageId);
+    if (!target) return;
+    const frame = requestAnimationFrame(() => target.scrollIntoView({ behavior: "smooth", block: "center" }));
+    const timer = window.setTimeout(clearJumpToMessage, 1800);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.clearTimeout(timer);
+    };
+  }, [jumpToMessageId, messages.length, activeConversationId, clearJumpToMessage]);
+
   if (!selectedConvo) {
     return <ChatWelcomeScreen />;
   }
@@ -127,6 +142,7 @@ const ChatWindowBody = () => {
               messages={reversedMessages}
               selectedConvo={selectedConvo}
               lastMessageStatus={lastMessageStatus}
+              highlighted={message._id === jumpToMessageId}
             />
           ))}
         </InfiniteScroll>

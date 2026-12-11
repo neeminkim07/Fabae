@@ -8,10 +8,11 @@ import StatusBadge from "./StatusBadge";
 import UnreadCountBadge from "./UnreadCountBadge";
 import { useSocketStore } from "@/stores/useSocketStore";
 import { useSidebar } from "@/components/ui/sidebar";
+import { toast } from "sonner";
 
 const DirectMessageCard = ({ convo }: { convo: Conversation }) => {
   const { user } = useAuthStore();
-  const { activeConversationId, setActiveConversation, messages, fetchMessages } =
+  const { activeConversationId, setActiveConversation, messages, fetchMessages, setConversationPinned } =
     useChatStore();
   const { onlineUsers } = useSocketStore();
   const { isMobile, setOpenMobile } = useSidebar();
@@ -24,6 +25,14 @@ const DirectMessageCard = ({ convo }: { convo: Conversation }) => {
   const unreadCount = convo.unreadCounts?.[user._id] ?? 0;
   const lastMessage = convo.lastMessage?.content ?? "";
   const isOnline = onlineUsers.includes(otherUser._id);
+  const handleTogglePin = async () => {
+    try {
+      await setConversationPinned(convo._id, !convo.isPinned);
+      toast.success(convo.isPinned ? "Đã bỏ ghim cuộc trò chuyện" : "Đã ghim cuộc trò chuyện");
+    } catch {
+      toast.error("Không thể cập nhật ghim. Hãy thử lại.");
+    }
+  };
 
   const handleSelectConversation = async (id: string) => {
     setActiveConversation(id);
@@ -42,6 +51,8 @@ const DirectMessageCard = ({ convo }: { convo: Conversation }) => {
     isActive={activeConversationId === convo._id}
     onSelect={handleSelectConversation}
     unreadCount={unreadCount}
+    isPinned={convo.isPinned}
+    onTogglePin={handleTogglePin}
     leftSection={
       <>
         <UserAvatar

@@ -12,17 +12,20 @@ export const useChatStore = create<ChatState>()(
       ownerUserId: null,
       messages: {},
       activeConversationId: null,
+      jumpToMessageId: null,
       convoLoading: false, // convo loading
       messageLoading: false,
       loading: false,
 
-      setActiveConversation: (id) => set({ activeConversationId: id }),
+      setActiveConversation: (id) => set({ activeConversationId: id, jumpToMessageId: null }),
+      clearJumpToMessage: () => set({ jumpToMessageId: null }),
       reset: () => {
         set({
           conversations: [],
           ownerUserId: null,
           messages: {},
           activeConversationId: null,
+          jumpToMessageId: null,
           convoLoading: false,
           messageLoading: false,
         });
@@ -41,6 +44,20 @@ export const useChatStore = create<ChatState>()(
           console.error("Lỗi xảy ra khi fetchConversations:", error);
           set({ convoLoading: false });
         }
+      },
+      setConversationPinned: async (conversationId, isPinned) => {
+        await chatService.setConversationPinned(conversationId, isPinned);
+        set((state) => ({
+          conversations: state.conversations
+            .map((conversation) => conversation._id === conversationId
+              ? { ...conversation, isPinned }
+              : conversation)
+            .sort((left, right) => {
+              if (Boolean(left.isPinned) !== Boolean(right.isPinned)) return Number(Boolean(right.isPinned)) - Number(Boolean(left.isPinned));
+              return new Date(right.lastMessageAt ?? right.updatedAt).getTime()
+                - new Date(left.lastMessageAt ?? left.updatedAt).getTime();
+            }),
+        }));
       },
       fetchMessages: async (conversationId) => {
         const { activeConversationId, messages } = get();
@@ -86,6 +103,27 @@ export const useChatStore = create<ChatState>()(
           });
         } catch (error) {
           console.error("Lỗi xảy ra khi fetchMessages:", error);
+        } finally {
+          set({ messageLoading: false });
+        }
+      },
+      fetchMessagesAround: async (conversationId, messageId) => {
+        set({ messageLoading: true });
+        try {
+          const { messages, cursor } = await chatService.fetchMessagesAround(conversationId, messageId);
+          const userId = useAuthStore.getState().user?._id;
+          set((state) => ({
+            activeConversationId: conversationId,
+            jumpToMessageId: messageId,
+            messages: {
+              ...state.messages,
+              [conversationId]: {
+                items: messages.map((message) => ({ ...message, isOwn: message.senderId === userId })),
+                hasMore: Boolean(cursor),
+                nextCursor: cursor ?? null,
+              },
+            },
+          }));
         } finally {
           set({ messageLoading: false });
         }
@@ -161,18 +199,27 @@ export const useChatStore = create<ChatState>()(
       },
       updateConversation: (conversation) => {
         set((state) => ({
-          conversations: state.conversations.map((c) =>
-            c._id === conversation._id ? { ...c, ...conversation } : c
-          ),
+          conversations: state.conversations
+            .map((c) => c._id === conversation._id ? { ...c, ...conversation } : c)
+            .sort((left, right) => {
+              if (Boolean(left.isPinned) !== Boolean(right.isPinned)) return Number(Boolean(right.isPinned)) - Number(Boolean(left.isPinned));
+              return new Date(right.lastMessageAt ?? right.updatedAt).getTime()
+                - new Date(left.lastMessageAt ?? left.updatedAt).getTime();
+            }),
         }));
       },
       upsertConversation: (conversation) => {
         set((state) => {
           const exists = state.conversations.some((item) => item._id === conversation._id);
+          const conversations = exists
+            ? state.conversations.map((item) => item._id === conversation._id ? { ...item, ...conversation } : item)
+            : [conversation, ...state.conversations];
           return {
-            conversations: exists
-              ? state.conversations.map((item) => item._id === conversation._id ? { ...item, ...conversation } : item)
-              : [conversation, ...state.conversations],
+            conversations: conversations.sort((left, right) => {
+              if (Boolean(left.isPinned) !== Boolean(right.isPinned)) return Number(Boolean(right.isPinned)) - Number(Boolean(left.isPinned));
+              return new Date(right.lastMessageAt ?? right.updatedAt).getTime()
+                - new Date(left.lastMessageAt ?? left.updatedAt).getTime();
+            }),
           };
         });
       },

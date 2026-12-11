@@ -16,6 +16,8 @@ import { blockService } from "@/services/blockService";
 import { useFriendStore } from "@/stores/useFriendStore";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "../ui/dialog";
 import { Textarea } from "../ui/textarea";
+import ConversationMessageSearch from "./ConversationMessageSearch";
+import ConversationInfoSheet from "./ConversationInfoSheet";
 
 const ChatWindowHeader = ({ chat }: { chat?: Conversation }) => {
   const { conversations, activeConversationId } = useChatStore();
@@ -135,16 +137,18 @@ const ChatWindowHeader = ({ chat }: { chat?: Conversation }) => {
               <p className="text-xs text-muted-foreground">{chat.participants.length} thành viên</p>
             )}
           </div>
-          {chat.type === "direct" && (
-            <div className="ml-auto flex items-center gap-1">
+          <div className="ml-auto flex items-center gap-1">
+            <ConversationMessageSearch conversation={chat} />
+            <ConversationInfoSheet conversation={chat} />
+            {chat.type === "direct" && <>
               <Button type="button" variant="ghost" size="icon" className="text-muted-foreground" onClick={() => setReportDialogOpen(true)} aria-label="Báo cáo người dùng" title="Báo cáo người dùng">
                 <Flag className="size-4" />
               </Button>
               <Button type="button" variant="ghost" size="icon" className="text-destructive" onClick={() => setBlockDialogOpen(true)} aria-label="Chặn người dùng" title="Chặn người dùng">
                 <ShieldBan className="size-4" />
               </Button>
-            </div>
-          )}
+            </>}
+          </div>
         </div>
       </div>
     </header>

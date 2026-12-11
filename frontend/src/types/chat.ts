@@ -30,7 +30,8 @@ export interface LastMessage {
 export interface Conversation {
   _id: string;
   type: "direct" | "group";
-  group: Group;
+  isPinned?: boolean;
+  group: Group | null;
   participants: Participant[];
   lastMessageAt: string;
   seenBy: SeenUser[];
@@ -55,4 +56,12 @@ export interface Message {
   updatedAt?: string | null;
   createdAt: string;
   isOwn?: boolean;
+}
+
+export interface MessageSearchResult extends Message {
+  senderDisplayName: string;
+}
+
+export interface ConversationMediaImage extends Message {
+  senderDisplayName: string;
 }

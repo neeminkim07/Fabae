@@ -336,6 +336,81 @@
         "responses": {}
       }
     },
+    "/conversations/{conversationId}/pin": {
+      "patch": {
+        "summary": "Pin or unpin a conversation for the signed-in user",
+        "tags": ["Conversations"],
+        "parameters": [
+          {
+            "name": "conversationId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": { "isPinned": { "type": "boolean" } },
+                "required": ["isPinned"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Pin preference updated" },
+          "400": { "description": "Invalid conversation ID or pin value" },
+          "404": { "description": "Conversation not found for the signed-in user" }
+        }
+      }
+    },
+    "/conversations/{conversationId}/search": {
+      "get": {
+        "summary": "Search visible text messages in a conversation",
+        "tags": ["Conversations"],
+        "parameters": [
+          {
+            "name": "conversationId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "schema": { "type": "string", "minLength": 2, "maxLength": 120 }
+          }
+        ],
+        "responses": {
+          "200": { "description": "Up to 30 matching messages" },
+          "400": { "description": "Search query is too short or invalid" },
+          "404": { "description": "Conversation not found" },
+          "429": { "description": "Search rate limit exceeded" }
+        }
+      }
+    },
+    "/conversations/{conversationId}/media": {
+      "get": {
+        "summary": "List available photos shared in a conversation",
+        "tags": ["Conversations"],
+        "parameters": [
+          {
+            "name": "conversationId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": { "description": "Up to 18 unexpired, visible images" },
+          "404": { "description": "Conversation not found" }
+        }
+      }
+    },
     "/messages/group": {
       "post": {
         "summary": "SendGroupMessage",

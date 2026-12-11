@@ -39,7 +39,7 @@ export const listStories = async (req, res) => {
            SELECT 1 FROM friends f WHERE f.user_a = LEAST(s.user_id, $1::bigint)
              AND f.user_b = GREATEST(s.user_id, $1::bigint)
          )))
-       ORDER BY s.created_at DESC LIMIT 200`,
+       ORDER BY s.created_at DESC, s.id DESC LIMIT 200`,
       [req.user._id],
     );
     return res.status(200).json({ stories: result.rows.map((row) => ({

@@ -4,7 +4,6 @@ import {
   SidebarContent,
   SidebarFooter,
   SidebarGroup,
-  SidebarGroupAction,
   SidebarGroupContent,
   SidebarGroupLabel,
   SidebarHeader,
@@ -16,12 +15,10 @@ import { Bookmark, ClipboardList, LayoutDashboard, Moon, ShieldAlert, Sun, UserR
 import { Switch } from "../ui/switch";
 import CreateNewChat from "../chat/CreateNewChat";
 import NewGroupChatModal from "../chat/NewGroupChatModal";
-import GroupChatList from "../chat/GroupChatList";
 import AddFriendModal from "../chat/AddFriendModal";
-import DirectMessageList from "../chat/DirectMessageList";
+import ConversationList from "../chat/ConversationList";
 import { useThemeStore } from "@/stores/useThemeStore";
 import { useAuthStore } from "@/stores/useAuthStore";
-import ConversationSkeleton from "../skeleton/ConversationSkeleton.tsx";
 import { useChatStore } from "@/stores/useChatStore";
 import { Link } from "react-router";
 import StorySection from "@/components/story/StorySection";
@@ -67,27 +64,15 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         </SidebarGroup>
 
         <SidebarGroup>
-          <SidebarGroupLabel className="h-7 px-2 text-[11px] font-semibold uppercase tracking-wide">Bạn bè · Tin nhắn</SidebarGroupLabel>
-          <SidebarGroupAction
-            title="Kết Bạn"
-            className="cursor-pointer"
-          >
-            <AddFriendModal />
-          </SidebarGroupAction>
-
-          <SidebarGroupContent>
-            {convoLoading ? <div role="status"><p className="px-2 pb-2 text-xs text-muted-foreground">Đang tải cuộc trò chuyện…</p><ConversationSkeleton /></div> : <DirectMessageList />}
-          </SidebarGroupContent>
-        </SidebarGroup>
-
-        <SidebarGroup>
           <div className="flex items-center justify-between">
-            <SidebarGroupLabel className="h-7 px-2 text-[11px] font-semibold uppercase tracking-wide">Nhóm chat</SidebarGroupLabel>
-            <NewGroupChatModal />
+            <SidebarGroupLabel className="h-7 px-2 text-[11px] font-semibold uppercase tracking-wide">Tin nhắn</SidebarGroupLabel>
+            <div className="flex items-center gap-1">
+              <AddFriendModal />
+              <NewGroupChatModal />
+            </div>
           </div>
-
           <SidebarGroupContent>
-            {convoLoading ? <div role="status"><p className="px-2 pb-2 text-xs text-muted-foreground">Đang tải nhóm chat…</p><ConversationSkeleton /></div> : <GroupChatList />}
+            <ConversationList loading={convoLoading} />
           </SidebarGroupContent>
         </SidebarGroup>
 

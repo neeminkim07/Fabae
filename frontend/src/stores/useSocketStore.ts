@@ -85,6 +85,41 @@ export const useSocketStore = create<SocketState>((set, get) => ({
       set({ onlineUsers: userIds });
     });
 
+    socket.on("profile-avatar-updated", ({ userId, avatarUrl }: { userId: string; avatarUrl: string }) => {
+      const authState = useAuthStore.getState();
+      if (authState.user?._id === userId) authState.setUser({ ...authState.user, avatarUrl });
+      useChatStore.setState((state) => ({
+        conversations: state.conversations.map((conversation) => ({
+          ...conversation,
+          participants: conversation.participants.map((participant) =>
+            participant._id === userId ? { ...participant, avatarUrl } : participant),
+          lastMessage: conversation.lastMessage?.sender._id === userId
+            ? { ...conversation.lastMessage, sender: { ...conversation.lastMessage.sender, avatarUrl } }
+            : conversation.lastMessage,
+          seenBy: conversation.seenBy.map((user) => user._id === userId ? { ...user, avatarUrl } : user),
+        })),
+      }));
+      useFriendStore.setState((state) => ({
+        friends: state.friends.map((friend) => friend._id === userId ? { ...friend, avatarUrl } : friend),
+        receivedList: state.receivedList.map((request) => ({
+          ...request,
+          from: request.from?._id === userId ? { ...request.from, avatarUrl } : request.from,
+          to: request.to?._id === userId ? { ...request.to, avatarUrl } : request.to,
+        })),
+        sentList: state.sentList.map((request) => ({
+          ...request,
+          from: request.from?._id === userId ? { ...request.from, avatarUrl } : request.from,
+          to: request.to?._id === userId ? { ...request.to, avatarUrl } : request.to,
+        })),
+      }));
+      useNotificationStore.setState((state) => ({
+        notifications: state.notifications.map((notification) => notification.actor?._id === userId
+          ? { ...notification, actor: { ...notification.actor, avatarUrl } }
+          : notification),
+      }));
+      window.dispatchEvent(new CustomEvent("profile-avatar-updated", { detail: { userId, avatarUrl } }));
+    });
+
     // new message
     socket.on("new-message", ({ message, conversation, unreadCounts }) => {
       const { activeConversationId, upsertConversation, markAsSeen } = useChatStore.getState();
@@ -158,6 +193,10 @@ export const useSocketStore = create<SocketState>((set, get) => ({
       if (!currentUserId || !conversation.participants.some((participant: Participant) => participant._id === currentUserId)) return;
       useChatStore.getState().addConvo(conversation);
       socket.emit("join-conversation", conversation._id);
+    });
+
+    socket.on("conversation-pin-updated", ({ conversationId, isPinned }) => {
+      useChatStore.getState().updateConversation({ _id: conversationId, isPinned });
     });
   },
   disconnectSocket: () => {

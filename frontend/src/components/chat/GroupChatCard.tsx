@@ -5,10 +5,11 @@ import ChatCard from "./ChatCard";
 import UnreadCountBadge from "./UnreadCountBadge";
 import GroupChatAvatar from "./GroupChatAvatar";
 import { useSidebar } from "@/components/ui/sidebar";
+import { toast } from "sonner";
 
 const GroupChatCard = ({ convo }: { convo: Conversation }) => {
   const { user } = useAuthStore();
-  const { activeConversationId, setActiveConversation, messages, fetchMessages } =
+  const { activeConversationId, setActiveConversation, messages, fetchMessages, setConversationPinned } =
     useChatStore();
   const { isMobile, setOpenMobile } = useSidebar();
 
@@ -16,6 +17,14 @@ const GroupChatCard = ({ convo }: { convo: Conversation }) => {
 
   const unreadCount = convo.unreadCounts?.[user._id] ?? 0;
   const name = convo.group?.name ?? "";
+  const handleTogglePin = async () => {
+    try {
+      await setConversationPinned(convo._id, !convo.isPinned);
+      toast.success(convo.isPinned ? "Đã bỏ ghim cuộc trò chuyện" : "Đã ghim cuộc trò chuyện");
+    } catch {
+      toast.error("Không thể cập nhật ghim. Hãy thử lại.");
+    }
+  };
   const handleSelectConversation = async (id: string) => {
     setActiveConversation(id);
     if (isMobile) setOpenMobile(false);
@@ -41,6 +50,8 @@ const GroupChatCard = ({ convo }: { convo: Conversation }) => {
           type="chat"
         />
       </>} 
+      isPinned={convo.isPinned}
+      onTogglePin={handleTogglePin}
       subtitle={
         <p className="text-sm truncate text-muted-foreground">
           {convo.participants.length} thành viên

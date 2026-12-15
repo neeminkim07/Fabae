@@ -30,6 +30,11 @@ export default function ConversationList({ loading }: { loading: boolean }) {
   const userId = useAuthStore((state) => state.user?._id);
   const query = normalize(search.trim());
 
+  const unreadConvoCount = useMemo(
+    () => conversations.filter((conversation) => (conversation.unreadCounts?.[userId ?? ""] ?? 0) > 0).length,
+    [conversations, userId],
+  );
+
   const visibleConversations = useMemo(() => conversations.filter((conversation) => {
     const unread = (conversation.unreadCounts?.[userId ?? ""] ?? 0) > 0;
     if (filter === "unread" && !unread) return false;
@@ -63,7 +68,7 @@ export default function ConversationList({ loading }: { loading: boolean }) {
             placeholder="Tìm người, nhóm, tin gần đây"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
-            className="h-9 rounded-lg pl-9 pr-9"
+            className="h-9 rounded-xl bg-background/80 pl-9 pr-9 text-sm"
           />
           {search && <button
             type="button"
@@ -72,14 +77,27 @@ export default function ConversationList({ loading }: { loading: boolean }) {
             onClick={() => setSearch("")}
           ><X className="size-4" aria-hidden="true" /></button>}
         </div>
-        <div className="no-scrollbar flex gap-1 overflow-x-auto pb-1" role="group" aria-label="Lọc cuộc trò chuyện">
-          {filters.map(({ id, label }) => <button
-            key={id}
-            type="button"
-            aria-pressed={filter === id}
-            className={`shrink-0 rounded-full border px-2.5 py-1 text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${filter === id ? "border-primary/60 bg-accent font-medium text-foreground" : "border-transparent text-muted-foreground hover:border-border hover:bg-muted/60 hover:text-foreground"}`}
-            onClick={() => setFilter(id)}
-          >{label}</button>)}
+        <div className="no-scrollbar flex gap-1.5 overflow-x-auto pb-1" role="group" aria-label="Lọc cuộc trò chuyện">
+          {filters.map(({ id, label }) => {
+            const active = filter === id;
+            const showUnreadBadge = id === "unread" && unreadConvoCount > 0;
+            return (
+              <button
+                key={id}
+                type="button"
+                aria-pressed={active}
+                className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${active ? "border-transparent bg-gradient-chat text-white shadow-xs" : "border-border/70 bg-background/70 text-muted-foreground hover:bg-accent/70 hover:text-foreground"}`}
+                onClick={() => setFilter(id)}
+              >
+                <span>{label}</span>
+                {showUnreadBadge && (
+                  <span className={`inline-flex min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-bold leading-4 ${active ? "bg-white/25 text-white" : "bg-rose-500 text-white"}`}>
+                    {unreadConvoCount}
+                  </span>
+                )}
+              </button>
+            );
+          })}
         </div>
       </div>
 

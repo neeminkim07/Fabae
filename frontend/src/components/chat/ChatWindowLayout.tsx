@@ -44,12 +44,12 @@ const ChatWindowLayout = () => {
   }
 
   return (
-    <SidebarInset className="flex h-full flex-1 flex-col overflow-hidden rounded-xl border border-border bg-card shadow-sm">
+    <SidebarInset className="flex h-full flex-1 flex-col overflow-hidden rounded-2xl border border-border/90 bg-card shadow-soft">
       {/* Header */}
       <ChatWindowHeader chat={selectedConvo} />
 
       {/* Body */}
-      <div className="min-h-0 flex-1 overflow-y-auto bg-background">
+      <div className="chat-canvas-wash min-h-0 flex-1 overflow-y-auto">
         <ChatWindowBody />
       </div>
 

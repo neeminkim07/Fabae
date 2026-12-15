@@ -113,6 +113,7 @@ Mở thêm một cửa sổ PowerShell tại thư mục gốc `Fabae`:
 ```powershell
 py -m pip install -r image_service/requirements.txt
 py image_service/app.py
+
 ```
 
 Nếu PowerShell báo `python` hoặc `py` không khởi chạy được hay mở Microsoft Store, máy chưa có Python Launcher hoạt động. Cài Python cho Windows, bật **Install launcher** và **Add Python to PATH**, rồi đóng/mở lại PowerShell. Trong PowerShell, dùng `py` như các lệnh trên; không nối lệnh bằng dấu `\`.

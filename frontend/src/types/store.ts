@@ -25,10 +25,14 @@ export interface AuthState {
   refresh: () => Promise<void>;
 }
 
+export type ChatThemeId = "rainbow" | "ocean" | "sunset" | "mint" | "berry" | "sunny";
+
 export interface ThemeState {
   isDark: boolean;
+  chatTheme: ChatThemeId;
   toggleTheme: () => void;
   setTheme: (dark: boolean) => void;
+  setChatTheme: (theme: ChatThemeId) => void;
 }
 
 export interface ChatState {

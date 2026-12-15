@@ -2,7 +2,7 @@ import { useAuthStore } from "@/stores/useAuthStore";
 import type { Conversation } from "@/types/chat";
 import { useEffect, useId, useRef, useState } from "react";
 import { Button } from "../ui/button";
-import { Camera, Eraser, ImagePlus, LoaderCircle, Pencil, Send, SlidersHorizontal, WandSparkles, X } from "lucide-react";
+import { Camera, Eraser, ImagePlus, LoaderCircle, Pencil, Send, SlidersHorizontal, ThumbsUp, WandSparkles, X } from "lucide-react";
 import { Input } from "../ui/input";
 import EmojiPicker from "./EmojiPicker";
 import { useChatStore } from "@/stores/useChatStore";
@@ -108,6 +108,7 @@ const MessageInput = ({ selectedConvo }: { selectedConvo: Conversation }) => {
   const [saturation, setSaturation] = useState(1);
   const [processing, setProcessing] = useState(false);
   const [sending, setSending] = useState(false);
+  const [isDraggingFile, setIsDraggingFile] = useState(false);
   const imageInputRef = useRef<HTMLInputElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
   const drawingMaskId = `drawing-mask-${useId().replace(/:/g, "")}`;
@@ -154,11 +155,7 @@ const MessageInput = ({ selectedConvo }: { selectedConvo: Conversation }) => {
     setSaturation(1);
   };
 
-  const handlePickImage = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    event.target.value = "";
-    if (!file) return;
-
+  const acceptImageFile = (file: File) => {
     const allowedTypes = ["image/jpeg", "image/png", "image/webp", "image/gif"];
     if (!allowedTypes.includes(file.type)) {
       toast.error("Chỉ hỗ trợ ảnh JPEG, PNG, WebP hoặc GIF.");
@@ -172,6 +169,31 @@ const MessageInput = ({ selectedConvo }: { selectedConvo: Conversation }) => {
     clearImage();
     setImageFile(file);
     setImagePreview(URL.createObjectURL(file));
+  };
+
+  const handlePickImage = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    acceptImageFile(file);
+  };
+
+  const handlePaste = (event: React.ClipboardEvent<HTMLDivElement>) => {
+    if (sending || processing) return;
+    const item = Array.from(event.clipboardData?.items ?? []).find((entry) => entry.type.startsWith("image/"));
+    const file = item?.getAsFile();
+    if (!file) return;
+    event.preventDefault();
+    acceptImageFile(file);
+    toast.success("Đã dán ảnh từ clipboard.");
+  };
+
+  const handleDrop = (event: React.DragEvent<HTMLDivElement>) => {
+    event.preventDefault();
+    setIsDraggingFile(false);
+    if (sending || processing) return;
+    const file = event.dataTransfer?.files?.[0];
+    if (file) acceptImageFile(file);
   };
 
   const applyImageOperation = async () => {
@@ -304,6 +326,24 @@ const MessageInput = ({ selectedConvo }: { selectedConvo: Conversation }) => {
         ? error.response.data.message
         : "Lỗi xảy ra khi gửi tin nhắn. Bạn hãy thử lại!";
       toast.error(message);
+    } finally {
+      setSending(false);
+    }
+  };
+
+  const sendQuickReaction = async () => {
+    if (sending || processing) return;
+    setSending(true);
+    try {
+      if (selectedConvo.type === "direct") {
+        const otherUser = selectedConvo.participants.find((participant) => participant._id !== user._id);
+        if (!otherUser) throw new Error("Không tìm thấy người nhận tin nhắn");
+        await sendDirectMessage(otherUser._id, "👍");
+      } else {
+        await sendGroupMessage(selectedConvo._id, "👍");
+      }
+    } catch {
+      toast.error("Không gửi được phản hồi nhanh.");
     } finally {
       setSending(false);
     }
@@ -467,12 +507,31 @@ const MessageInput = ({ selectedConvo }: { selectedConvo: Conversation }) => {
   };
 
   return (
-    <div className="min-h-[56px] space-y-3 border-t border-border bg-card p-3 sm:p-4">
+    <div
+      onPaste={handlePaste}
+      onDragOver={(event) => {
+        if (event.dataTransfer?.types.includes("Files")) {
+          event.preventDefault();
+          setIsDraggingFile(true);
+        }
+      }}
+      onDragLeave={(event) => {
+        if (event.currentTarget.contains(event.relatedTarget as Node | null)) return;
+        setIsDraggingFile(false);
+      }}
+      onDrop={handleDrop}
+      className={`min-h-[56px] space-y-3 border-t border-border bg-card p-3 transition-colors sm:p-4 ${isDraggingFile ? "bg-accent/70 ring-2 ring-inset ring-primary/60" : ""}`}
+    >
       {imageFile && imagePreview && (
-        <div className="space-y-3 rounded-xl border border-border bg-background p-3 sm:p-4">
-          <p className="text-xs leading-relaxed text-muted-foreground">
-            Chọn hiệu ứng, bấm <strong>Áp dụng</strong> để xem trước, rồi gửi ảnh trong khung chat.
-          </p>
+        <div className="space-y-3 rounded-2xl border border-primary/25 bg-background/90 p-3 shadow-xs sm:p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-gradient-primary px-2.5 py-0.5 text-[11px] font-semibold text-white">
+              <WandSparkles className="size-3" /> Studio ảnh OpenCV
+            </span>
+            <p className="text-xs leading-relaxed text-muted-foreground">
+              Chọn hiệu ứng, bấm <strong>Áp dụng</strong> để xem trước, rồi gửi ảnh.
+            </p>
+          </div>
           <div className="flex flex-wrap items-start gap-3 sm:gap-4">
             <div
               className={`relative inline-block max-w-full ${operation === "crop" || operation === "draw" || operation === "blur_brush" || operation === "text" || operation === "emoji" ? "touch-none cursor-crosshair" : ""}`}
@@ -1043,10 +1102,11 @@ const MessageInput = ({ selectedConvo }: { selectedConvo: Conversation }) => {
           type="button"
           variant="ghost"
           size="icon"
-          className="shrink-0"
+          className="shrink-0 rounded-xl text-muted-foreground hover:bg-accent hover:text-primary"
           disabled={sending || processing}
           onClick={() => imageInputRef.current?.click()}
           aria-label="Đính kèm ảnh"
+          title="Đính kèm ảnh"
         >
           <ImagePlus className="size-4" />
         </Button>
@@ -1054,7 +1114,7 @@ const MessageInput = ({ selectedConvo }: { selectedConvo: Conversation }) => {
           type="button"
           variant="ghost"
           size="icon"
-          className="shrink-0"
+          className="shrink-0 rounded-xl text-muted-foreground hover:bg-accent hover:text-primary"
           disabled={sending || processing}
           onClick={() => cameraInputRef.current?.click()}
           aria-label="Chụp ảnh bằng camera (thiết bị không hỗ trợ sẽ mở chọn tệp)"
@@ -1069,11 +1129,11 @@ const MessageInput = ({ selectedConvo }: { selectedConvo: Conversation }) => {
             maxLength={10000}
             value={value}
             onChange={(event) => setValue(event.target.value)}
-            placeholder={imageFile ? "Thêm lời nhắn cho ảnh..." : "Soạn tin nhắn..."}
-            className="h-10 min-w-0 resize-none border-border bg-background pr-12"
+            placeholder={imageFile ? "Thêm lời nhắn cho ảnh..." : "Soạn tin nhắn hoặc Ctrl+V dán ảnh..."}
+            className="h-10 min-w-0 resize-none rounded-xl border-border bg-background/90 pr-12"
           />
           <div className="absolute right-1 top-1/2 flex -translate-y-1/2 transform items-center gap-1">
-            <Button asChild variant="ghost" size="icon" className="size-9">
+            <Button asChild variant="ghost" size="icon" className="size-8 rounded-lg text-muted-foreground hover:bg-accent hover:text-primary">
               <div>
                 <EmojiPicker onChange={(emoji: string) => setValue(`${value}${emoji}`)} />
               </div>
@@ -1081,19 +1141,32 @@ const MessageInput = ({ selectedConvo }: { selectedConvo: Conversation }) => {
           </div>
         </div>
 
-        <Button
-          type="button"
-          onClick={sendMessage}
-          className="h-10 shrink-0 bg-primary text-primary-foreground shadow-none hover:bg-primary/90"
-          disabled={(!value.trim() && !imageFile) || sending || processing}
-          aria-label="Gửi tin nhắn"
-        >
-          {sending || processing ? (
-            <LoaderCircle className="size-4 animate-spin" />
-          ) : (
-            <Send className="size-4" />
-          )}
-        </Button>
+        {!value.trim() && !imageFile ? (
+          <Button
+            type="button"
+            onClick={() => void sendQuickReaction()}
+            className="h-10 shrink-0 rounded-xl bg-accent px-3.5 text-primary shadow-xs hover:bg-primary hover:text-white"
+            disabled={sending || processing}
+            aria-label="Gửi nhanh biểu tượng thích"
+            title="Gửi nhanh 👍"
+          >
+            {sending ? <LoaderCircle className="size-4 animate-spin" /> : <ThumbsUp className="size-4" />}
+          </Button>
+        ) : (
+          <Button
+            type="button"
+            onClick={sendMessage}
+            className="h-10 shrink-0 rounded-xl bg-gradient-chat px-4 text-white shadow-bubble hover:opacity-95"
+            disabled={(!value.trim() && !imageFile) || sending || processing}
+            aria-label="Gửi tin nhắn"
+          >
+            {sending || processing ? (
+              <LoaderCircle className="size-4 animate-spin" />
+            ) : (
+              <Send className="size-4" />
+            )}
+          </Button>
+        )}
       </div>
     </div>
   );

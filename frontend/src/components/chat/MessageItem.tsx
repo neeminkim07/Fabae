@@ -8,12 +8,18 @@ import { chatService } from "@/services/chatService";
 import { reportService, type ReportReason } from "@/services/reportService";
 import { toast } from "sonner";
 import { Button } from "../ui/button";
-import { Bookmark, Flag } from "lucide-react";
+import { Bookmark, Check, Copy, Download, Flag, Maximize2 } from "lucide-react";
 import { libraryService } from "@/services/libraryService";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "../ui/dialog";
 import { Textarea } from "../ui/textarea";
 
-const MessageImageAttachment = ({ source }: { source: string }) => {
+const MessageImageAttachment = ({
+  source,
+  onOpenPreview,
+}: {
+  source: string;
+  onOpenPreview: (url: string) => void;
+}) => {
   const [imageUrl, setImageUrl] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
 
@@ -36,14 +42,24 @@ const MessageImageAttachment = ({ source }: { source: string }) => {
   }, [source]);
 
   if (!imageUrl) {
-    return <div className="flex min-h-24 min-w-36 items-center justify-center rounded-xl border border-border bg-muted/50 px-3 py-2 text-xs text-muted-foreground">
-      {failed ? "Không thể tải ảnh" : "Đang tải ảnh…"}
-    </div>;
+    return (
+      <div className="flex min-h-24 min-w-40 items-center justify-center rounded-xl border border-border/70 bg-muted/50 px-3 py-2 text-xs text-muted-foreground">
+        {failed ? "Không thể tải ảnh" : "Đang tải ảnh…"}
+      </div>
+    );
   }
   return (
-    <a href={imageUrl} target="_blank" rel="noreferrer">
-      <img src={imageUrl} alt="Ảnh đính kèm" className="max-h-80 max-w-full rounded-lg object-contain" loading="lazy" />
-    </a>
+    <button
+      type="button"
+      onClick={() => onOpenPreview(imageUrl)}
+      aria-label="Phóng to ảnh đính kèm"
+      className="group/img relative block overflow-hidden rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+    >
+      <img src={imageUrl} alt="Ảnh đính kèm" className="max-h-80 max-w-full rounded-xl object-contain transition-transform duration-200 group-hover/img:scale-[1.015]" loading="lazy" />
+      <span className="pointer-events-none absolute right-2 top-2 flex size-7 items-center justify-center rounded-full bg-black/55 text-white opacity-0 transition-opacity group-hover/img:opacity-100">
+        <Maximize2 className="size-3.5" />
+      </span>
+    </button>
   );
 };
 
@@ -89,6 +105,8 @@ const MessageItem = ({
   const [reportReason, setReportReason] = useState<ReportReason>("spam");
   const [reportDetails, setReportDetails] = useState("");
   const [reportSending, setReportSending] = useState(false);
+  const [lightboxUrl, setLightboxUrl] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
 
   const reportMessage = async () => {
     setReportSending(true);
@@ -116,41 +134,71 @@ const MessageItem = ({
     }
   };
 
-  const prev = index + 1 < messages.length ? messages[index + 1] : undefined;
+  const copyText = async () => {
+    if (!message.content) return;
+    try {
+      await navigator.clipboard.writeText(message.content);
+      setCopied(true);
+      toast.success("Đã sao chép tin nhắn.");
+      window.setTimeout(() => setCopied(false), 1600);
+    } catch {
+      toast.error("Không sao chép được văn bản.");
+    }
+  };
+
+  const downloadLightboxImage = () => {
+    if (!lightboxUrl) return;
+    const link = document.createElement("a");
+    link.href = lightboxUrl;
+    link.download = `fabae-${message._id}.png`;
+    link.click();
+  };
+
+  // Remember `messages` is reversed (index 0 is newest at the bottom, index+1 is older above)
+  const prevOlder = index + 1 < messages.length ? messages[index + 1] : undefined;
+  const nextNewer = index - 1 >= 0 ? messages[index - 1] : undefined;
 
   const isShowTime =
-    index === 0 ||
+    index === messages.length - 1 ||
     new Date(message.createdAt).getTime() -
-      new Date(prev?.createdAt || 0).getTime() >
-      300000; // 5 phút
+      new Date(prevOlder?.createdAt || 0).getTime() >
+      300000;
 
-  const isGroupBreak = isShowTime || message.senderId !== prev?.senderId;
+  const isFirstInSenderGroup = isShowTime || message.senderId !== prevOlder?.senderId;
+  const isLastInSenderGroup =
+    index === 0 ||
+    message.senderId !== nextNewer?.senderId ||
+    new Date(nextNewer?.createdAt || 0).getTime() - new Date(message.createdAt).getTime() > 300000;
 
   const participant = selectedConvo.participants.find(
     (p: Participant) => p._id.toString() === message.senderId.toString()
   );
 
+  const imageOnly = Boolean(message.imgUrl && !imageExpired && !message.content);
+
   return (
     <>
-      {/* time */}
       {isShowTime && (
-        <span className="my-3 flex justify-center px-1 text-[11px] font-medium tabular-nums text-muted-foreground">
-          {formatMessageTime(new Date(message.createdAt))}
-        </span>
+        <div className="my-4 flex justify-center">
+          <span className="rounded-full border border-border/80 bg-card/90 px-3 py-1 text-[11px] font-medium tabular-nums text-muted-foreground shadow-xs">
+            {formatMessageTime(new Date(message.createdAt))}
+          </span>
+        </div>
       )}
 
       <div
         data-message-id={message._id}
         className={cn(
-          "message-bounce flex gap-2 rounded-xl transition-shadow",
+          "message-bounce group/msg flex items-end gap-2 rounded-xl transition-shadow",
+          isFirstInSenderGroup ? "mt-2.5" : "mt-0.5",
           highlighted && "ring-2 ring-primary ring-offset-2 ring-offset-background",
           message.isOwn ? "justify-end" : "justify-start"
         )}
       >
-        {/* avatar */}
+        {/* avatar only on bottom-most message in a sender's group */}
         {!message.isOwn && (
-          <div className="w-8">
-            {isGroupBreak && (
+          <div className="w-8 shrink-0">
+            {isLastInSenderGroup && (
               <UserAvatar
                 type="chat"
                 name={participant?.displayName ?? "Fabae"}
@@ -160,55 +208,152 @@ const MessageItem = ({
           </div>
         )}
 
-        {/* tin nhắn */}
         <div
           className={cn(
-            "flex max-w-[min(82vw,24rem)] flex-col space-y-1.5 sm:max-w-md",
+            "flex max-w-[min(82vw,24rem)] flex-col gap-1 sm:max-w-md",
             message.isOwn ? "items-end" : "items-start"
           )}
         >
-          <Card
-            className={cn(
-              "rounded-2xl border px-3.5 py-2.5 shadow-none sm:px-4",
-              message.isOwn ? "chat-bubble-sent border-transparent" : "chat-bubble-received border-border"
-            )}
-          >
-            {message.imgUrl && !imageExpired && <MessageImageAttachment source={message.imgUrl} />}
-            {imageExpired && <p className="rounded-lg bg-muted/70 px-3 py-2 text-xs leading-relaxed text-muted-foreground">Ảnh đã hết hạn và được gỡ khỏi tin nhắn.</p>}
-            {message.content && <p className="text-sm leading-relaxed break-words">{message.content}</p>}
-            {message.imageExpiresAt && !imageExpired && (
-              <p className="pt-1 text-[11px] text-muted-foreground">Ảnh hết hạn {new Date(message.imageExpiresAt).toLocaleString()}</p>
-            )}
-          </Card>
+          {!message.isOwn && selectedConvo.type === "group" && isFirstInSenderGroup && (
+            <span className="px-1 text-[11px] font-medium text-muted-foreground">
+              {participant?.displayName}
+            </span>
+          )}
 
-          {/* seen/ delivered */}
+          <div className={cn("flex items-center gap-1.5", message.isOwn ? "flex-row-reverse" : "flex-row")}>
+            <Card
+              className={cn(
+                "rounded-2xl border shadow-none",
+                imageOnly ? "overflow-hidden p-1" : "px-3.5 py-2 sm:px-4",
+                message.isOwn
+                  ? cn(
+                      "chat-bubble-sent border-transparent",
+                      !isFirstInSenderGroup && "rounded-tr-md",
+                      !isLastInSenderGroup && "rounded-br-md",
+                    )
+                  : cn(
+                      "chat-bubble-received border-border/80",
+                      !isFirstInSenderGroup && "rounded-tl-md",
+                      !isLastInSenderGroup && "rounded-bl-md",
+                    )
+              )}
+            >
+              {message.imgUrl && !imageExpired && (
+                <MessageImageAttachment source={message.imgUrl} onOpenPreview={setLightboxUrl} />
+              )}
+              {imageExpired && (
+                <p className="rounded-lg bg-muted/70 px-3 py-2 text-xs leading-relaxed text-muted-foreground">
+                  Ảnh đã hết hạn và được gỡ khỏi tin nhắn.
+                </p>
+              )}
+              {message.content && (
+                <p className={cn("text-sm leading-relaxed break-words", message.imgUrl && !imageExpired && "mt-2")}>
+                  {message.content}
+                </p>
+              )}
+              {message.imageExpiresAt && !imageExpired && (
+                <p className={cn("pt-1 text-[11px]", message.isOwn ? "text-white/80" : "text-muted-foreground")}>
+                  Ảnh hết hạn {new Date(message.imageExpiresAt).toLocaleString()}
+                </p>
+              )}
+            </Card>
+
+            {/* Hover action toolbar */}
+            <div className="flex shrink-0 items-center gap-0.5 rounded-full border border-border/70 bg-card/95 p-0.5 opacity-0 shadow-xs transition-opacity group-hover/msg:opacity-100 group-focus-within/msg:opacity-100">
+              {message.content && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-sm"
+                  className="size-7 rounded-full text-muted-foreground hover:bg-accent hover:text-primary"
+                  onClick={() => void copyText()}
+                  aria-label="Sao chép tin nhắn"
+                  title="Sao chép"
+                >
+                  {copied ? <Check className="size-3.5 text-emerald-500" /> : <Copy className="size-3.5" />}
+                </Button>
+              )}
+              {message.imgUrl && !imageExpired && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-sm"
+                  className="size-7 rounded-full text-muted-foreground hover:bg-accent hover:text-primary"
+                  onClick={() => void saveImage()}
+                  aria-label="Lưu ảnh vào thư viện"
+                  title="Lưu ảnh vào thư viện"
+                >
+                  <Bookmark className="size-3.5" />
+                </Button>
+              )}
+              {!message.isOwn && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-sm"
+                  className="size-7 rounded-full text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                  onClick={() => setReportDialogOpen(true)}
+                  aria-label="Báo cáo tin nhắn"
+                  title="Báo cáo tin nhắn"
+                >
+                  <Flag className="size-3.5" />
+                </Button>
+              )}
+            </div>
+          </div>
+
           {message.isOwn && message._id === selectedConvo.lastMessage?._id && (
             <Badge
               variant="outline"
               className={cn(
-                "h-auto border-0 px-1.5 py-0.5 text-[11px] font-medium",
+                "h-auto border-0 px-2 py-0.5 text-[11px] font-medium",
                 lastMessageStatus === "seen"
-                  ? "bg-primary/20 text-foreground"
-                  : "bg-muted text-muted-foreground"
+                  ? "bg-accent text-accent-foreground"
+                  : "bg-card/85 text-muted-foreground"
               )}
             >
               {lastMessageStatus === "seen" ? "Đã xem" : "Đã gửi"}
             </Badge>
           )}
-          <div className="flex items-center gap-1">
-            {message.imgUrl && !imageExpired && (
-              <Button type="button" variant="ghost" size="sm" className="h-8 px-2 text-xs text-muted-foreground" onClick={() => void saveImage()}>
-                <Bookmark className="mr-1 size-3.5" /> Lưu ảnh
-              </Button>
-            )}
-            {!message.isOwn && (
-              <Button type="button" variant="ghost" size="sm" className="h-8 px-2 text-xs text-muted-foreground" onClick={() => setReportDialogOpen(true)}>
-                <Flag className="mr-1 size-3.5" /> Báo cáo
-              </Button>
-            )}
-          </div>
         </div>
       </div>
+
+      {/* In-app image lightbox */}
+      <Dialog open={Boolean(lightboxUrl)} onOpenChange={(open) => { if (!open) setLightboxUrl(null); }}>
+        <DialogContent className="max-w-3xl overflow-hidden rounded-2xl p-4 sm:p-5">
+          <DialogHeader>
+            <DialogTitle className="text-base">
+              Ảnh từ {message.isOwn ? "Bạn" : participant?.displayName ?? "Cuộc trò chuyện"}
+            </DialogTitle>
+            <DialogDescription>
+              {new Date(message.createdAt).toLocaleString("vi-VN")}
+              {message.imageExpiresAt && !imageExpired ? ` · Hết hạn ${new Date(message.imageExpiresAt).toLocaleString("vi-VN")}` : ""}
+            </DialogDescription>
+          </DialogHeader>
+          {lightboxUrl && (
+            <div className="flex max-h-[68vh] items-center justify-center overflow-hidden rounded-xl bg-black/90 p-2">
+              <img src={lightboxUrl} alt="Ảnh phóng to" className="max-h-[64vh] w-auto max-w-full rounded-lg object-contain" />
+            </div>
+          )}
+          <DialogFooter className="gap-2 sm:justify-between">
+            <div className="flex gap-2">
+              <Button type="button" variant="outline" size="sm" className="rounded-xl" onClick={() => void saveImage()}>
+                <Bookmark className="size-4 text-amber-500" />
+                Lưu vào thư viện
+              </Button>
+              <Button type="button" variant="outline" size="sm" className="rounded-xl" onClick={downloadLightboxImage}>
+                <Download className="size-4 text-primary" />
+                Tải về máy
+              </Button>
+            </div>
+            <Button type="button" variant="ghost" size="sm" className="rounded-xl" onClick={() => setLightboxUrl(null)}>
+              Đóng
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Report dialog */}
       <Dialog open={reportDialogOpen} onOpenChange={(open) => { if (!reportSending) setReportDialogOpen(open); }}>
         <DialogContent>
           <DialogHeader>

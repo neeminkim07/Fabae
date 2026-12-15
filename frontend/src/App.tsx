@@ -49,13 +49,14 @@ function AdminUsersRoute() {
 }
 
 function App() {
-  const { isDark, setTheme } = useThemeStore();
+  const { isDark, chatTheme, setTheme, setChatTheme } = useThemeStore();
   const { accessToken } = useAuthStore();
   const { connectSocket, disconnectSocket } = useSocketStore();
 
   useEffect(() => {
     setTheme(isDark);
-  }, [isDark]);
+    setChatTheme(chatTheme);
+  }, [isDark, chatTheme]);
 
   useEffect(() => {
     if (accessToken) {

@@ -218,7 +218,7 @@ const LandingPage = () => {
               <h1 className="max-w-[12ch] text-[2.5rem] font-medium leading-[1.06] tracking-[-0.035em] sm:text-5xl lg:text-[3.75rem]">Chuyện trò bằng ảnh, gần nhau mỗi ngày</h1>
               <p className="mt-6 max-w-[36rem] text-base leading-7 text-muted-foreground sm:text-lg sm:leading-8">Nhắn tin với bạn bè, gửi ảnh và chia sẻ Story trong cùng một nơi.</p>
               <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
-                <Button asChild size="lg" className="h-12 rounded-lg px-6">
+                <Button asChild size="lg" className="h-12 rounded-xl bg-gradient-chat px-6 text-white shadow-bubble hover:opacity-95">
                   <Link to="/signup">Tạo tài khoản</Link>
                 </Button>
                 <Link to="/signin" className={`inline-flex min-h-11 items-center text-sm font-medium text-foreground underline decoration-border underline-offset-4 transition-colors hover:decoration-foreground ${focusRing}`}>Đã có tài khoản? Đăng nhập</Link>
@@ -290,7 +290,7 @@ const LandingPage = () => {
               <h2 className="text-3xl font-medium leading-tight tracking-[-0.025em] sm:text-4xl">Bắt đầu bằng một cuộc trò chuyện</h2>
               <p className="mt-4 text-base leading-7 text-muted-foreground">Tạo tài khoản Fabae và kết nối với bạn bè của bạn.</p>
             </div>
-            <Button asChild size="lg" className="h-12 shrink-0 rounded-lg px-6">
+            <Button asChild size="lg" className="h-12 shrink-0 rounded-xl bg-gradient-chat px-6 text-white shadow-bubble hover:opacity-95">
               <Link to="/signup">Tạo tài khoản</Link>
             </Button>
           </div>

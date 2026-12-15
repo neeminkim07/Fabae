@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
-import { Link } from "react-router";
 import { ChevronDown, ChevronLeft, ChevronRight, Clipboard, Columns3, Download, Eye, FileSpreadsheet, Filter, Pencil, Plus, Search, ShieldCheck, Trash2, Upload, UserRoundCog, X } from "lucide-react";
 import { toast } from "sonner";
+import AdminLayout from "@/components/admin/AdminLayout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -302,29 +302,31 @@ const AdminUsersPage = () => {
     return <th key={field} scope="col" className="group whitespace-nowrap px-3 py-3 text-left"><div className="relative flex items-center gap-1 pr-6"><span>{title}</span><ColumnFilter field={field} title={title} active={Boolean(value)} currentOperator={operator} currentValue={value} onApply={(nextOperator, nextValue) => applyFilter(field, nextOperator, nextValue)} />{value && <span className="absolute right-1 top-1/2 size-1.5 -translate-y-1/2 rounded-full bg-primary" aria-label="Đang lọc" />}</div></th>;
   };
 
-  return <main onKeyDown={handleShortcuts} tabIndex={-1} className="min-h-screen bg-background px-4 py-6 outline-none md:px-8 md:py-10">
-    <div className="mx-auto flex max-w-7xl flex-col gap-5">
-      <header className="flex flex-col gap-4 border-b border-border pb-5 sm:flex-row sm:items-end sm:justify-between">
-        <div><p className="mb-1 text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">Không gian quản trị</p><h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Quản lý tài khoản</h1><p className="mt-1 text-sm text-muted-foreground">Danh sách tài khoản, tìm kiếm theo cột và quản lý an toàn quyền truy cập.</p></div>
-        <div className="rounded-xl border border-border bg-card px-4 py-3"><p className="text-xs text-muted-foreground">Tổng tài khoản khớp bộ lọc</p><p className="mt-0.5 text-xl font-semibold tabular-nums">{pagination.total.toLocaleString("vi-VN")}</p></div>
-      </header>
-
-      <nav aria-label="Điều hướng quản trị" className="flex flex-wrap gap-2">
-        <Button size="sm" variant="outline" asChild><Link to="/admin">Tổng quan</Link></Button><Button size="sm" variant="outline" asChild><Link to="/admin/reports">Báo cáo</Link></Button><Button size="sm" aria-current="page" asChild><Link to="/admin/users">Tài khoản</Link></Button><Button size="sm" variant="outline" asChild><Link to="/admin/audit-logs">Nhật ký kiểm duyệt</Link></Button><Button size="sm" variant="ghost" asChild><Link to="/">Quay lại chat</Link></Button>
-      </nav>
-
-      <Card className="overflow-hidden shadow-sm shadow-foreground/[0.03]">
+  return <div onKeyDown={handleShortcuts} tabIndex={-1} className="outline-none">
+    <AdminLayout
+      active="users"
+      title="Quản lý tài khoản"
+      subtitle="Danh sách tài khoản, tìm kiếm theo cột và quản lý an toàn quyền truy cập."
+      maxWidthClass="max-w-7xl"
+      headerRight={
+        <div className="rounded-2xl border border-border bg-card px-4 py-2.5 shadow-soft">
+          <p className="text-xs text-muted-foreground">Tổng tài khoản khớp bộ lọc</p>
+          <p className="mt-0.5 text-xl font-bold tabular-nums text-foreground">{pagination.total.toLocaleString("vi-VN")}</p>
+        </div>
+      }
+    >
+      <Card className="overflow-hidden rounded-2xl border-border bg-card shadow-soft">
         <CardHeader className="gap-4 border-b border-border sm:flex-row sm:items-center sm:justify-between">
           <div><CardTitle>Danh sách tài khoản</CardTitle><CardDescription>Rê chuột lên tên cột để hiện nút tam giác lọc riêng cho từng trường.</CardDescription></div>
           <div className="flex flex-wrap items-center gap-2"><div className="flex items-center gap-2 rounded-lg border border-border bg-muted/40 px-3 py-2 text-xs text-muted-foreground"><Filter className="size-3.5" />{activeFilterCount ? `${activeFilterCount} bộ lọc` : "Chưa lọc"}</div>{activeFilterCount > 0 && <Button size="sm" variant="ghost" onClick={clearFilters}><X className="size-3.5" />Xóa lọc</Button>}</div>
         </CardHeader>
         <CardContent className="space-y-4 p-4 sm:p-5">
           <form onSubmit={submitSearch} className="flex flex-col gap-2 sm:flex-row">
-            <div className="relative min-w-0 flex-1"><Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" /><Input ref={searchInputRef} value={searchInput} onChange={(event) => setSearchInput(event.target.value)} maxLength={80} className="pl-9" placeholder="Tìm nhanh username, email hoặc tên hiển thị…" aria-label="Tìm nhanh tài khoản" /></div><Button type="submit" disabled={loading}><Search className="size-4" />Tìm kiếm</Button>
+            <div className="relative min-w-0 flex-1"><Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" /><Input ref={searchInputRef} value={searchInput} onChange={(event) => setSearchInput(event.target.value)} maxLength={80} className="rounded-xl bg-background/80 pl-9" placeholder="Tìm nhanh username, email hoặc tên hiển thị…" aria-label="Tìm nhanh tài khoản" /></div><Button type="submit" disabled={loading} className="rounded-xl bg-gradient-chat text-white shadow-bubble hover:opacity-95"><Search className="size-4" />Tìm kiếm</Button>
           </form>
 
-          <div className="flex flex-wrap items-center gap-2 rounded-xl border border-border bg-muted/20 p-2">
-            <Button size="sm" onClick={openCreate}><Plus className="size-4" />Thêm tài khoản <span className="hidden text-xs opacity-70 xl:inline">Alt+Shift+N</span></Button>
+          <div className="flex flex-wrap items-center gap-2 rounded-xl border border-border bg-muted/25 p-2.5">
+            <Button size="sm" className="rounded-xl bg-gradient-chat text-white shadow-xs hover:opacity-95" onClick={openCreate}><Plus className="size-4" />Thêm tài khoản <span className="hidden text-xs opacity-75 xl:inline">Alt+Shift+N</span></Button>
             <Popover open={columnsOpen} onOpenChange={setColumnsOpen}><PopoverTrigger render={<Button size="sm" variant="outline" />}><Columns3 className="size-4" />Cột hiển thị</PopoverTrigger><PopoverContent align="start" className="w-60"><PopoverHeader><PopoverTitle>Cấu hình cột</PopoverTitle><PopoverDescription>Tùy chọn được lưu trên trình duyệt này.</PopoverDescription></PopoverHeader><div className="space-y-2">{columns.map((column) => <label key={column.key} className="flex cursor-pointer items-center gap-2 text-sm"><input type="checkbox" checked={visibleColumns.includes(column.key)} disabled={visibleColumns.length === 1 && visibleColumns.includes(column.key)} onChange={(event) => setVisibleColumns((current) => event.target.checked ? [...current, column.key] : current.filter((key) => key !== column.key))} className="accent-primary" />{column.title}</label>)}</div><Button size="sm" variant="ghost" className="mt-2 w-full" onClick={() => setVisibleColumns(defaultVisibleColumns)}>Đặt lại mặc định</Button></PopoverContent></Popover>
             <label className="relative"><span className="sr-only">Chọn file nhập tài khoản</span><input ref={fileInputRef} type="file" accept=".xlsx,.json,.xml" className="sr-only" onChange={(event) => { const file = event.target.files?.[0]; if (file) void inspectImportFile(file); event.currentTarget.value = ""; }} /><Button type="button" size="sm" variant="outline" onClick={() => fileInputRef.current?.click()}><Upload className="size-4" />Nhập dữ liệu</Button></label>
             <Button size="sm" variant="ghost" onClick={() => void downloadImportTemplate()} title="Tải file Excel mẫu với đúng các cột cần nhập">Tải mẫu nhập</Button>
@@ -360,7 +362,7 @@ const AdminUsersPage = () => {
           </div>
         </CardContent>
       </Card>
-    </div>
+    </AdminLayout>
 
     <Dialog open={accountDialogOpen} onOpenChange={(open) => { if (!savingAccount) setAccountDialogOpen(open); }}>
       <DialogContent className="sm:max-w-xl"><DialogHeader><DialogTitle>{editingAccount ? "Cập nhật tài khoản" : "Thêm tài khoản"}</DialogTitle><DialogDescription>{editingAccount ? "Vai trò admin do máy chủ cấu hình; đổi mật khẩu sẽ thu hồi các phiên đang đăng nhập." : "Tài khoản mới luôn có vai trò người dùng. Mật khẩu được mã hóa trước khi lưu."}</DialogDescription></DialogHeader>
@@ -381,7 +383,7 @@ const AdminUsersPage = () => {
     <Dialog open={Boolean(pendingAccount)} onOpenChange={(open) => { if (!open && !busyUserId) setPendingAccount(null); }}><DialogContent><DialogHeader><DialogTitle>{pendingAccount?.isSuspended ? "Mở khóa tài khoản" : "Khóa tài khoản"}</DialogTitle><DialogDescription>{pendingAccount?.isSuspended ? "Nhập lý do mở khóa" : "Nhập lý do khóa"} @{pendingAccount?.username}. Lý do được lưu trong nhật ký quản trị.</DialogDescription></DialogHeader><form className="space-y-4" onSubmit={(event) => { event.preventDefault(); void toggleSuspension(); }}><Textarea autoFocus required minLength={1} maxLength={1000} value={suspensionReason} onChange={(event) => setSuspensionReason(event.target.value)} placeholder="Lý do (tối đa 1.000 ký tự)" /><DialogFooter><Button type="button" variant="outline" disabled={Boolean(busyUserId)} onClick={() => setPendingAccount(null)}>Hủy</Button><Button type="submit" variant={pendingAccount?.isSuspended ? "default" : "destructive"} disabled={Boolean(busyUserId) || !suspensionReason.trim()}>{busyUserId ? "Đang cập nhật…" : pendingAccount?.isSuspended ? "Mở khóa" : "Khóa tài khoản"}</Button></DialogFooter></form></DialogContent></Dialog>
 
     <Dialog open={Boolean(importFile)} onOpenChange={(open) => { if (!open && !importBusy) { setImportFile(null); setImportPreview(null); } }}><DialogContent className="sm:max-w-2xl"><DialogHeader><DialogTitle>Xem trước nhập tài khoản</DialogTitle><DialogDescription>{importFile?.name} · Chấp nhận Excel (.xlsx), JSON hoặc XML; tối đa 500 dòng và 8 MB. File nhập cần có username, email, displayName, password và acceptedTerms=true.</DialogDescription></DialogHeader>{importBusy && <p className="py-8 text-center text-sm text-muted-foreground">Đang kiểm tra dữ liệu…</p>}{importPreview && <><div className="flex gap-3 text-sm"><span className="rounded-md bg-muted px-3 py-2">Tổng: {importPreview.total}</span><span className="rounded-md bg-emerald-500/10 px-3 py-2 text-emerald-700">Hợp lệ: {importPreview.validCount}</span><span className="rounded-md bg-destructive/10 px-3 py-2 text-destructive">Lỗi: {importPreview.invalidCount}</span></div><div className="max-h-64 overflow-auto rounded-lg border border-border"><table className="w-full text-left text-sm"><thead className="sticky top-0 bg-muted"><tr><th className="p-2">Dòng</th><th className="p-2">Username</th><th className="p-2">Kết quả</th></tr></thead><tbody>{importPreview.rows.map((row) => <tr key={row.row} className="border-t border-border"><td className="p-2">{row.row}</td><td className="p-2">{row.username}</td><td className="p-2">{row.errors.length ? <span className="text-destructive">{row.errors.join("; ")}</span> : <span className="text-emerald-700">Sẵn sàng</span>}</td></tr>)}</tbody></table></div></>}<p className="text-xs text-muted-foreground">File xuất không chứa mật khẩu; khi nhập, bạn cần cung cấp mật khẩu mới cho từng tài khoản. Vai trò admin không thể nhập từ file.</p><DialogFooter><Button variant="outline" disabled={importBusy} onClick={() => { setImportFile(null); setImportPreview(null); }}>Hủy</Button><Button disabled={importBusy || !importPreview || importPreview.validCount === 0 || importPreview.invalidCount > 0} onClick={() => void confirmImport()}>{importBusy ? "Đang nhập…" : `Xác nhận nhập ${importPreview?.validCount ?? 0} tài khoản`}</Button></DialogFooter></DialogContent></Dialog>
-  </main>;
+  </div>;
 };
 
 export default AdminUsersPage;

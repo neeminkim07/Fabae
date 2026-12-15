@@ -8,7 +8,7 @@ import UserAvatar from "./UserAvatar";
 import StatusBadge from "./StatusBadge";
 import GroupChatAvatar from "./GroupChatAvatar";
 import { useSocketStore } from "@/stores/useSocketStore";
-import { Flag, ShieldBan } from "lucide-react";
+import { Flag, Pin, ShieldBan } from "lucide-react";
 import { Button } from "../ui/button";
 import { reportService, type ReportReason } from "@/services/reportService";
 import { toast } from "sonner";
@@ -18,9 +18,10 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Textarea } from "../ui/textarea";
 import ConversationMessageSearch from "./ConversationMessageSearch";
 import ConversationInfoSheet from "./ConversationInfoSheet";
+import ChatThemePicker from "./ChatThemePicker";
 
 const ChatWindowHeader = ({ chat }: { chat?: Conversation }) => {
-  const { conversations, activeConversationId } = useChatStore();
+  const { conversations, activeConversationId, setConversationPinned } = useChatStore();
   const { user } = useAuthStore();
   const { onlineUsers } = useSocketStore();
   const [reportDialogOpen, setReportDialogOpen] = useState(false);
@@ -129,7 +130,7 @@ const ChatWindowHeader = ({ chat }: { chat?: Conversation }) => {
               {chat.type === "direct" ? otherUser?.displayName : chat.group?.name}
             </h2>
             {chat.type === "direct" && (
-              <p className="text-xs text-muted-foreground">
+              <p className={`text-xs font-medium ${onlineUsers.includes(otherUser?._id ?? "") ? "text-emerald-600 dark:text-emerald-400" : "text-muted-foreground"}`}>
                 {onlineUsers.includes(otherUser?._id ?? "") ? "Đang hoạt động" : "Ngoại tuyến"}
               </p>
             )}
@@ -138,13 +139,30 @@ const ChatWindowHeader = ({ chat }: { chat?: Conversation }) => {
             )}
           </div>
           <div className="ml-auto flex items-center gap-1">
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              className={`rounded-lg ${chat.isPinned ? "bg-accent text-primary" : "text-muted-foreground hover:bg-accent hover:text-foreground"}`}
+              onClick={() => {
+                void setConversationPinned(chat._id, !chat.isPinned)
+                  .then(() => toast.success(chat.isPinned ? "Đã bỏ ghim cuộc trò chuyện" : "Đã ghim cuộc trò chuyện"))
+                  .catch(() => toast.error("Không thể cập nhật ghim. Hãy thử lại."));
+              }}
+              aria-label={chat.isPinned ? "Bỏ ghim cuộc trò chuyện" : "Ghim cuộc trò chuyện"}
+              title={chat.isPinned ? "Bỏ ghim cuộc trò chuyện" : "Ghim cuộc trò chuyện"}
+            >
+              <Pin className={`size-4 ${chat.isPinned ? "fill-current" : ""}`} />
+            </Button>
+            <ChatThemePicker compact />
             <ConversationMessageSearch conversation={chat} />
             <ConversationInfoSheet conversation={chat} />
             {chat.type === "direct" && <>
-              <Button type="button" variant="ghost" size="icon" className="text-muted-foreground" onClick={() => setReportDialogOpen(true)} aria-label="Báo cáo người dùng" title="Báo cáo người dùng">
+              <Separator orientation="vertical" className="mx-1 data-[orientation=vertical]:h-4" />
+              <Button type="button" variant="ghost" size="icon" className="rounded-lg text-muted-foreground hover:bg-accent hover:text-foreground" onClick={() => setReportDialogOpen(true)} aria-label="Báo cáo người dùng" title="Báo cáo người dùng">
                 <Flag className="size-4" />
               </Button>
-              <Button type="button" variant="ghost" size="icon" className="text-destructive" onClick={() => setBlockDialogOpen(true)} aria-label="Chặn người dùng" title="Chặn người dùng">
+              <Button type="button" variant="ghost" size="icon" className="rounded-lg text-destructive/80 hover:bg-destructive/10 hover:text-destructive" onClick={() => setBlockDialogOpen(true)} aria-label="Chặn người dùng" title="Chặn người dùng">
                 <ShieldBan className="size-4" />
               </Button>
             </>}

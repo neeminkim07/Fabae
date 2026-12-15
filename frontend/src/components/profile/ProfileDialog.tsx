@@ -19,11 +19,11 @@ const ProfileDialog = ({ open, setOpen }: ProfileDialogProps) => {
       open={open}
       onOpenChange={setOpen}
     >
-      <DialogContent className="w-[calc(100vw-2rem)] max-w-4xl sm:max-w-4xl overflow-y-auto max-h-[95dvh] p-4 sm:p-6">
+      <DialogContent className="beautiful-scrollbar max-h-[92dvh] w-[calc(100vw-2rem)] max-w-4xl overflow-y-auto rounded-2xl p-5 sm:max-w-4xl sm:p-6">
         <div className="mx-auto max-w-4xl">
-          <DialogHeader className="mb-5">
-            <DialogTitle className="text-2xl font-bold text-foreground">
-              Profile & Settings
+          <DialogHeader className="mb-4">
+            <DialogTitle className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
+              Hồ sơ & Cài đặt
             </DialogTitle>
           </DialogHeader>
 
@@ -31,24 +31,24 @@ const ProfileDialog = ({ open, setOpen }: ProfileDialogProps) => {
 
           <Tabs
             defaultValue="personal"
-            className="my-4"
+            className="mt-5"
           >
-            <TabsList className="grid h-auto w-full grid-cols-3 rounded-xl border border-border bg-muted/50 p-1">
+            <TabsList className="grid h-auto w-full grid-cols-3 rounded-xl border border-border bg-muted/60 p-1">
               <TabsTrigger
                 value="personal"
-                className="data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-sm"
+                className="rounded-lg py-2 text-sm font-medium data-[state=active]:bg-card data-[state=active]:text-primary data-[state=active]:shadow-xs"
               >
                 Tài Khoản
               </TabsTrigger>
               <TabsTrigger
                 value="preferences"
-                className="data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-sm"
+                className="rounded-lg py-2 text-sm font-medium data-[state=active]:bg-card data-[state=active]:text-primary data-[state=active]:shadow-xs"
               >
                 Cấu Hình
               </TabsTrigger>
               <TabsTrigger
                 value="privacy"
-                className="data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-sm"
+                className="rounded-lg py-2 text-sm font-medium data-[state=active]:bg-card data-[state=active]:text-primary data-[state=active]:shadow-xs"
               >
                 Bảo Mật
               </TabsTrigger>

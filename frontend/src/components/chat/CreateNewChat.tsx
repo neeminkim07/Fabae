@@ -14,17 +14,17 @@ const CreateNewChat = () => {
   return (
     <div className="flex gap-2">
       <Card
-        className="flex-1 p-3 glass hover:shadow-soft transition-smooth cursor-pointer group/card"
+        className="flex-1 cursor-pointer rounded-xl border border-primary/25 bg-gradient-to-r from-sky-500/12 via-indigo-500/10 to-pink-500/12 p-2.5 shadow-none transition-smooth hover:border-primary/50 hover:from-sky-500/20 hover:to-pink-500/20 group/card"
         onClick={handleGetFriends}
       >
         <Dialog>
           <DialogTrigger>
-            <div className="flex items-center gap-4">
-              <div className="size-8 bg-gradient-chat rounded-full flex items-center justify-center group-hover/card:scale-110 transition-bounce">
-                <MessageCircle className="size-4 text-white" />
+            <div className="flex items-center gap-3">
+              <div className="flex size-8 items-center justify-center rounded-xl bg-gradient-chat text-white shadow-xs transition-transform group-hover/card:scale-105">
+                <MessageCircle className="size-4" />
               </div>
-              <span className="text-sm font-medium capitalize">
-                gửi tin nhắn mới
+              <span className="text-sm font-semibold text-foreground">
+                Gửi tin nhắn mới
               </span>
             </div>
           </DialogTrigger>

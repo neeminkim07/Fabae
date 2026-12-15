@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
-import { Link, Navigate } from "react-router";
+import { Navigate } from "react-router";
+import { ClipboardList } from "lucide-react";
+import AdminLayout from "@/components/admin/AdminLayout";
 import { useAuthStore } from "@/stores/useAuthStore";
 import { reportService, type AdminAuditLog } from "@/services/reportService";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { toast } from "sonner";
 
@@ -37,42 +38,44 @@ const AdminAuditLogsPage = () => {
   if (user?.role !== "admin") return <Navigate to="/" replace />;
 
   return (
-    <main className="min-h-screen bg-background px-4 py-6 md:px-8 md:py-10">
-      <div className="mx-auto flex max-w-4xl flex-col gap-5">
-        <header className="border-b border-border pb-5">
-          <div>
-            <h1 className="text-2xl font-semibold">Nhật ký kiểm duyệt</h1>
-            <p className="text-sm text-muted-foreground">Tối đa 200 thao tác gần nhất</p>
-          </div>
-        </header>
-
-        <nav aria-label="Điều hướng quản trị" className="flex flex-wrap gap-2">
-          <Button size="sm" variant="outline" asChild><Link to="/admin">Tổng quan</Link></Button>
-          <Button size="sm" variant="outline" asChild><Link to="/admin/reports">Báo cáo</Link></Button>
-          <Button size="sm" variant="outline" asChild><Link to="/admin/users">Tài khoản</Link></Button>
-          <Button size="sm" aria-current="page" asChild><Link to="/admin/audit-logs">Nhật ký kiểm duyệt</Link></Button>
-          <Button size="sm" variant="ghost" asChild><Link to="/">Quay lại chat</Link></Button>
-        </nav>
-
-        {loading && <p className="text-sm text-muted-foreground">Đang tải nhật ký…</p>}
-        {!loading && logs.length === 0 && <p className="rounded-lg border p-6 text-center text-sm text-muted-foreground">Chưa có thao tác nào.</p>}
-        <div className="grid gap-3">
-          {logs.map((log) => (
-            <Card key={log._id} className="shadow-none">
-              <CardHeader className="pb-2">
+    <AdminLayout
+      active="audit-logs"
+      title="Nhật ký kiểm duyệt"
+      subtitle="Tối đa 200 thao tác gần nhất của quản trị viên"
+      maxWidthClass="max-w-5xl"
+    >
+      {loading && <p className="text-sm text-muted-foreground">Đang tải nhật ký…</p>}
+      {!loading && logs.length === 0 && (
+        <Card className="rounded-2xl border-border bg-card shadow-soft">
+          <CardContent className="flex flex-col items-center justify-center gap-2 py-12 text-center">
+            <div className="flex size-12 items-center justify-center rounded-2xl bg-accent text-primary">
+              <ClipboardList className="size-6" />
+            </div>
+            <p className="text-sm font-medium text-foreground">Chưa có thao tác nào</p>
+            <p className="text-xs text-muted-foreground">Các thao tác xử lý báo cáo hoặc tài khoản sẽ được ghi lại tại đây.</p>
+          </CardContent>
+        </Card>
+      )}
+      <div className="grid gap-3">
+        {logs.map((log) => (
+          <Card key={log._id} className="rounded-2xl border-border bg-card shadow-soft">
+            <CardHeader className="pb-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <CardTitle className="text-base">{actionLabels[log.action]}</CardTitle>
-                <p className="text-xs text-muted-foreground"><time dateTime={log.createdAt}>{new Date(log.createdAt).toLocaleString()}</time> · Admin @{log.moderatorUsername}</p>
-              </CardHeader>
-              <CardContent className="space-y-1 text-sm">
-                {log.targetUsername && <p><strong>Tài khoản liên quan:</strong> @{log.targetUsername}</p>}
-                {log.reportId && <p><strong>Báo cáo:</strong> #{log.reportId}</p>}
-                <p className="whitespace-pre-wrap break-words"><strong>Lý do:</strong> {log.reason}</p>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
+                <span className="rounded-full bg-muted px-2.5 py-0.5 text-xs text-muted-foreground">
+                  <time dateTime={log.createdAt}>{new Date(log.createdAt).toLocaleString("vi-VN")}</time> · @{log.moderatorUsername}
+                </span>
+              </div>
+            </CardHeader>
+            <CardContent className="space-y-1 text-sm">
+              {log.targetUsername && <p><strong className="font-medium text-foreground">Tài khoản liên quan:</strong> <span className="text-primary">@{log.targetUsername}</span></p>}
+              {log.reportId && <p><strong className="font-medium text-foreground">Báo cáo:</strong> #{log.reportId}</p>}
+              <p className="whitespace-pre-wrap break-words text-muted-foreground"><strong className="font-medium text-foreground">Lý do:</strong> {log.reason}</p>
+            </CardContent>
+          </Card>
+        ))}
       </div>
-    </main>
+    </AdminLayout>
   );
 };
 

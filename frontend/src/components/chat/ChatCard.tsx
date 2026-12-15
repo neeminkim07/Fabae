@@ -22,9 +22,9 @@ const ChatCard = ({
     <Card
         key={convoId}
         className={cn(
-            "group/card relative border-none p-0 transition-smooth glass hover:bg-muted/30",
+            "group/card relative overflow-hidden rounded-xl border border-transparent bg-transparent p-0 shadow-none transition-smooth hover:bg-muted/50",
             isActive &&
-            "ring-2 ring-primary/60 bg-secondary text-secondary-foreground"
+            "border-primary/30 bg-accent/85 text-foreground before:absolute before:bottom-2 before:left-0 before:top-2 before:w-1 before:rounded-r-full before:bg-primary"
         )}
     >
         <div className="flex items-center gap-1 p-2">
@@ -38,10 +38,9 @@ const ChatCard = ({
             <div className="relative">{leftSection}</div>
 
             <div className="flex-1 min-w-0">
-                <div className="flex items-center justify-between gap-2 mb-1">
-                <h3 className={cn("font-semibold text-sm truncate", unreadCount && unreadCount > 0 && "text-foreground")}>{name}</h3>
-                {isActive && <span className="shrink-0 rounded bg-primary px-1.5 py-0.5 text-[10px] font-medium text-primary-foreground">Đang chọn</span>}
-                <span className="ml-auto shrink-0 text-xs text-muted-foreground">
+                <div className="mb-0.5 flex items-center justify-between gap-2">
+                <h3 className={cn("truncate text-sm font-semibold", unreadCount && unreadCount > 0 && "text-foreground")}>{name}</h3>
+                <span className="ml-auto shrink-0 text-[11px] tabular-nums text-muted-foreground">
                     {timestamp ? formatOnlineTime(timestamp) : ""}
                 </span>
 

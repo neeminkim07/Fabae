@@ -5,6 +5,7 @@ import ChatCard from "./ChatCard";
 import UnreadCountBadge from "./UnreadCountBadge";
 import GroupChatAvatar from "./GroupChatAvatar";
 import { useSidebar } from "@/components/ui/sidebar";
+import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 
 const GroupChatCard = ({ convo }: { convo: Conversation }) => {
@@ -53,8 +54,12 @@ const GroupChatCard = ({ convo }: { convo: Conversation }) => {
       isPinned={convo.isPinned}
       onTogglePin={handleTogglePin}
       subtitle={
-        <p className="text-sm truncate text-muted-foreground">
-          {convo.participants.length} thành viên
+        <p className={cn("truncate text-xs", unreadCount > 0 ? "font-semibold text-foreground" : "text-muted-foreground")}>
+          {convo.lastMessage?.content
+            ? `${convo.lastMessage.sender?.displayName ? `${convo.lastMessage.sender.displayName}: ` : ""}${convo.lastMessage.content}`
+            : convo.lastMessage
+              ? `${convo.lastMessage.sender?.displayName ?? "Thành viên"} đã gửi một ảnh`
+              : `${convo.participants.length} thành viên`}
         </p>
       }      
     />

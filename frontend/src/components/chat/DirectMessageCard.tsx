@@ -23,7 +23,8 @@ const DirectMessageCard = ({ convo }: { convo: Conversation }) => {
   if(!otherUser) return null;
 
   const unreadCount = convo.unreadCounts?.[user._id] ?? 0;
-  const lastMessage = convo.lastMessage?.content ?? "";
+  const rawLastMessage = convo.lastMessage?.content ?? "";
+  const lastMessage = rawLastMessage || (convo.lastMessage ? "📷 Đã gửi một ảnh" : "Chưa có tin nhắn");
   const isOnline = onlineUsers.includes(otherUser._id);
   const handleTogglePin = async () => {
     try {
@@ -71,14 +72,9 @@ const DirectMessageCard = ({ convo }: { convo: Conversation }) => {
       </>
     }
     subtitle={
-      <>
-        <span className={cn("shrink-0 text-xs", isOnline ? "text-emerald-700 dark:text-emerald-400" : "text-muted-foreground")}>
-          {isOnline ? "Đang hoạt động" : "Ngoại tuyến"}
-        </span>
-        <p className={cn("min-w-0 truncate text-sm", unreadCount > 0 ? "font-medium text-foreground" : "text-muted-foreground")}>
-          {lastMessage}
-        </p>
-      </>
+      <p className={cn("min-w-0 truncate text-xs", unreadCount > 0 ? "font-semibold text-foreground" : "text-muted-foreground")}>
+        {lastMessage}
+      </p>
     }
   />;
 };

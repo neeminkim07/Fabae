@@ -5,7 +5,7 @@ const UnreadCountBadge = ({ unreadCount }: { unreadCount: number }) => {
     <div className="pulse-ring absolute z-20 -top-1 -right-1">
       <Badge
         variant="destructive"
-        className="size-5 flex items-center justify-center p-0 text-xs bg-gradient-chat border border-background"
+        className="flex size-5 items-center justify-center rounded-full border-2 border-card bg-rose-500 p-0 text-[10px] font-bold text-white"
       >
         {unreadCount > 9 ? "9+" : unreadCount}
       </Badge>

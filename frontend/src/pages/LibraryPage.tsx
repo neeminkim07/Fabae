@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
-import { Bookmark, ImagePlus, Trash2 } from "lucide-react";
+import { ArrowLeft, Bookmark, Download, ImagePlus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -143,40 +143,63 @@ const LibraryPage = () => {
   return (
     <main className="min-h-screen bg-background px-4 py-6 text-foreground sm:px-6 md:py-10">
       <div className="mx-auto flex max-w-6xl flex-col gap-7">
-        <header className="flex flex-wrap items-center justify-between gap-5 border-b border-border pb-6">
+        <header className="flex flex-wrap items-center justify-between gap-5 rounded-2xl border border-border bg-card p-5 shadow-soft">
           <div className="flex items-start gap-4">
-            <div className="mt-0.5 rounded-xl border border-border bg-card p-3 text-foreground"><Bookmark className="size-5" /></div>
+            <div className="mt-0.5 flex size-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-400 via-orange-500 to-rose-500 text-white shadow-sm"><Bookmark className="size-5" /></div>
             <div>
-              <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Thư viện ảnh</h1>
+              <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Thư viện ảnh</h1>
               <p className="mt-1 max-w-2xl text-sm leading-relaxed text-muted-foreground">Ảnh bạn chủ động lưu từ tin nhắn và Story. Bản sao trong thư viện vẫn còn khi nội dung gốc bị xóa hoặc hết hạn.</p>
             </div>
           </div>
           <div className="flex w-full flex-wrap gap-2 sm:w-auto">
             <input ref={uploadInput} type="file" accept="image/jpeg,image/png,image/webp,image/gif" className="hidden" onChange={(event) => void uploadImage(event.target.files?.[0])} />
-            <Button type="button" className="flex-1 sm:flex-none" disabled={uploading} onClick={() => uploadInput.current?.click()}><ImagePlus className="size-4" />{uploading ? "Đang tải…" : "Thêm ảnh"}</Button>
-            <Button variant="outline" className="flex-1 sm:flex-none" asChild><Link to="/">Quay lại chat</Link></Button>
+            <Button type="button" className="flex-1 rounded-xl bg-gradient-chat text-white shadow-bubble hover:opacity-95 sm:flex-none" disabled={uploading} onClick={() => uploadInput.current?.click()}><ImagePlus className="size-4" />{uploading ? "Đang tải…" : "Thêm ảnh"}</Button>
+            <Button variant="outline" className="flex-1 rounded-xl sm:flex-none" asChild><Link to="/"><ArrowLeft className="size-4" />Quay lại chat</Link></Button>
           </div>
         </header>
 
-        <section aria-label="Bộ lọc thư viện" className="flex flex-wrap items-end gap-3 rounded-xl border border-border bg-card p-4 sm:p-5">
-          <label className="flex min-w-40 flex-1 flex-col gap-1.5 text-xs font-medium text-muted-foreground sm:flex-none">
-            Nguồn ảnh
-            <select className="h-10 rounded-lg border border-input bg-background px-3 text-sm font-normal text-foreground outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring" value={filter} onChange={(event) => setFilter(event.target.value as LibraryFilter)}>
-              <option value="all">Tất cả</option>
-              <option value="message">Tin nhắn</option>
-              <option value="story">Story</option>
-              <option value="upload">Ảnh tải lên</option>
-            </select>
-          </label>
-          <label className="flex min-w-40 flex-1 flex-col gap-1.5 text-xs font-medium text-muted-foreground sm:flex-none">
-            Ngày lưu
-            <select className="h-10 rounded-lg border border-input bg-background px-3 text-sm font-normal text-foreground outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring" value={dateRange} onChange={(event) => setDateRange(event.target.value as LibraryDateFilter)}>
-              <option value="all">Mọi thời điểm</option>
-              <option value="7d">7 ngày gần đây</option>
-              <option value="30d">30 ngày gần đây</option>
-            </select>
-          </label>
-          <p className="pb-2 text-sm text-muted-foreground sm:ml-auto">{items.length} ảnh{items.length === 100 ? " · đang hiển thị tối đa 100 ảnh" : ""}</p>
+        <section aria-label="Bộ lọc thư viện" className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border bg-card p-4 shadow-soft sm:p-5">
+          <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Nguồn ảnh">
+            {([
+              { id: "all", label: "Tất cả" },
+              { id: "message", label: "Tin nhắn" },
+              { id: "story", label: "Story" },
+              { id: "upload", label: "Tải lên riêng" },
+            ] as const).map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                aria-pressed={filter === tab.id}
+                onClick={() => setFilter(tab.id)}
+                className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${filter === tab.id ? "bg-gradient-chat text-white shadow-xs" : "bg-muted/70 text-muted-foreground hover:bg-accent hover:text-foreground"}`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="flex items-center gap-1.5" role="group" aria-label="Thời gian lưu">
+              {([
+                { id: "all", label: "Mọi thời điểm" },
+                { id: "7d", label: "7 ngày" },
+                { id: "30d", label: "30 ngày" },
+              ] as const).map((range) => (
+                <button
+                  key={range.id}
+                  type="button"
+                  aria-pressed={dateRange === range.id}
+                  onClick={() => setDateRange(range.id)}
+                  className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors ${dateRange === range.id ? "border-primary bg-accent text-primary" : "border-border bg-background/70 text-muted-foreground hover:text-foreground"}`}
+                >
+                  {range.label}
+                </button>
+              ))}
+            </div>
+            <span className="rounded-full bg-muted px-3 py-1 text-xs font-medium text-muted-foreground">
+              {items.length} ảnh{items.length === 100 ? " · tối đa 100" : ""}
+            </span>
+          </div>
         </section>
 
         {loading && <p role="status" className="rounded-xl border border-border bg-card px-5 py-8 text-center text-sm text-muted-foreground">Đang tải thư viện…</p>}
@@ -211,8 +234,23 @@ const LibraryPage = () => {
               <div className="flex max-h-[70vh] min-h-40 items-center justify-center rounded-lg bg-black">
                 {selectedImageUrl ? <img src={selectedImageUrl} alt="Ảnh trong thư viện" className="max-h-[70vh] max-w-full object-contain" /> : <p className="p-8 text-sm text-white/70">Đang tải ảnh…</p>}
               </div>
-              <div className="flex justify-end">
-                <Button type="button" variant="destructive" onClick={() => { setPendingDelete(selected); setSelected(null); }}><Trash2 className="size-4" />Xóa khỏi thư viện</Button>
+              <div className="flex justify-between gap-2">
+                {selectedImageUrl && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="rounded-xl"
+                    onClick={() => {
+                      const link = document.createElement("a");
+                      link.href = selectedImageUrl;
+                      link.download = `fabae-library-${selected._id}.png`;
+                      link.click();
+                    }}
+                  >
+                    <Download className="size-4 text-primary" /> Tải về máy
+                  </Button>
+                )}
+                <Button type="button" variant="destructive" className="ml-auto rounded-xl" onClick={() => { setPendingDelete(selected); setSelected(null); }}><Trash2 className="size-4" />Xóa khỏi thư viện</Button>
               </div>
             </>
           )}

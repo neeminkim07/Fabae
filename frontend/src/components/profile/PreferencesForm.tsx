@@ -1,4 +1,4 @@
-import { Sun, Moon, BellRing, MessageCircle, UserRoundPlus, UsersRound, Volume2 } from "lucide-react";
+import { Sun, Moon, BellRing, MessageCircle, UserRoundPlus, UsersRound, Volume2, Palette, Check } from "lucide-react";
 import {
   Card,
   CardHeader,
@@ -8,7 +8,7 @@ import {
 } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import { useThemeStore } from "@/stores/useThemeStore";
+import { CHAT_THEMES, useThemeStore } from "@/stores/useThemeStore";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { notificationPreferencesService, type NotificationPreferences } from "@/services/notificationPreferencesService";
@@ -17,7 +17,7 @@ import { privacyService, type PrivacySettings } from "@/services/privacyService"
 import { useSocketStore } from "@/stores/useSocketStore";
 
 const PreferencesForm = () => {
-  const { isDark, toggleTheme } = useThemeStore();
+  const { isDark, toggleTheme, chatTheme, setChatTheme } = useThemeStore();
 
   const [privacy, setPrivacy] = useState<PrivacySettings>({ storyVisibility: "friends", allowFriendRequests: true, showOnlineStatus: true });
   const [loadingPrivacy, setLoadingPrivacy] = useState(true);
@@ -99,6 +99,39 @@ const PreferencesForm = () => {
               className="data-[state=checked]:bg-primary"
             />
             <Moon className="h-4 w-4 text-muted-foreground" />
+          </div>
+        </div>
+
+        {/* Colorful Chat Theme */}
+        <div className="space-y-3 border-t border-border/70 pt-4">
+          <div className="flex items-center gap-2">
+            <Palette className="size-4 text-primary" />
+            <div>
+              <Label className="text-base font-medium">Chủ đề sắc màu</Label>
+              <p className="text-sm text-muted-foreground">Chọn bảng màu tươi sáng cho khung chat và nút bấm</p>
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+            {CHAT_THEMES.map((theme) => {
+              const active = chatTheme === theme.id;
+              return (
+                <button
+                  key={theme.id}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setChatTheme(theme.id)}
+                  className={`flex items-center gap-2.5 rounded-xl border px-3 py-2 text-left text-xs font-semibold transition-all ${active ? "border-primary bg-accent text-foreground shadow-xs" : "border-border bg-background/60 hover:bg-muted/60"}`}
+                >
+                  <span
+                    className="flex size-5 shrink-0 items-center justify-center rounded-full text-white shadow-xs"
+                    style={{ background: theme.swatch }}
+                  >
+                    {active && <Check className="size-3 stroke-[3]" />}
+                  </span>
+                  <span className="truncate">{theme.label}</span>
+                </button>
+              );
+            })}
           </div>
         </div>
 

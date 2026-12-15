@@ -19,27 +19,27 @@ const ProfileCard = ({ user }: ProfileCardProps) => {
   const isOnline = onlineUsers.includes(user._id) ? true : false;
 
   return (
-    <Card className="overflow-hidden border-border bg-card p-0">
+    <Card className="overflow-hidden rounded-2xl border-border bg-muted/35 p-0 shadow-none">
       <CardContent className="flex flex-col items-center gap-4 p-5 sm:flex-row sm:items-center sm:gap-6 sm:p-6">
         <div className="relative">
           <UserAvatar
             type="profile"
             name={user.displayName}
             avatarUrl={user.avatarUrl ?? undefined}
-            className="ring-2 ring-background"
+            className="ring-2 ring-primary/25"
           />
 
           <AvatarUploader />
         </div>
 
         {/* user info */}
-        <div className="text-center sm:text-left flex-1">
-          <h1 className="text-2xl font-semibold tracking-tight text-foreground">
+        <div className="flex-1 text-center sm:text-left">
+          <h1 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             {user.displayName}
           </h1>
 
           {bio && (
-            <p className="mt-2 line-clamp-2 max-w-lg text-sm text-muted-foreground">
+            <p className="mt-1.5 line-clamp-2 max-w-lg text-sm text-muted-foreground">
               {bio}
             </p>
           )}
@@ -48,18 +48,18 @@ const ProfileCard = ({ user }: ProfileCardProps) => {
         {/* status */}
         <Badge
           className={cn(
-            "flex items-center gap-1 capitalize",
-            isOnline ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200" : "bg-muted text-muted-foreground"
+            "flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium",
+            isOnline ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300" : "bg-muted text-muted-foreground"
           )}
         >
           <div
             className={cn(
               "size-2 rounded-full",
-              isOnline ? "bg-emerald-600" : "bg-muted-foreground"
+              isOnline ? "bg-emerald-600 dark:bg-emerald-400" : "bg-muted-foreground"
             )}
           />
 
-          {isOnline ? "online" : "offline"}
+          {isOnline ? "Đang hoạt động" : "Ngoại tuyến"}
         </Badge>
       </CardContent>
     </Card>

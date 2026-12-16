@@ -16,6 +16,7 @@ export interface Friend {
   username: string;
   displayName: string;
   avatarUrl?: string;
+  isBlocked?: boolean;
 }
 
 export interface FriendRequest {

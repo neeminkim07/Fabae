@@ -8,10 +8,15 @@ import { chatService } from "@/services/chatService";
 import { reportService, type ReportReason } from "@/services/reportService";
 import { toast } from "sonner";
 import { Button } from "../ui/button";
-import { Bookmark, Check, Copy, Download, Flag, Maximize2 } from "lucide-react";
+import { Bookmark, Check, Copy, Download, Flag, Maximize2, MoreHorizontal, Reply, Forward } from "lucide-react";
+import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
+import { useMessageReplyStore } from "@/stores/useMessageReplyStore";
+import { useChatStore } from "@/stores/useChatStore";
+import { useAuthStore } from "@/stores/useAuthStore";
 import { libraryService } from "@/services/libraryService";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "../ui/dialog";
 import { Textarea } from "../ui/textarea";
+import StoryReplyPreview from "./StoryReplyPreview";
 
 const MessageImageAttachment = ({
   source,
@@ -107,6 +112,35 @@ const MessageItem = ({
   const [reportSending, setReportSending] = useState(false);
   const [lightboxUrl, setLightboxUrl] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const [actionsOpen, setActionsOpen] = useState(false);
+  const [forwardOpen, setForwardOpen] = useState(false);
+  const [forwarding, setForwarding] = useState(false);
+  const { setReply } = useMessageReplyStore();
+  const userId = useAuthStore((state) => state.user?._id);
+  const conversations = useChatStore((state) => state.conversations);
+  const fetchMessagesAround = useChatStore((state) => state.fetchMessagesAround);
+  const replyOriginal = messages.find((item) => item._id === message.replyToMessageId);
+  const replyPreview = message.replyPreview ?? (replyOriginal ? {
+    senderId: replyOriginal.senderId, content: replyOriginal.content, hasImage: Boolean(replyOriginal.imgUrl),
+  } : null);
+  const startReply = () => {
+    setActionsOpen(false);
+    setReply(message);
+    window.requestAnimationFrame(() => document.getElementById("chat-message-input")?.focus());
+  };
+  const forwardTo = async (conversationId: string) => {
+    if (forwarding) return;
+    setForwarding(true);
+    try {
+      await chatService.forwardMessage(message._id, conversationId);
+      setForwardOpen(false);
+      toast.success("Đã chuyển tiếp tin nhắn.");
+    } catch {
+      toast.error("Không thể chuyển tiếp tin nhắn này.");
+    } finally {
+      setForwarding(false);
+    }
+  };
 
   const reportMessage = async () => {
     setReportSending(true);
@@ -174,7 +208,7 @@ const MessageItem = ({
     (p: Participant) => p._id.toString() === message.senderId.toString()
   );
 
-  const imageOnly = Boolean(message.imgUrl && !imageExpired && !message.content);
+  const hasImage = Boolean(message.imgUrl && !imageExpired);
 
   return (
     <>
@@ -223,21 +257,29 @@ const MessageItem = ({
           <div className={cn("flex items-center gap-1.5", message.isOwn ? "flex-row-reverse" : "flex-row")}>
             <Card
               className={cn(
-                "rounded-2xl border shadow-none",
-                imageOnly ? "overflow-hidden p-1" : "px-3.5 py-2 sm:px-4",
-                message.isOwn
-                  ? cn(
-                      "chat-bubble-sent border-transparent",
-                      !isFirstInSenderGroup && "rounded-tr-md",
-                      !isLastInSenderGroup && "rounded-br-md",
-                    )
-                  : cn(
-                      "chat-bubble-received border-border/80",
-                      !isFirstInSenderGroup && "rounded-tl-md",
-                      !isLastInSenderGroup && "rounded-bl-md",
-                    )
+                "rounded-2xl shadow-none",
+                hasImage ? "gap-1 overflow-hidden border-0 bg-transparent p-0 text-foreground" : cn(
+                  "border px-3.5 py-2 sm:px-4",
+                  message.isOwn ? cn("chat-bubble-sent border-transparent",
+                    !isFirstInSenderGroup && "rounded-tr-md", !isLastInSenderGroup && "rounded-br-md")
+                    : cn("chat-bubble-received border-border/80",
+                    !isFirstInSenderGroup && "rounded-tl-md", !isLastInSenderGroup && "rounded-bl-md")
+                )
               )}
             >
+              {message.isForwarded && <p className="mb-1 px-1 text-xs text-muted-foreground"><Forward className="mr-1 inline size-3" />Đã chuyển tiếp</p>}
+              {message.replyToMessageId && <button type="button"
+                className="mb-2 block max-w-full rounded-lg border-l-2 border-primary bg-muted/60 px-3 py-1.5 text-left text-xs text-foreground"
+                onClick={() => {
+                  const target = document.querySelector(`[data-message-id="${message.replyToMessageId}"]`);
+                  if (target) target.scrollIntoView({ behavior: "smooth", block: "center" });
+                  else if (message.replyToMessageId) void fetchMessagesAround(message.conversationId, message.replyToMessageId)
+                    .catch(() => toast.error("Không mở được tin nhắn gốc."));
+                }}>
+                <span className="block font-semibold">Trả lời {replyPreview?.senderId === userId ? "bạn" : selectedConvo.participants.find((p) => p._id === replyPreview?.senderId)?.displayName ?? "tin nhắn"}</span>
+                <span className="block truncate text-muted-foreground">{replyPreview?.content || (replyPreview?.hasImage ? "📷 Hình ảnh" : "Tin nhắn gốc")}</span>
+              </button>}
+              {message.isStoryReply && <StoryReplyPreview storyId={message.replyStoryId} />}
               {message.imgUrl && !imageExpired && (
                 <MessageImageAttachment source={message.imgUrl} onOpenPreview={setLightboxUrl} />
               )}
@@ -258,47 +300,19 @@ const MessageItem = ({
               )}
             </Card>
 
-            {/* Hover action toolbar */}
-            <div className="flex shrink-0 items-center gap-0.5 rounded-full border border-border/70 bg-card/95 p-0.5 opacity-0 shadow-xs transition-opacity group-hover/msg:opacity-100 group-focus-within/msg:opacity-100">
-              {message.content && (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon-sm"
-                  className="size-7 rounded-full text-muted-foreground hover:bg-accent hover:text-primary"
-                  onClick={() => void copyText()}
-                  aria-label="Sao chép tin nhắn"
-                  title="Sao chép"
-                >
-                  {copied ? <Check className="size-3.5 text-emerald-500" /> : <Copy className="size-3.5" />}
-                </Button>
-              )}
-              {message.imgUrl && !imageExpired && (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon-sm"
-                  className="size-7 rounded-full text-muted-foreground hover:bg-accent hover:text-primary"
-                  onClick={() => void saveImage()}
-                  aria-label="Lưu ảnh vào thư viện"
-                  title="Lưu ảnh vào thư viện"
-                >
-                  <Bookmark className="size-3.5" />
-                </Button>
-              )}
-              {!message.isOwn && (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon-sm"
-                  className="size-7 rounded-full text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
-                  onClick={() => setReportDialogOpen(true)}
-                  aria-label="Báo cáo tin nhắn"
-                  title="Báo cáo tin nhắn"
-                >
-                  <Flag className="size-3.5" />
-                </Button>
-              )}
+            <div className={cn("shrink-0 transition-opacity sm:opacity-0 sm:group-hover/msg:opacity-100 sm:group-focus-within/msg:opacity-100", actionsOpen && "sm:opacity-100")}>
+              <Popover open={actionsOpen} onOpenChange={setActionsOpen}>
+                <PopoverTrigger render={<Button type="button" variant="ghost" size="icon-sm"
+                  className="size-8 rounded-full text-muted-foreground hover:bg-accent hover:text-foreground"
+                  aria-label="Thao tác tin nhắn" title="Thao tác tin nhắn"><MoreHorizontal className="size-4" /></Button>} />
+                <PopoverContent side="top" align={message.isOwn ? "end" : "start"} className="w-44 gap-0.5 rounded-xl p-1.5">
+                  <button type="button" className="message-action" onClick={startReply}><Reply />Trả lời / bình luận</button>
+                  <button type="button" className="message-action" onClick={() => { setActionsOpen(false); setForwardOpen(true); }}><Forward />Chuyển tiếp</button>
+                  {message.content && <button type="button" className="message-action" onClick={() => { void copyText(); setActionsOpen(false); }}>{copied ? <Check /> : <Copy />}Sao chép</button>}
+                  {message.imgUrl && !imageExpired && <button type="button" className="message-action" onClick={() => { void saveImage(); setActionsOpen(false); }}><Bookmark />Lưu vào thư viện</button>}
+                  {!message.isOwn && <button type="button" className="message-action text-destructive" onClick={() => { setActionsOpen(false); setReportDialogOpen(true); }}><Flag />Báo cáo</button>}
+                </PopoverContent>
+              </Popover>
             </div>
           </div>
 
@@ -317,6 +331,21 @@ const MessageItem = ({
           )}
         </div>
       </div>
+
+      <Dialog open={forwardOpen} onOpenChange={(open) => { if (!forwarding) setForwardOpen(open); }}>
+        <DialogContent className="max-w-sm">
+          <DialogHeader><DialogTitle>Chuyển tiếp</DialogTitle><DialogDescription>Chọn cuộc trò chuyện nhận tin nhắn này.</DialogDescription></DialogHeader>
+          <div className="max-h-72 space-y-1 overflow-y-auto">
+            {conversations.filter((c) => c._id !== selectedConvo._id).length === 0 && <p className="py-4 text-sm text-muted-foreground">Chưa có cuộc trò chuyện khác.</p>}
+            {conversations.filter((c) => c._id !== selectedConvo._id).map((c) => <button key={c._id} type="button" disabled={forwarding}
+              className="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left hover:bg-accent"
+              onClick={() => void forwardTo(c._id)}>
+              <span className="min-w-0 flex-1 truncate text-sm font-medium">{c.type === "group" ? c.group?.name ?? "Nhóm" : c.participants.find((p) => p._id !== userId)?.displayName ?? c.participants.map((p) => p.displayName).join(", ")}</span>
+              <Forward className="size-4 text-muted-foreground" />
+            </button>)}
+          </div>
+        </DialogContent>
+      </Dialog>
 
       {/* In-app image lightbox */}
       <Dialog open={Boolean(lightboxUrl)} onOpenChange={(open) => { if (!open) setLightboxUrl(null); }}>

@@ -10,7 +10,6 @@ import { useAuthStore } from "@/stores/useAuthStore";
 import type { Conversation, ConversationMediaImage } from "@/types/chat";
 import UserAvatar from "./UserAvatar";
 import GroupChatAvatar from "./GroupChatAvatar";
-import ChatThemePicker from "./ChatThemePicker";
 import { toast } from "sonner";
 
 function SharedPhoto({ image, onOpen }: { image: ConversationMediaImage; onOpen: () => void }) {
@@ -73,8 +72,12 @@ function SharedPhoto({ image, onOpen }: { image: ConversationMediaImage; onOpen:
   </button>;
 }
 
-export default function ConversationInfoSheet({ conversation }: { conversation: Conversation }) {
-  const [open, setOpen] = useState(false);
+export default function ConversationInfoSheet({ conversation, open: controlledOpen, onOpenChange, hideTrigger = false }: {
+  conversation: Conversation; open?: boolean; onOpenChange?: (open: boolean) => void; hideTrigger?: boolean;
+}) {
+  const [localOpen, setLocalOpen] = useState(false);
+  const open = controlledOpen ?? localOpen;
+  const setOpen = (value: boolean) => { setLocalOpen(value); onOpenChange?.(value); };
   const [images, setImages] = useState<ConversationMediaImage[]>([]);
   const [loading, setLoading] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -116,9 +119,9 @@ export default function ConversationInfoSheet({ conversation }: { conversation: 
   };
 
   return <Sheet open={open} onOpenChange={setOpen}>
-    <SheetTrigger
+    {!hideTrigger && <SheetTrigger
       render={<Button type="button" variant="ghost" size="icon" className="rounded-lg text-muted-foreground hover:bg-accent hover:text-primary" aria-label="Thông tin cuộc trò chuyện" title="Thông tin cuộc trò chuyện"><Info className="size-4" /></Button>}
-    />
+    />}
     <SheetContent className="beautiful-scrollbar w-[min(100vw,27rem)] overflow-y-auto p-0">
       <SheetHeader className="border-b border-border bg-muted/25 px-5 py-5 pr-14">
         <SheetTitle>Thông tin cuộc trò chuyện</SheetTitle>
@@ -156,7 +159,6 @@ export default function ConversationInfoSheet({ conversation }: { conversation: 
               <Pin className={`size-4 ${conversation.isPinned ? "fill-current" : "text-amber-500"}`} />
               {conversation.isPinned ? "Bỏ ghim cuộc trò chuyện" : "Ghim lên đầu danh sách"}
             </Button>
-            <ChatThemePicker />
           </div>
         </div>
 

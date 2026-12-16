@@ -25,7 +25,7 @@ export interface AuthState {
   refresh: () => Promise<void>;
 }
 
-export type ChatThemeId = "rainbow" | "ocean" | "sunset" | "mint" | "berry" | "sunny";
+export type ChatThemeId = "rainbow" | "ocean" | "sunset" | "mint" | "berry" | "sunny" | "lavender" | "coral" | "forest" | "slate";
 
 export interface ThemeState {
   isDark: boolean;
@@ -63,13 +63,15 @@ export interface ChatState {
     recipientId: string,
     content: string,
     imgUrl?: string,
-    imageExpirySeconds?: number
+    imageExpirySeconds?: number,
+    replyToMessageId?: string
   ) => Promise<void>;
   sendGroupMessage: (
     conversationId: string,
     content: string,
     imgUrl?: string,
-    imageExpirySeconds?: number
+    imageExpirySeconds?: number,
+    replyToMessageId?: string
   ) => Promise<void>;
   // add message
   addMessage: (message: Message) => Promise<void>;
@@ -82,7 +84,7 @@ export interface ChatState {
     type: "group" | "direct",
     name: string,
     memberIds: string[]
-  ) => Promise<void>;
+  ) => Promise<Conversation | null>;
 }
 
 export interface SocketState {

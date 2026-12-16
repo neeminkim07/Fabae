@@ -1,45 +1,35 @@
 import api from "@/lib/axios";
 
+export type StoryAudience = "friends" | "private" | "everyone" | "selected";
 export interface StoryItem {
   _id: string;
   userId: string;
-  ownerUsername: string;
   ownerDisplayName: string;
   ownerAvatarUrl: string | null;
   caption: string;
-  audience: "friends" | "private";
-  expiresAt: string;
+  audience: StoryAudience;
   createdAt: string;
   isMine: boolean;
   isViewed: boolean;
   viewCount: number;
 }
-
 export const storyService = {
-  async list(): Promise<StoryItem[]> {
-    const response = await api.get("/stories");
-    return response.data.stories;
-  },
-
-  async create(file: File, audience: "friends" | "private", caption: string): Promise<StoryItem> {
-    const formData = new FormData();
-    formData.append("image", file);
-    formData.append("audience", audience);
-    formData.append("caption", caption);
-    const response = await api.post("/stories", formData);
-    return response.data.story;
-  },
-
-  async fetchImage(storyId: string): Promise<Blob> {
-    const response = await api.get(`/stories/${storyId}/image`, { responseType: "blob" });
+  async list(cursor?: string): Promise<{ stories: StoryItem[]; nextCursor: string | null }> {
+    const response = await api.get("/stories", { params: cursor ? { cursor } : undefined });
     return response.data;
   },
-
-  async markViewed(storyId: string): Promise<void> {
-    await api.post(`/stories/${storyId}/view`);
+  async create(file: File, audience: StoryAudience, caption: string, recipientIds: string[] = []): Promise<StoryItem> {
+    const data = new FormData();
+    data.append("image", file);
+    data.append("audience", audience);
+    data.append("caption", caption);
+    if (audience === "selected") data.append("recipientIds", JSON.stringify(recipientIds));
+    return (await api.post("/stories", data)).data.story;
   },
-
-  async delete(storyId: string): Promise<void> {
-    await api.delete(`/stories/${storyId}`);
+  async fetchImage(id: string): Promise<Blob> {
+    return (await api.get(`/stories/${id}/image`, { responseType: "blob" })).data;
   },
+  async markViewed(id: string) { await api.post(`/stories/${id}/view`); },
+  async reply(id: string, content: string) { await api.post(`/stories/${id}/reply`, { content }); },
+  async delete(id: string) { await api.delete(`/stories/${id}`); },
 };

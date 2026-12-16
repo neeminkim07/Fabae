@@ -5,15 +5,12 @@ import { useChatStore } from "@/stores/useChatStore";
 import { Input } from "@/components/ui/input";
 import ConversationSkeleton from "@/components/skeleton/ConversationSkeleton";
 import DirectMessageCard from "./DirectMessageCard";
-import GroupChatCard from "./GroupChatCard";
 
-type Filter = "all" | "unread" | "direct" | "group" | "pinned";
+type Filter = "all" | "unread" | "pinned";
 
 const filters: { id: Filter; label: string }[] = [
   { id: "all", label: "Tất cả" },
   { id: "unread", label: "Chưa đọc" },
-  { id: "direct", label: "Cá nhân" },
-  { id: "group", label: "Nhóm" },
   { id: "pinned", label: "Đã ghim" },
 ];
 
@@ -36,10 +33,9 @@ export default function ConversationList({ loading }: { loading: boolean }) {
   );
 
   const visibleConversations = useMemo(() => conversations.filter((conversation) => {
+    if (conversation.type !== "direct") return false;
     const unread = (conversation.unreadCounts?.[userId ?? ""] ?? 0) > 0;
     if (filter === "unread" && !unread) return false;
-    if (filter === "direct" && conversation.type !== "direct") return false;
-    if (filter === "group" && conversation.type !== "group") return false;
     if (filter === "pinned" && !conversation.isPinned) return false;
     if (!query) return true;
 
@@ -65,7 +61,7 @@ export default function ConversationList({ loading }: { loading: boolean }) {
           <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
           <Input
             aria-label="Tìm cuộc trò chuyện"
-            placeholder="Tìm người, nhóm, tin gần đây"
+            placeholder="Tìm người hoặc tin nhắn"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             className="h-9 rounded-xl bg-background/80 pl-9 pr-9 text-sm"
@@ -104,26 +100,20 @@ export default function ConversationList({ loading }: { loading: boolean }) {
       {loading ? <div role="status" aria-label="Đang tải cuộc trò chuyện"><ConversationSkeleton /></div>
         : visibleConversations.length === 0
           ? <p className="px-3 py-5 text-center text-xs leading-relaxed text-muted-foreground">
-              {search ? "Không tìm thấy cuộc trò chuyện phù hợp." : filter === "unread" ? "Bạn đã đọc hết tin nhắn mới." : filter === "pinned" ? "Ghim cuộc trò chuyện để tìm lại nhanh hơn." : filter === "group" ? "Chưa có nhóm chat. Tạo nhóm để trò chuyện cùng bạn bè." : filter === "direct" ? "Chưa có tin nhắn riêng. Thêm bạn bè để bắt đầu trò chuyện." : "Chưa có cuộc trò chuyện. Hãy kết nối với bạn bè để bắt đầu."}
+              {search ? "Không tìm thấy cuộc trò chuyện phù hợp." : filter === "unread" ? "Bạn đã đọc hết tin nhắn mới." : filter === "pinned" ? "Ghim cuộc trò chuyện để tìm lại nhanh hơn." : "Chưa có tin nhắn riêng. Thêm bạn bè để bắt đầu trò chuyện."}
             </p>
           : <div className="space-y-3">
               {showSections ? <>
                 <section aria-label="Cuộc trò chuyện đã ghim" className="space-y-1">
                   <p className="px-3 pb-1 pt-1 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">Đã ghim</p>
-                  {pinned.map((conversation) => conversation.type === "group"
-                    ? <GroupChatCard key={conversation._id} convo={conversation} />
-                    : <DirectMessageCard key={conversation._id} convo={conversation} />)}
+                  {pinned.map((conversation) => <DirectMessageCard key={conversation._id} convo={conversation} />)}
                 </section>
                 {recent.length > 0 && <section aria-label="Cuộc trò chuyện gần đây" className="space-y-1">
                   <p className="px-3 pb-1 pt-1 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">Gần đây</p>
-                  {recent.map((conversation) => conversation.type === "group"
-                    ? <GroupChatCard key={conversation._id} convo={conversation} />
-                    : <DirectMessageCard key={conversation._id} convo={conversation} />)}
+                  {recent.map((conversation) => <DirectMessageCard key={conversation._id} convo={conversation} />)}
                 </section>}
               </> : <div className="space-y-1">
-                {visibleConversations.map((conversation) => conversation.type === "group"
-                  ? <GroupChatCard key={conversation._id} convo={conversation} />
-                  : <DirectMessageCard key={conversation._id} convo={conversation} />)}
+                {visibleConversations.map((conversation) => <DirectMessageCard key={conversation._id} convo={conversation} />)}
               </div>}
             </div>}
     </div>

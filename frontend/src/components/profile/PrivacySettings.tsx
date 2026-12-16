@@ -12,6 +12,8 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { privacyService, type PrivacySettings as PrivacySettingsState } from "@/services/privacyService";
 import { useAuthStore } from "@/stores/useAuthStore";
+import { useFriendStore } from "@/stores/useFriendStore";
+import { useChatStore } from "@/stores/useChatStore";
 
 type Session = {
   id: string;
@@ -31,6 +33,8 @@ const formatDate = (value: string) => new Intl.DateTimeFormat("vi-VN", {
 }).format(new Date(value));
 
 const PrivacySettings = () => {
+  const getFriends = useFriendStore((state) => state.getFriends);
+  const fetchConversations = useChatStore((state) => state.fetchConversations);
   const [sessions, setSessions] = useState<Session[]>([]);
   const [loading, setLoading] = useState(true);
   const [revokingId, setRevokingId] = useState<string | null>(null);
@@ -97,6 +101,7 @@ const PrivacySettings = () => {
     try {
       await blockService.unblock(blockedUser._id);
       setBlockedUsers((current) => current.filter((item) => item._id !== blockedUser._id));
+      await Promise.all([getFriends(), fetchConversations()]);
       toast.success(`Đã bỏ chặn ${blockedUser.displayName}`);
       setPendingPrivacyAction(null);
     } catch {
@@ -180,13 +185,13 @@ const PrivacySettings = () => {
       <Card className="border-border bg-card">
         <CardHeader>
           <CardTitle className="flex items-center gap-2"><Shield className="size-5 text-primary" />Quyền riêng tư</CardTitle>
-          <CardDescription>Chọn ai có thể xem Story và gửi lời mời kết bạn.</CardDescription>
+          <CardDescription>Quản lý quyền chia sẻ ảnh và lời mời kết bạn.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-5">
           <div className="flex items-center justify-between gap-4">
             <div className="space-y-1">
-              <Label htmlFor="story-privacy">Story chỉ mình tôi</Label>
-              <p className="text-sm text-muted-foreground">Khi bật, mọi Story chỉ hiển thị với bạn. Tắt để cho phép bạn bè xem Story được chia sẻ.</p>
+              <Label htmlFor="story-privacy">Ảnh chỉ mình tôi</Label>
+              <p className="text-sm text-muted-foreground">Khi bật, ảnh đăng trên trang chủ chỉ hiển thị với bạn.</p>
             </div>
             <Switch id="story-privacy" checked={privacy.storyVisibility === "private"} disabled={loadingPrivacy || savingPrivacy} onCheckedChange={(checked) => void updatePrivacy({ storyVisibility: checked ? "private" : "friends" })} />
           </div>
@@ -213,7 +218,7 @@ const PrivacySettings = () => {
       <Card className="border-destructive/40 bg-destructive/5">
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-destructive"><ShieldAlert className="size-5" />Xóa tài khoản</CardTitle>
-          <CardDescription>Xóa hồ sơ, ảnh trong thư viện, Story, bạn bè và tin nhắn riêng của bạn. Tin nhắn bạn gửi trong nhóm cũng sẽ bị xóa. Thao tác này không thể hoàn tác.</CardDescription>
+          <CardDescription>Xóa hồ sơ, ảnh trong thư viện, bạn bè và tin nhắn riêng của bạn. Tin nhắn bạn gửi trong nhóm cũng sẽ bị xóa. Thao tác này không thể hoàn tác.</CardDescription>
         </CardHeader>
         <CardContent>
           <Button type="button" variant="destructive" onClick={() => setDeleteDialogOpen(true)}>Xóa tài khoản của tôi</Button>
@@ -352,7 +357,7 @@ const PrivacySettings = () => {
             <ShieldBan className="size-5 text-destructive" />
             Người dùng đã chặn
           </CardTitle>
-          <CardDescription>Người bị chặn không thể gửi lời mời kết bạn hoặc nhắn tin riêng với bạn.</CardDescription>
+          <CardDescription>Hai bên không thể nhắn tin riêng khi đang chặn. Quan hệ bạn bè và lịch sử trò chuyện vẫn được giữ lại.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-3">
           {loadingBlocked ? (

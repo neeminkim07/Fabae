@@ -2,13 +2,15 @@ import { useAuthStore } from "@/stores/useAuthStore";
 import type { Conversation } from "@/types/chat";
 import { useEffect, useId, useRef, useState } from "react";
 import { Button } from "../ui/button";
-import { Camera, Eraser, ImagePlus, LoaderCircle, Pencil, Send, SlidersHorizontal, ThumbsUp, WandSparkles, X } from "lucide-react";
+import { Eraser, ImagePlus, LoaderCircle, Pencil, Send, SlidersHorizontal, Sticker, ThumbsUp, WandSparkles, X } from "lucide-react";
 import { Input } from "../ui/input";
 import EmojiPicker from "./EmojiPicker";
 import { useChatStore } from "@/stores/useChatStore";
 import { toast } from "sonner";
 import axios from "axios";
 import { chatService } from "@/services/chatService";
+import { useMessageReplyStore } from "@/stores/useMessageReplyStore";
+import GiphyPickerDialog from "./GiphyPickerDialog";
 
 const imageFilterOperations = [
   { value: "grayscale", label: "Ảnh xám" },
@@ -73,6 +75,12 @@ const operationDescriptions: Partial<Record<ImageOperation, string>> = {
 const MessageInput = ({ selectedConvo }: { selectedConvo: Conversation }) => {
   const { user } = useAuthStore();
   const { sendDirectMessage, sendGroupMessage } = useChatStore();
+  const { reply, setReply } = useMessageReplyStore();
+  const activeReply = reply?.conversationId === selectedConvo._id ? reply : null;
+  useEffect(() => {
+    const current = useMessageReplyStore.getState().reply;
+    if (current && current.conversationId !== selectedConvo._id) setReply(null);
+  }, [selectedConvo._id, setReply]);
   const [value, setValue] = useState("");
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imageExpirySeconds, setImageExpirySeconds] = useState<number | null>(null);
@@ -109,8 +117,8 @@ const MessageInput = ({ selectedConvo }: { selectedConvo: Conversation }) => {
   const [processing, setProcessing] = useState(false);
   const [sending, setSending] = useState(false);
   const [isDraggingFile, setIsDraggingFile] = useState(false);
+  const [giphyOpen, setGiphyOpen] = useState(false);
   const imageInputRef = useRef<HTMLInputElement>(null);
-  const cameraInputRef = useRef<HTMLInputElement>(null);
   const drawingMaskId = `drawing-mask-${useId().replace(/:/g, "")}`;
   const previewImageRef = useRef<HTMLImageElement>(null);
   const cropStartRef = useRef<{ x: number; y: number } | null>(null);
@@ -314,11 +322,12 @@ const MessageInput = ({ selectedConvo }: { selectedConvo: Conversation }) => {
         const participants = selectedConvo.participants;
         const otherUser = participants.find((participant) => participant._id !== user._id);
         if (!otherUser) throw new Error("Không tìm thấy người nhận tin nhắn");
-        await sendDirectMessage(otherUser._id, content, imgUrl, imageExpirySeconds ?? undefined);
+        await sendDirectMessage(otherUser._id, content, imgUrl, imageExpirySeconds ?? undefined, activeReply?._id);
       } else {
-        await sendGroupMessage(selectedConvo._id, content, imgUrl, imageExpirySeconds ?? undefined);
+        await sendGroupMessage(selectedConvo._id, content, imgUrl, imageExpirySeconds ?? undefined, activeReply?._id);
       }
       setValue("");
+      if (activeReply) setReply(null);
       clearImage();
     } catch (error) {
       console.error(error);
@@ -1080,6 +1089,13 @@ const MessageInput = ({ selectedConvo }: { selectedConvo: Conversation }) => {
         </div>
       )}
 
+      {activeReply && <div className="flex items-center gap-3 rounded-xl border-l-2 border-primary bg-muted/60 px-3 py-2">
+        <div className="min-w-0 flex-1">
+          <p className="text-xs font-semibold text-primary">Đang trả lời {activeReply.isOwn ? "chính mình" : selectedConvo.participants.find((p) => p._id === activeReply.senderId)?.displayName ?? "tin nhắn"}</p>
+          <p className="truncate text-xs text-muted-foreground">{activeReply.content || (activeReply.imgUrl ? "📷 Hình ảnh" : "Tin nhắn")}</p>
+        </div>
+        <Button type="button" variant="ghost" size="icon-sm" aria-label="Hủy trả lời" onClick={() => setReply(null)}><X className="size-4" /></Button>
+      </div>}
       <div className="flex items-center gap-1.5 sm:gap-2">
         <input
           ref={imageInputRef}
@@ -1088,15 +1104,6 @@ const MessageInput = ({ selectedConvo }: { selectedConvo: Conversation }) => {
           className="hidden"
           onChange={handlePickImage}
           aria-label="Chọn ảnh gửi trong tin nhắn"
-        />
-        <input
-          ref={cameraInputRef}
-          type="file"
-          accept="image/jpeg,image/png,image/webp"
-          capture="environment"
-          className="hidden"
-          onChange={handlePickImage}
-          aria-label="Chụp ảnh bằng camera để gửi trong tin nhắn"
         />
         <Button
           type="button"
@@ -1116,15 +1123,16 @@ const MessageInput = ({ selectedConvo }: { selectedConvo: Conversation }) => {
           size="icon"
           className="shrink-0 rounded-xl text-muted-foreground hover:bg-accent hover:text-primary"
           disabled={sending || processing}
-          onClick={() => cameraInputRef.current?.click()}
-          aria-label="Chụp ảnh bằng camera (thiết bị không hỗ trợ sẽ mở chọn tệp)"
-          title="Chụp ảnh hoặc chọn tệp trên thiết bị không hỗ trợ camera"
+          onClick={() => setGiphyOpen(true)}
+          aria-label="Chọn GIF hoặc sticker từ GIPHY"
+          title="GIF và sticker"
         >
-          <Camera className="size-4" />
+          <Sticker className="size-4" />
         </Button>
 
         <div className="relative flex-1">
           <Input
+            id="chat-message-input"
             onKeyPress={handleKeyPress}
             maxLength={10000}
             value={value}
@@ -1168,6 +1176,7 @@ const MessageInput = ({ selectedConvo }: { selectedConvo: Conversation }) => {
           </Button>
         )}
       </div>
+      <GiphyPickerDialog open={giphyOpen} onOpenChange={setGiphyOpen} onSelect={acceptImageFile} />
     </div>
   );
 };

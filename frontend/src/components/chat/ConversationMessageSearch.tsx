@@ -8,8 +8,12 @@ import { useChatStore } from "@/stores/useChatStore";
 import type { Conversation, MessageSearchResult } from "@/types/chat";
 import { toast } from "sonner";
 
-export default function ConversationMessageSearch({ conversation }: { conversation: Conversation }) {
-  const [open, setOpen] = useState(false);
+export default function ConversationMessageSearch({ conversation, open: controlledOpen, onOpenChange, hideTrigger = false }: {
+  conversation: Conversation; open?: boolean; onOpenChange?: (open: boolean) => void; hideTrigger?: boolean;
+}) {
+  const [localOpen, setLocalOpen] = useState(false);
+  const open = controlledOpen ?? localOpen;
+  const setOpen = (value: boolean) => { setLocalOpen(value); onOpenChange?.(value); };
   const [search, setSearch] = useState("");
   const [results, setResults] = useState<MessageSearchResult[]>([]);
   const [loading, setLoading] = useState(false);
@@ -51,7 +55,7 @@ export default function ConversationMessageSearch({ conversation }: { conversati
   };
 
   return <>
-    <Button
+    {!hideTrigger && <Button
       type="button"
       variant="ghost"
       size="icon"
@@ -59,7 +63,7 @@ export default function ConversationMessageSearch({ conversation }: { conversati
       aria-label="Tìm tin nhắn trong cuộc trò chuyện"
       title="Tìm trong cuộc trò chuyện"
       onClick={() => setOpen(true)}
-    ><Search className="size-4" /></Button>
+    ><Search className="size-4" /></Button>}
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>

@@ -1,4 +1,5 @@
-import { Bell, ChevronsUpDown, UserIcon } from "lucide-react";
+import { Bell, Bookmark, ChevronsUpDown, House, LayoutDashboard, UserIcon, UsersRound } from "lucide-react";
+import { useNavigate } from "react-router";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
@@ -20,14 +21,13 @@ import type { User } from "@/types/user";
 import Logout from "../auth/Logout";
 import { useState } from "react";
 import FriendRequestDialog from "../friendRequest/FriendRequestDialog";
-import ProfileDialog from "../profile/ProfileDialog";
 import { useFriendStore } from "@/stores/useFriendStore";
 import { useNotificationStore } from "@/stores/useNotificationStore";
 
 export function NavUser({ user }: { user: User }) {
+  const navigate = useNavigate();
   const { isMobile } = useSidebar();
   const [friendRequestOpen, setfriendRequestOpen] = useState(false);
-  const [profileOpen, setProfileOpen] = useState(false);
   const hasUnreadFriendRequests = useFriendStore((state) => state.unreadFriendRequestIds.length > 0);
   const hasUnreadNotifications = useNotificationStore((state) => state.unreadCount > 0);
   const hasUnreadItems = hasUnreadFriendRequests || hasUnreadNotifications;
@@ -94,18 +94,39 @@ export function NavUser({ user }: { user: User }) {
               <DropdownMenuSeparator />
 
               <DropdownMenuGroup>
-                <DropdownMenuItem onClick={() => setProfileOpen(true)}>
+                <DropdownMenuItem onClick={() => navigate("/")}>
+                  <House className="text-muted-foreground" />
+                  Trang chủ
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => navigate("/notifications")}>
+                  <Bell className="text-muted-foreground" />
+                  Thông báo
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => navigate("/library")}>
+                  <Bookmark className="text-muted-foreground" />
+                  Thư viện ảnh
+                </DropdownMenuItem>
+                {user.role === "admin" && <DropdownMenuItem onClick={() => navigate("/admin")}>
+                  <LayoutDashboard className="text-muted-foreground" />
+                  Không gian quản trị
+                </DropdownMenuItem>}
+              </DropdownMenuGroup>
+
+              <DropdownMenuSeparator />
+
+              <DropdownMenuGroup>
+                <DropdownMenuItem onClick={() => navigate("/profile")}>
                   <UserIcon className="text-muted-foreground dark:group-focus:!text-accent-foreground" />
-                  Tài Khoản
+                  Hồ sơ &amp; Cài đặt
                 </DropdownMenuItem>
                 <DropdownMenuItem onClick={() => setfriendRequestOpen(true)}>
                   <span className="relative">
-                    <Bell className="text-muted-foreground dark:group-focus:!text-accent-foreground" />
+                    <UsersRound className="text-muted-foreground dark:group-focus:!text-accent-foreground" />
                     {hasUnreadItems && (
                       <span className="absolute -right-1 -top-1 size-2.5 rounded-full bg-destructive ring-2 ring-popover" />
                     )}
                   </span>
-                  Thông Báo
+                  Lời mời kết bạn
                 </DropdownMenuItem>
               </DropdownMenuGroup>
 
@@ -127,10 +148,6 @@ export function NavUser({ user }: { user: User }) {
         setOpen={setfriendRequestOpen}
       />
 
-      <ProfileDialog
-        open={profileOpen}
-        setOpen={setProfileOpen}
-      />
     </>
   );
 }

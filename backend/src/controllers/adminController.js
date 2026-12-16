@@ -16,7 +16,7 @@ export const getDashboardOverview = async (_req, res) => {
          (SELECT COUNT(*) FROM reports WHERE status = 'open')::text AS open_reports,
          (SELECT COUNT(*) FROM reports WHERE status = 'open' AND target_type = 'message')::text AS flagged_messages,
          (SELECT COUNT(*) FROM reports WHERE status = 'open' AND target_type = 'user')::text AS reported_users,
-         (SELECT COUNT(*) FROM stories WHERE expires_at > NOW())::text AS active_stories`,
+         (SELECT COUNT(*) FROM stories)::text AS active_stories`,
     );
     const row = result.rows[0];
     return res.status(200).json({ overview: {

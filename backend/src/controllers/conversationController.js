@@ -1,11 +1,11 @@
 import { query } from "../libs/db.js";
 import {
   createDirectConversation,
-  createGroupConversation,
   getConversationById,
   getConversationIdsForUser,
 } from "../services/conversationService.js";
 import { mapMessage } from "../utils/dbMappers.js";
+import { withReplyPreviews } from "../utils/messageReplyPreview.js";
 import { io } from "../socket/index.js";
 
 const validId = (id) => {
@@ -15,19 +15,15 @@ const validId = (id) => {
 
 export const createConversation = async (req, res) => {
   try {
-    const { type, name, memberIds } = req.body ?? {};
+    const { type, memberIds } = req.body ?? {};
     const userId = req.user._id;
-    if (!Array.isArray(memberIds) || !memberIds.length || memberIds.length > 50 || memberIds.some((id) => !validId(id)) ||
-      (type === "direct" && memberIds.length !== 1) ||
-      (type === "group" && (typeof name !== "string" || !name.trim() || name.trim().length > 80)) || !["direct", "group"].includes(type)) {
-      return res.status(400).json({ message: "Tên nhóm và danh sách thành viên hợp lệ là bắt buộc" });
+    if (type !== "direct" || !Array.isArray(memberIds) || memberIds.length !== 1 || !validId(memberIds[0])) {
+      return res.status(400).json({ message: "Chỉ hỗ trợ tạo cuộc trò chuyện riêng hợp lệ" });
     }
 
-    const conversationId = type === "direct"
-      ? await createDirectConversation(userId, String(memberIds[0]))
-      : await createGroupConversation(userId, name.trim(), memberIds);
+    const conversationId = await createDirectConversation(userId, String(memberIds[0]));
     const conversation = await getConversationById(conversationId);
-    conversation.participants.forEach((participant) => io.to(`user:${participant._id}`).emit("new-group", conversation));
+    conversation.participants.forEach((participant) => io.to(`user:${participant._id}`).emit("new-conversation", conversation));
     return res.status(201).json({ conversation });
   } catch (error) {
     console.error("Lỗi khi tạo conversation", error);
@@ -38,20 +34,23 @@ export const createConversation = async (req, res) => {
 export const getConversations = async (req, res) => {
   try {
     const result = await query(
-      `SELECT c.id, p.is_pinned FROM conversations c
+      `SELECT c.id, p.is_pinned,
+         EXISTS (SELECT 1 FROM blocked_users b
+           WHERE b.blocker_id = $1 AND b.blocked_id = CASE WHEN c.direct_user_a = $1 THEN c.direct_user_b ELSE c.direct_user_a END) AS blocked_by_me,
+         EXISTS (SELECT 1 FROM blocked_users b
+           WHERE (b.blocker_id = $1 AND b.blocked_id = CASE WHEN c.direct_user_a = $1 THEN c.direct_user_b ELSE c.direct_user_a END)
+              OR (b.blocked_id = $1 AND b.blocker_id = CASE WHEN c.direct_user_a = $1 THEN c.direct_user_b ELSE c.direct_user_a END)) AS is_blocked
+       FROM conversations c
        JOIN conversation_participants p ON p.conversation_id = c.id
        WHERE p.user_id = $1
-         AND NOT (c.type = 'direct' AND EXISTS (
-           SELECT 1 FROM blocked_users b
-           WHERE (b.blocker_id = $1 AND b.blocked_id = CASE WHEN c.direct_user_a = $1 THEN c.direct_user_b ELSE c.direct_user_a END)
-              OR (b.blocked_id = $1 AND b.blocker_id = CASE WHEN c.direct_user_a = $1 THEN c.direct_user_b ELSE c.direct_user_a END)
-         ))
        ORDER BY p.is_pinned DESC, c.last_message_at DESC NULLS LAST, c.updated_at DESC`,
       [req.user._id],
     );
     const conversations = await Promise.all(result.rows.map(async (row) => ({
       ...await getConversationById(String(row.id)),
       isPinned: row.is_pinned,
+      isBlocked: row.is_blocked,
+      blockedByMe: row.blocked_by_me,
     })));
     return res.status(200).json({ conversations });
   } catch (error) {
@@ -106,19 +105,6 @@ export const searchConversationMessages = async (req, res) => {
     const conversation = membership.rows[0];
     if (!conversation) return res.status(404).json({ message: "Không tìm thấy cuộc trò chuyện" });
 
-    if (conversation.type === "direct") {
-      const otherUserId = String(conversation.direct_user_a) === req.user._id
-        ? conversation.direct_user_b
-        : conversation.direct_user_a;
-      const blocked = await query(
-        `SELECT 1 FROM blocked_users
-         WHERE (blocker_id = $1 AND blocked_id = $2)
-            OR (blocker_id = $2 AND blocked_id = $1)`,
-        [req.user._id, otherUserId],
-      );
-      if (blocked.rowCount) return res.status(404).json({ message: "Không tìm thấy cuộc trò chuyện" });
-    }
-
     const result = await query(
       `SELECT m.*, u.display_name AS sender_display_name
        FROM messages m JOIN users u ON u.id = m.sender_id
@@ -156,19 +142,6 @@ export const getConversationMedia = async (req, res) => {
     const conversation = membership.rows[0];
     if (!conversation) return res.status(404).json({ message: "Không tìm thấy cuộc trò chuyện" });
 
-    if (conversation.type === "direct") {
-      const otherUserId = String(conversation.direct_user_a) === req.user._id
-        ? conversation.direct_user_b
-        : conversation.direct_user_a;
-      const blocked = await query(
-        `SELECT 1 FROM blocked_users
-         WHERE (blocker_id = $1 AND blocked_id = $2)
-            OR (blocker_id = $2 AND blocked_id = $1)`,
-        [req.user._id, otherUserId],
-      );
-      if (blocked.rowCount) return res.status(404).json({ message: "Không tìm thấy cuộc trò chuyện" });
-    }
-
     const result = await query(
       `SELECT m.*, u.display_name AS sender_display_name
        FROM messages m
@@ -200,14 +173,6 @@ export const getMessages = async (req, res) => {
     );
     if (!membership.rowCount) return res.status(404).json({ message: "Không tìm thấy cuộc trò chuyện" });
 
-    const blocked = await query(
-      `SELECT 1 FROM conversations c JOIN blocked_users b
-         ON (b.blocker_id = $2 AND b.blocked_id = CASE WHEN c.direct_user_a = $2 THEN c.direct_user_b ELSE c.direct_user_a END)
-         OR (b.blocked_id = $2 AND b.blocker_id = CASE WHEN c.direct_user_a = $2 THEN c.direct_user_b ELSE c.direct_user_a END)
-       WHERE c.id = $1 AND c.type = 'direct'`, [conversationId, req.user._id],
-    );
-    if (blocked.rowCount) return res.status(404).json({ message: "Không tìm thấy cuộc trò chuyện" });
-
     const rawLimit = typeof req.query.limit === "string" ? Number.parseInt(req.query.limit, 10) : Number.NaN;
     const limit = Math.min(Math.max(rawLimit || 50, 1), 100);
     const aroundId = req.query.around;
@@ -227,7 +192,8 @@ export const getMessages = async (req, res) => {
       );
       const aroundRows = aroundResult.rows;
       const aroundCursor = aroundRows.length === limit ? aroundRows[aroundRows.length - 1].created_at.toISOString() : null;
-      return res.status(200).json({ messages: aroundRows.reverse().map(mapMessage), nextCursor: aroundCursor });
+      const enriched = await withReplyPreviews(aroundRows.reverse());
+      return res.status(200).json({ messages: enriched.map(mapMessage), nextCursor: aroundCursor });
     }
     if (cursor && (typeof cursor !== "string" || Number.isNaN(Date.parse(cursor)))) return res.status(400).json({ message: "Cursor không hợp lệ" });
     const result = cursor
@@ -246,7 +212,8 @@ export const getMessages = async (req, res) => {
       nextCursor = rows[limit - 1].created_at.toISOString();
       rows = rows.slice(0, limit);
     }
-    return res.status(200).json({ messages: rows.reverse().map(mapMessage), nextCursor });
+    const enriched = await withReplyPreviews(rows.reverse());
+    return res.status(200).json({ messages: enriched.map(mapMessage), nextCursor });
   } catch (error) {
     console.error("Lỗi xảy ra khi lấy messages", error);
     return res.status(500).json({ message: "Lỗi hệ thống" });

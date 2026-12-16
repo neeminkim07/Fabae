@@ -42,7 +42,7 @@ const ChatWindowBody = () => {
 
   useLayoutEffect(() => {
     setShowScrollBottom(false);
-    if (!messagesEndRef.current) return;
+    if (jumpToMessageId || !messagesEndRef.current) return;
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
   }, [activeConversationId]);
 
@@ -78,7 +78,7 @@ const ChatWindowBody = () => {
 
   useLayoutEffect(() => {
     const container = containerRef.current;
-    if (!container) return;
+    if (!container || jumpToMessageId) return;
 
     const item = sessionStorage.getItem(key);
     if (item) {
@@ -94,7 +94,7 @@ const ChatWindowBody = () => {
     const target = Array.from(containerRef.current.querySelectorAll<HTMLElement>("[data-message-id]"))
       .find((element) => element.dataset.messageId === jumpToMessageId);
     if (!target) return;
-    const frame = requestAnimationFrame(() => target.scrollIntoView({ behavior: "smooth", block: "center" }));
+    const frame = requestAnimationFrame(() => target.scrollIntoView({ behavior: "auto", block: "center" }));
     const timer = window.setTimeout(clearJumpToMessage, 1800);
     return () => {
       cancelAnimationFrame(frame);

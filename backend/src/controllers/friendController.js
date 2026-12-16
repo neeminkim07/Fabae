@@ -2,6 +2,7 @@ import { query, withTransaction } from "../libs/db.js";
 import { mapFriendRequest } from "../utils/dbMappers.js";
 import { io } from "../socket/index.js";
 import { sendPushToUser } from "../services/pushService.js";
+import { getConversationById } from "../services/conversationService.js";
 
 const friendProfile = (row, prefix) => ({
   _id: String(row[`${prefix}_id`]),
@@ -83,6 +84,16 @@ export const acceptFriendRequest = async (req, res) => {
       if (!request) return { status: 404 };
       if (String(request.to_user_id) !== req.user._id) return { status: 403 };
 
+      // Serialize acceptances for both accounts so concurrent requests cannot exceed the limit.
+      await client.query("SELECT id FROM users WHERE id = ANY($1::bigint[]) ORDER BY id FOR UPDATE",
+        [[request.from_user_id, request.to_user_id]]);
+      const counts = await client.query(
+        `SELECT id, (SELECT COUNT(*) FROM friends f WHERE f.user_a = u.id OR f.user_b = u.id)::int AS count
+         FROM users u WHERE id = ANY($1::bigint[])`,
+        [[request.from_user_id, request.to_user_id]],
+      );
+      if (counts.rows.some((row) => row.count >= 20)) return { status: 422 };
+
       const blocked = await client.query(
         `SELECT 1 FROM blocked_users WHERE (blocker_id = $1 AND blocked_id = $2)
          OR (blocker_id = $2 AND blocked_id = $1)`, [request.from_user_id, request.to_user_id],
@@ -97,6 +108,18 @@ export const acceptFriendRequest = async (req, res) => {
          VALUES (LEAST($1::bigint, $2::bigint), GREATEST($1::bigint, $2::bigint))
          ON CONFLICT DO NOTHING`,
         [request.from_user_id, request.to_user_id],
+      );
+      const conversationResult = await client.query(
+        `INSERT INTO conversations (type, direct_user_a, direct_user_b, last_message_at)
+         VALUES ('direct', LEAST($1::bigint, $2::bigint), GREATEST($1::bigint, $2::bigint), NOW())
+         ON CONFLICT (direct_user_a, direct_user_b) WHERE type = 'direct'
+         DO UPDATE SET updated_at = NOW() RETURNING id`,
+        [request.from_user_id, request.to_user_id],
+      );
+      await client.query(
+        `INSERT INTO conversation_participants (conversation_id, user_id)
+         VALUES ($1, $2), ($1, $3) ON CONFLICT DO NOTHING`,
+        [conversationResult.rows[0].id, request.from_user_id, request.to_user_id],
       );
       await client.query("DELETE FROM friend_requests WHERE id = $1", [requestId]);
       const profile = await client.query(
@@ -118,6 +141,7 @@ export const acceptFriendRequest = async (req, res) => {
       return {
         profile: profile.rows[0],
         accepter: accepterUser,
+        conversationId: String(conversationResult.rows[0].id),
         requesterId: String(request.from_user_id),
         notification: notificationResult.rows[0],
       };
@@ -126,7 +150,12 @@ export const acceptFriendRequest = async (req, res) => {
     if (newFriend.status === 404) return res.status(404).json({ message: "Không tìm thấy lời mời kết bạn" });
     if (newFriend.status === 403) return res.status(403).json({ message: "Bạn không có quyền chấp nhận lời mời này" });
     if (newFriend.status === 409) return res.status(409).json({ message: "Không thể chấp nhận lời mời từ người dùng đã bị chặn" });
+    if (newFriend.status === 422) return res.status(422).json({ message: "Một trong hai tài khoản đã đạt giới hạn 20 bạn bè" });
     const profile = newFriend.profile;
+    const conversation = await getConversationById(newFriend.conversationId);
+    for (const participant of conversation.participants) {
+      io.to(`user:${participant._id}`).emit("new-conversation", conversation);
+    }
     io.to(`user:${newFriend.requesterId}`).emit("friend-request-accepted", {
       notification: {
         _id: String(newFriend.notification.id),
@@ -227,14 +256,17 @@ export const declineFriendRequest = async (req, res) => {
 export const getAllFriends = async (req, res) => {
   try {
     const result = await query(
-      `SELECT u.id, u.username, u.display_name, u.avatar_url
+      `SELECT u.id, u.username, u.display_name, u.avatar_url,
+         EXISTS (SELECT 1 FROM blocked_users b
+           WHERE (b.blocker_id = $1 AND b.blocked_id = u.id)
+              OR (b.blocker_id = u.id AND b.blocked_id = $1)) AS is_blocked
        FROM friends f JOIN users u ON u.id = CASE WHEN f.user_a = $1 THEN f.user_b ELSE f.user_a END
        WHERE f.user_a = $1 OR f.user_b = $1 ORDER BY u.display_name`,
       [req.user._id],
     );
     return res.status(200).json({ friends: result.rows.map((row) => ({
       _id: String(row.id), username: row.username,
-      displayName: row.display_name, avatarUrl: row.avatar_url,
+      displayName: row.display_name, avatarUrl: row.avatar_url, isBlocked: row.is_blocked,
     })) });
   } catch (error) {
     console.error("Lỗi khi lấy danh sách bạn bè", error);

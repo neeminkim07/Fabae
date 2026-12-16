@@ -5,6 +5,8 @@ import { authService } from "@/services/authService";
 import type { AuthState } from "@/types/store";
 import { persist } from "zustand/middleware";
 import { useChatStore } from "./useChatStore";
+import { useNotificationStore } from "./useNotificationStore";
+import { useFriendStore } from "./useFriendStore";
 
 export const useAuthStore = create<AuthState>()(
   persist(
@@ -22,6 +24,8 @@ export const useAuthStore = create<AuthState>()(
       clearState: () => {
         set({ accessToken: null, user: null, loading: false });
         useChatStore.getState().reset();
+        useNotificationStore.setState({ notifications: [], unreadCount: 0 });
+        useFriendStore.setState({ friends: [], receivedList: [], sentList: [], unreadFriendRequestIds: [] });
         localStorage.removeItem("auth-storage");
         localStorage.removeItem("chat-storage");
       },

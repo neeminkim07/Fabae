@@ -1,316 +1,157 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import { Link } from "react-router";
-import { ArrowDown, Camera, Clock3, Images, Menu, MessageCircle, Pin, Search, X } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { ArrowDown, ArrowRight, Camera, Heart, Image as ImageIcon, LockKeyhole, Menu, MessageCircle, Sparkles, X } from "lucide-react";
+import "./landing-page.css";
 
-const focusRing = "rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background";
-
-function PhotoMoment() {
-  return (
-    <svg
-      className="block h-full w-full"
-      viewBox="0 0 400 200"
-      role="img"
-      aria-label="Minh họa khoảnh khắc ngoài trời trong tin nhắn"
-      preserveAspectRatio="xMidYMid slice"
-    >
-      <rect width="400" height="200" fill="#dce8df" />
-      <circle cx="300" cy="46" r="25" fill="#f0cf4f" />
-      <path d="M0 132 96 69l88 65 83-55 133 70v51H0Z" fill="#7c9888" />
-      <path d="m0 156 111-49 85 46 87-58 117 57v48H0Z" fill="#536d61" />
-      <path d="M0 174c69-22 105-8 157-20 56-12 89-1 131 4 43 5 74-8 112-18v40H0Z" fill="#d7bb86" />
-      <path d="M42 160c23-12 47-14 71-6m194 11c15-7 29-9 44-7" fill="none" stroke="#f4f3ee" strokeWidth="3" strokeLinecap="round" opacity=".82" />
-      <path d="M76 117v36m-11-20 11-8 12 8" fill="none" stroke="#3c594d" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M266 111v45m-13-18 13-9 13 9" fill="none" stroke="#3c594d" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
+function Landscape({ variant = "sunset" }: { variant?: "sunset" | "dawn" }) {
+  const id = useId().replace(/[^a-zA-Z0-9]/g, "");
+  const dawn = variant === "dawn";
+  return <svg viewBox="0 0 600 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true" className="lp-landscape">
+    <defs>
+      <linearGradient id={id + "sky"} x1="0" y1="0" x2=".25" y2="1">
+        <stop stopColor={dawn ? "#778ed4" : "#6253a9"} />
+        <stop offset=".52" stopColor={dawn ? "#b9c5ea" : "#e18da9"} />
+        <stop offset="1" stopColor={dawn ? "#f4d0ad" : "#ffd19b"} />
+      </linearGradient>
+      <linearGradient id={id + "water"} x1="0" y1="0" x2="0" y2="1">
+        <stop stopColor={dawn ? "#a0abd3" : "#d08a9f"} />
+        <stop offset="1" stopColor={dawn ? "#465b91" : "#493c78"} />
+      </linearGradient>
+      <linearGradient id={id + "hill"} x1="0" y1="0" x2=".8" y2="1">
+        <stop stopColor="#76639d" /><stop offset="1" stopColor="#34345f" />
+      </linearGradient>
+      <filter id={id + "grain"} x="0" y="0" width="100%" height="100%">
+        <feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="3" stitchTiles="stitch" />
+      </filter>
+    </defs>
+    <path fill={`url(#${id}sky)`} d="M0 0h600v400H0z" />
+    <circle cx="410" cy="130" r="43" fill={dawn ? "#f7dfc2" : "#ffe3ae"} />
+    <g fill="none" stroke="#ffe1cd" strokeLinecap="round" opacity=".52">
+      <path d="M31 79c49-11 87-9 129-3m-91 14c39-5 68-4 96 0M270 49c42-6 74-5 107 1m52 35c35-5 70-5 107 1" strokeWidth="3" />
+      <path d="M12 116c54-8 94-7 139-2m322-63c29-3 57-3 85 0" strokeWidth="2" />
+    </g>
+    <path d="m0 212 54-38 33 19 72-68 65 64 38-31 65 51 42-36 56 35 57-46 58 38 60-24v90H0Z" fill="#a28bb9" />
+    <path d="m87 193 72-68 65 64-43-23-22-22-25 27z" fill="#d0a8c1" />
+    <path d="m0 231 68-48 51 31 68-49 67 56 48-35 64 44 61-40 66 32 52-39 55 28v66H0Z" fill={`url(#${id}hill)`} />
+    <path d="m0 246 79-32 51 23 55-25 66 29 75-23 75 22 69-25 63 22 67-20v54H0Z" fill="#514575" />
+    <path d="M0 249c100-9 170 8 263 1 105-7 205-6 337-1v151H0Z" fill={`url(#${id}water)`} />
+    <g stroke="#ffd2b4" strokeLinecap="round" opacity=".52">
+      <path d="M366 262h86m-66 9h53m-76 10h92m-75 10h55m-77 14h93m-74 13h60m-80 17h88" strokeWidth="2" />
+      <path d="M35 276h87m36 13h68m-102 20h55m41 18h67m-244 12h75m366-53h83" strokeWidth="1.5" opacity=".65" />
+    </g>
+    <path d="M0 282c47-8 77 8 120 33 39 23 67 22 108 35l69 50H0Z" fill="#37325c" />
+    <path d="M600 287c-46 6-84 34-127 47-39 12-75 23-120 66h247Z" fill="#302b53" />
+    {[18, 43, 70, 99, 130, 474, 500, 531, 558, 587].map((x, i) => {
+      const y = i < 5 ? 300 + i * 9 : 345 - (i - 5) * 10;
+      const s = .65 + (i % 3) * .19;
+      return <g key={x} transform={`translate(${x} ${y}) scale(${s})`} fill="#28264b">
+        <path d="M0-44-13-18h7l-12 14h15v9h6v-9h15L6-18h7Z" />
+      </g>;
+    })}
+    <path d="M0 367c72-22 125-3 198 33H0Zm600-12c-72-4-131 21-181 45h181Z" fill="#252443" />
+    <path d="M0 0h600v400H0z" filter={`url(#${id}grain)`} opacity=".12" style={{ mixBlendMode: "soft-light" }} />
+  </svg>;
 }
 
-function ConversationPreview() {
-  return (
-    <div
-      className="relative w-full overflow-hidden rounded-[20px] border border-border bg-card text-card-foreground shadow-[0_18px_48px_-24px_rgba(34,35,31,0.24)]"
-      role="img"
-      aria-label="Minh họa Fabae với Story, tin nhắn và ảnh chia sẻ trong một cuộc trò chuyện"
-    >
-      <div aria-hidden="true" className="pointer-events-none select-none">
-        <header className="flex items-center justify-between border-b border-border/70 px-4 py-3 sm:px-5">
-          <div className="flex items-center gap-2">
-            <img src="/logo.svg" alt="" className="size-6 object-contain" />
-            <span className="text-sm font-medium">Fabae</span>
-          </div>
-          <span className="rounded-full border border-border px-3 py-1 text-xs text-muted-foreground">Trò chuyện</span>
-        </header>
+function AvatarArt({ tone = 0 }: { tone?: number }) {
+  const colors = [["#d6a2ed", "#754d88"], ["#f1b39e", "#92586e"], ["#a1c9e9", "#506997"]];
+  const [light, dark] = colors[tone % colors.length];
+  return <svg viewBox="0 0 48 48" aria-hidden="true" className="lp-avatar-art">
+    <rect width="48" height="48" rx="24" fill={light} />
+    <path d="M8 48c1-13 8-19 16-19s16 6 17 19" fill={dark} />
+    <path d="M12 23c0-12 5-17 13-17 10 0 15 8 13 19l-3 9H13Z" fill="#483351" />
+    <ellipse cx="24" cy="22" rx="10" ry="13" fill="#f4c5a8" />
+    <path d="M13 20c0-13 9-18 18-13 6 3 8 9 7 16-4-3-7-8-9-13-3 6-9 9-16 10" fill="#483351" />
+    <path d="M20 23h1m6 0h1" stroke="#614352" strokeWidth="2.5" strokeLinecap="round" />
+    <path d="M21 29q3 3 6 0" fill="none" stroke="#b16d70" strokeWidth="1.5" strokeLinecap="round" />
+  </svg>;
+}
 
-        <div className="border-b border-border/70 px-4 py-4 sm:px-5">
-          <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-sm font-medium">Story bạn bè</h2>
-          </div>
-          <div className="flex gap-4">
-            {[
-              { initials: "NA", name: "Nhi", unseen: true },
-              { initials: "ML", name: "Minh", unseen: true },
-              { initials: "AT", name: "An", unseen: false },
-              { initials: "KT", name: "Khanh", unseen: false },
-            ].map((story) => (
-              <div key={story.name} className="flex min-w-0 flex-col items-center gap-1.5">
-                <span className={`flex size-11 items-center justify-center rounded-full border-[2px] p-0.5 ${story.unseen ? "border-primary" : "border-border"}`}>
-                  <span className="flex size-full items-center justify-center rounded-full bg-muted text-xs font-medium text-muted-foreground">{story.initials}</span>
-                </span>
-                <span className="text-xs text-muted-foreground">{story.name}</span>
-              </div>
-            ))}
-          </div>
+function ProductPreview() {
+  return <div className="lp-preview-stage" role="img" aria-label="Minh họa giao diện Fabae với danh sách bạn bè, ảnh và tin nhắn">
+    <div className="lp-orbit lp-orbit-one" /><div className="lp-orbit lp-orbit-two" />
+    <div className="lp-preview-window" aria-hidden="true">
+      <div className="lp-window-bar">
+        <span className="lp-window-dots"><i /><i /><i /></span>
+        <span className="lp-window-address"><LockKeyhole size={10} /> fabae</span>
+        <span className="lp-window-spacer" />
+      </div>
+      <div className="lp-preview-header">
+        <span className="lp-mini-brand"><img src="/logo.svg" alt="" /> Fabae</span>
+        <span className="lp-mini-pill"><span /> Bạn bè</span>
+        <AvatarArt />
+      </div>
+      <div className="lp-preview-body">
+        <div className="lp-preview-friends">
+          <span className="lp-mini-label">Bạn bè</span>
+          {["Minh Anh", "Gia Hân", "Hoàng An"].map((name, index) => <div className="lp-mini-friend" key={name}>
+            <AvatarArt tone={index} /><span>{name}<small>{["Ảnh mới", "Xin chào!", "Hẹn gặp nhé"][index]}</small></span>
+          </div>)}
         </div>
-
-        <div className="grid min-h-[286px] grid-cols-1 sm:min-h-[310px] sm:grid-cols-[minmax(0,0.78fr)_minmax(0,1.22fr)]">
-          <aside className="hidden border-r border-border/70 p-4 sm:block">
-            <h3 className="mb-3 text-xs font-medium text-muted-foreground">Gần đây</h3>
-            <div className="rounded-xl bg-accent px-3 py-3">
-              <div className="flex items-center gap-2">
-                <span className="flex size-8 items-center justify-center rounded-full bg-background text-xs font-medium">NA</span>
-                <span className="truncate text-sm font-medium">Nhi An</span>
-              </div>
-              <p className="mt-2 truncate text-xs text-muted-foreground">Ảnh mới gửi</p>
-            </div>
-            <div className="mt-2 flex items-center gap-2 px-3 py-3">
-              <span className="flex size-8 items-center justify-center rounded-full bg-muted text-xs font-medium text-muted-foreground">ML</span>
-              <span className="truncate text-sm text-muted-foreground">Minh Linh</span>
-            </div>
-            <div className="flex items-center gap-2 px-3 py-3">
-              <span className="flex size-8 items-center justify-center rounded-full bg-muted text-xs font-medium text-muted-foreground">AT</span>
-              <span className="truncate text-sm text-muted-foreground">An Thư</span>
-            </div>
-          </aside>
-
-          <section className="flex min-w-0 flex-col p-3 sm:p-4">
-            <div className="flex items-center gap-2 border-b border-border/60 pb-3">
-              <span className="flex size-8 items-center justify-center rounded-full bg-accent text-xs font-medium">NA</span>
-              <div className="min-w-0">
-                <p className="truncate text-sm font-medium">Nhi An</p>
-                <p className="text-xs text-muted-foreground">Đang hoạt động</p>
-              </div>
-              <span className="ml-auto size-2 rounded-full bg-online" aria-hidden="true" />
-            </div>
-
-            <div className="flex flex-1 flex-col justify-end gap-2 py-3">
-              <p className="w-fit max-w-[82%] rounded-2xl rounded-bl-md bg-muted px-3 py-2 text-xs leading-5 text-foreground sm:text-sm">Chiều nay trời đẹp ghê</p>
-              <div className="ml-auto w-[min(88%,220px)] overflow-hidden rounded-2xl rounded-br-md border border-border/70 bg-background p-1.5">
-                <div className="h-[112px] overflow-hidden rounded-xl sm:h-[126px]">
-                  <PhotoMoment />
-                </div>
-                <p className="px-2 pb-1 pt-2 text-xs text-muted-foreground">Ảnh · Nhi An</p>
-              </div>
-              <p className="ml-auto w-fit rounded-2xl rounded-br-md bg-chat-bubble-sent px-3 py-2 text-xs leading-5 text-chat-bubble-sent-foreground sm:text-sm">Gửi mình tấm này nhé</p>
-            </div>
-
-            <div className="flex items-center gap-2 rounded-full border border-border bg-background px-3 py-2 text-xs text-muted-foreground">
-              <MessageCircle className="size-4" aria-hidden="true" />
-              <span>Nhắn tin hoặc gửi ảnh</span>
-              <Camera className="ml-auto size-4" aria-hidden="true" />
-            </div>
-          </section>
+        <div className="lp-preview-story">
+          <div className="lp-mini-story-title"><span>Ảnh trong chat</span><span className="lp-mini-spark"><Sparkles size={13} /></span></div>
+          <div className="lp-preview-photo"><Landscape /><span className="lp-photo-tag"><span /> Ảnh mới</span></div>
+          <div className="lp-mini-caption"><AvatarArt tone={1} /><span>Gia Hân<small>Vừa xong</small></span><Heart size={17} /></div>
         </div>
       </div>
     </div>
-  );
+    <div className="lp-floating-message" aria-hidden="true"><span className="lp-float-icon"><MessageCircle size={19} /></span><span>Ảnh đẹp quá!<small>Gia Hân vừa nhắn</small></span><span className="lp-float-heart">♥</span></div>
+    <div className="lp-floating-photo" aria-hidden="true"><Landscape variant="dawn" /><span><ImageIcon size={12} /> Khoảnh khắc</span></div>
+  </div>;
 }
 
 const features = [
-  {
-    icon: Clock3,
-    title: "Story theo nhịp riêng",
-    description: "Chia sẻ khoảnh khắc qua Story có thời hạn và quyền xem riêng.",
-  },
-  {
-    icon: Images,
-    title: "Lưu điều muốn giữ",
-    description: "Xem lại những ảnh đã lưu trong thư viện của bạn.",
-  },
-  {
-    icon: Search,
-    title: "Tìm lại cuộc trò chuyện",
-    description: "Lọc tin chưa đọc, nhóm chat, hoặc tìm nội dung trong lịch sử trò chuyện.",
-  },
-  {
-    icon: Pin,
-    title: "Ghim người và nhóm quan trọng",
-    description: "Đưa cuộc trò chuyện ưu tiên lên đầu danh sách, đồng bộ theo tài khoản.",
-  },
-  {
-    icon: Images,
-    title: "Xem lại ảnh đã chia sẻ",
-    description: "Mở bảng thông tin cuộc trò chuyện để xem thành viên và ảnh còn khả dụng.",
-  },
+  { icon: Camera, title: "Chia sẻ ảnh", text: "Chụp hoặc tải ảnh lên, chia sẻ khoảnh khắc với những người bạn chọn.", tone: "violet" },
+  { icon: MessageCircle, title: "Trò chuyện riêng", text: "Nhắn tin, gửi ảnh và trả lời tin nhắn trong cuộc trò chuyện.", tone: "pink" },
+  { icon: LockKeyhole, title: "Kết nối bạn bè", text: "Kết bạn và trò chuyện riêng hoặc theo nhóm.", tone: "blue" },
 ];
 
-const steps = [
-  { title: "Chọn một cuộc trò chuyện", description: "Tìm bạn bè hoặc mở nhóm bạn đang trò chuyện." },
-  { title: "Gửi tin nhắn hoặc ảnh", description: "Chia sẻ điều đang diễn ra theo cách của bạn." },
-  { title: "Lưu khoảnh khắc muốn giữ", description: "Đưa ảnh đã lưu vào thư viện để xem lại." },
-];
-
-const LandingPage = () => {
+export default function LandingPage() {
   const [menuOpen, setMenuOpen] = useState(false);
-  const closeMenu = () => setMenuOpen(false);
-
-  return (
-    <div className="min-h-svh overflow-hidden bg-background text-foreground">
-      <header className="relative z-10 border-b border-border/70 bg-background">
-        <div className="mx-auto flex h-[68px] max-w-7xl items-center justify-between px-5 sm:px-8 lg:px-12">
-          <Link to="/" className={`flex items-center gap-2 ${focusRing}`} aria-label="Fabae, trang chủ">
-            <img src="/logo.svg" alt="" className="size-7 object-contain" />
-            <span className="text-lg font-semibold">Fabae</span>
-          </Link>
-
-          <nav className="hidden items-center gap-8 md:flex" aria-label="Điều hướng chính">
-            <a className={`text-sm text-muted-foreground transition-colors hover:text-foreground ${focusRing}`} href="#tinh-nang">Tính năng</a>
-            <a className={`text-sm text-muted-foreground transition-colors hover:text-foreground ${focusRing}`} href="#cach-hoat-dong">Cách hoạt động</a>
-          </nav>
-
-          <div className="hidden items-center gap-5 md:flex">
-            <Link to="/signin" className={`text-sm text-muted-foreground transition-colors hover:text-foreground ${focusRing}`}>Đăng nhập</Link>
-            <Button asChild size="default" className="h-11 rounded-lg px-5">
-              <Link to="/signup">Tạo tài khoản</Link>
-            </Button>
-          </div>
-
-          <button
-            type="button"
-            id="mobile-menu-toggle"
-            className={`inline-flex size-10 items-center justify-center rounded-lg border border-border text-foreground transition-colors hover:bg-accent md:hidden ${focusRing}`}
-            aria-label={menuOpen ? "Đóng menu" : "Mở menu"}
-            aria-expanded={menuOpen}
-            aria-controls="mobile-navigation"
-            onClick={() => setMenuOpen((open) => !open)}
-          >
-            {menuOpen ? <X className="size-5" aria-hidden="true" /> : <Menu className="size-5" aria-hidden="true" />}
-          </button>
-        </div>
-
-        <nav
-          id="mobile-navigation"
-          hidden={!menuOpen}
-          onKeyDown={(event) => {
-            if (event.key === "Escape") {
-              closeMenu();
-              document.getElementById("mobile-menu-toggle")?.focus();
-            }
-          }}
-          className="absolute inset-x-0 top-full border-b border-border bg-background px-5 py-4 shadow-sm md:hidden"
-          aria-label="Điều hướng di động"
-        >
-          <div className="mx-auto flex max-w-7xl flex-col gap-1">
-            <a onClick={closeMenu} className={`rounded-lg px-3 py-3 text-sm hover:bg-accent ${focusRing}`} href="#tinh-nang">Tính năng</a>
-            <a onClick={closeMenu} className={`rounded-lg px-3 py-3 text-sm hover:bg-accent ${focusRing}`} href="#cach-hoat-dong">Cách hoạt động</a>
-            <Link onClick={closeMenu} className={`rounded-lg px-3 py-3 text-sm hover:bg-accent ${focusRing}`} to="/signin">Đăng nhập</Link>
-            <Button asChild className="mt-2 h-11 rounded-lg">
-              <Link onClick={closeMenu} to="/signup">Tạo tài khoản</Link>
-            </Button>
-          </div>
+  return <div className="lp-root">
+    <header className="lp-header">
+      <div className="lp-nav lp-container">
+        <Link to="/" className="lp-brand"><img src="/logo.svg" alt="" />Fabae</Link>
+        <nav className="lp-desktop-nav" aria-label="Điều hướng chính">
+          <a href="#tinh-nang">Tính năng</a><a href="#cach-hoat-dong">Cách hoạt động</a>
         </nav>
-      </header>
-
-      <main>
-        <section className="border-b border-border/70">
-          <div className="mx-auto grid max-w-7xl items-center gap-12 px-5 pb-16 pt-14 sm:px-8 sm:pb-20 sm:pt-16 lg:grid-cols-[0.82fr_1.18fr] lg:gap-14 lg:px-12 lg:pb-24 lg:pt-24">
-            <div className="max-w-xl">
-              <h1 className="max-w-[12ch] text-[2.5rem] font-medium leading-[1.06] tracking-[-0.035em] sm:text-5xl lg:text-[3.75rem]">Chuyện trò bằng ảnh, gần nhau mỗi ngày</h1>
-              <p className="mt-6 max-w-[36rem] text-base leading-7 text-muted-foreground sm:text-lg sm:leading-8">Nhắn tin với bạn bè, gửi ảnh và chia sẻ Story trong cùng một nơi.</p>
-              <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
-                <Button asChild size="lg" className="h-12 rounded-xl bg-gradient-chat px-6 text-white shadow-bubble hover:opacity-95">
-                  <Link to="/signup">Tạo tài khoản</Link>
-                </Button>
-                <Link to="/signin" className={`inline-flex min-h-11 items-center text-sm font-medium text-foreground underline decoration-border underline-offset-4 transition-colors hover:decoration-foreground ${focusRing}`}>Đã có tài khoản? Đăng nhập</Link>
-              </div>
-              <a className={`mt-10 inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground ${focusRing}`} href="#tinh-nang">
-                Khám phá Fabae <ArrowDown className="size-4" aria-hidden="true" />
-              </a>
+        <div className="lp-nav-actions"><Link className="lp-signin" to="/signin">Đăng nhập</Link><Link className="lp-button lp-button-small" to="/signup">Tạo tài khoản <ArrowRight size={16} /></Link></div>
+        <button className="lp-menu-toggle" type="button" aria-label={menuOpen ? "Đóng menu" : "Mở menu"} aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X /> : <Menu />}</button>
+      </div>
+      {menuOpen && <nav className="lp-mobile-nav" aria-label="Điều hướng di động" onClick={() => setMenuOpen(false)}>
+        <a href="#tinh-nang">Tính năng</a><a href="#cach-hoat-dong">Cách hoạt động</a><Link to="/signin">Đăng nhập</Link><Link to="/signup">Tạo tài khoản</Link>
+      </nav>}
+    </header>
+    <main>
+      <section className="lp-hero">
+        <div className="lp-container lp-hero-layout">
+          <div className="lp-hero-copy">
+            <div className="lp-eyebrow"><span className="lp-live-dot" /> Không gian ảnh & trò chuyện</div>
+            <h1>Khoảnh khắc nhỏ.<br /><span>Kết nối thật.</span></h1>
+            <p>Chia sẻ những gì đang diễn ra với bạn bè qua ảnh và tin nhắn riêng trên Fabae.</p>
+            <div className="lp-hero-actions">
+              <Link className="lp-button" to="/signup">Bắt đầu miễn phí <ArrowRight size={19} /></Link>
+              <Link className="lp-button lp-button-outline" to="/signin">Đăng nhập</Link>
             </div>
-
-            <div className="relative mx-auto w-full max-w-[680px] lg:mx-0 lg:max-w-none">
-              <ConversationPreview />
-            </div>
+            <a className="lp-explore" href="#tinh-nang"><ArrowDown size={15} /> Khám phá tính năng</a>
           </div>
-        </section>
-
-        <section id="tinh-nang" className="scroll-mt-8 border-b border-border/70">
-          <div className="mx-auto grid max-w-7xl gap-10 px-5 py-16 sm:px-8 sm:py-20 lg:grid-cols-[0.85fr_1.15fr] lg:gap-20 lg:px-12 lg:py-24">
-            <div className="max-w-xl">
-              <h2 className="text-3xl font-medium leading-tight tracking-[-0.025em] sm:text-4xl">Một cuộc trò chuyện có thể bắt đầu bằng một tấm ảnh</h2>
-              <p className="mt-4 text-base leading-7 text-muted-foreground">Tin nhắn, ảnh và Story ở cạnh nhau, để bạn chia sẻ khoảnh khắc theo cách tự nhiên.</p>
-            </div>
-            <div className="border-y border-border">
-              <article className="py-6 sm:py-8">
-                <div className="flex items-center gap-2 text-muted-foreground">
-                  <MessageCircle className="size-[18px]" strokeWidth={1.7} aria-hidden="true" />
-                  <span className="text-sm">Trong cuộc trò chuyện</span>
-                </div>
-                <h3 className="mt-4 max-w-[18ch] text-2xl font-medium leading-tight sm:text-3xl">Chữ và ảnh cùng kể một câu chuyện</h3>
-                <p className="mt-3 max-w-[42ch] text-sm leading-6 text-muted-foreground">Gửi tin nhắn hoặc chia sẻ ảnh ngay trong cuộc trò chuyện với bạn bè.</p>
-              </article>
-              <div className="divide-y divide-border border-t border-border">
-                {features.map(({ icon: Icon, title, description }) => (
-                  <article key={title} className="grid gap-2 py-5 sm:grid-cols-[minmax(150px,0.7fr)_1fr] sm:gap-6">
-                    <h3 className="flex items-center gap-2 text-base font-medium">
-                      <Icon className="size-4 shrink-0 text-muted-foreground" strokeWidth={1.7} aria-hidden="true" />
-                      {title}
-                    </h3>
-                    <p className="max-w-[42ch] text-sm leading-6 text-muted-foreground sm:pl-6">{description}</p>
-                  </article>
-                ))}
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section id="cach-hoat-dong" className="border-b border-border/70">
-          <div className="mx-auto grid max-w-7xl gap-10 px-5 py-16 sm:px-8 sm:py-20 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20 lg:px-12 lg:py-24">
-            <div>
-              <h2 className="max-w-[13ch] text-3xl font-medium leading-tight tracking-[-0.025em] sm:text-4xl">Từ một lời nhắn đến một kỷ niệm</h2>
-              <p className="mt-4 max-w-[38ch] text-base leading-7 text-muted-foreground">Bắt đầu với người bạn muốn gặp, rồi để câu chuyện tiếp tục bằng chữ, ảnh hoặc Story.</p>
-            </div>
-            <ol className="divide-y divide-border border-y border-border">
-              {steps.map((step, index) => (
-                <li key={step.title} className="grid grid-cols-[40px_1fr] gap-4 py-5 sm:grid-cols-[48px_1fr] sm:gap-5 sm:py-6">
-                  <span className="pt-0.5 text-sm tabular-nums text-muted-foreground">0{index + 1}</span>
-                  <div>
-                    <h3 className="text-base font-medium">{step.title}</h3>
-                    <p className="mt-1.5 text-sm leading-6 text-muted-foreground">{step.description}</p>
-                  </div>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </section>
-
-        <section className="bg-card">
-          <div className="mx-auto flex max-w-7xl flex-col gap-7 px-5 py-16 sm:px-8 sm:py-20 md:flex-row md:items-end md:justify-between lg:px-12 lg:py-24">
-            <div className="max-w-2xl">
-              <h2 className="text-3xl font-medium leading-tight tracking-[-0.025em] sm:text-4xl">Bắt đầu bằng một cuộc trò chuyện</h2>
-              <p className="mt-4 text-base leading-7 text-muted-foreground">Tạo tài khoản Fabae và kết nối với bạn bè của bạn.</p>
-            </div>
-            <Button asChild size="lg" className="h-12 shrink-0 rounded-xl bg-gradient-chat px-6 text-white shadow-bubble hover:opacity-95">
-              <Link to="/signup">Tạo tài khoản</Link>
-            </Button>
-          </div>
-        </section>
-      </main>
-
-      <footer className="border-t border-border/70">
-        <div className="mx-auto flex max-w-7xl flex-col gap-4 px-5 py-6 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-8 lg:px-12">
-          <Link to="/" className={`flex items-center gap-2 text-foreground ${focusRing}`}>
-            <img src="/logo.svg" alt="" className="size-5 object-contain" />
-            <span className="font-medium">Fabae</span>
-          </Link>
-          <nav className="flex flex-wrap gap-x-5 gap-y-2" aria-label="Liên kết pháp lý">
-            <Link className={`underline decoration-border underline-offset-4 hover:text-foreground ${focusRing}`} to="/terms">Điều khoản dịch vụ</Link>
-            <Link className={`underline decoration-border underline-offset-4 hover:text-foreground ${focusRing}`} to="/privacy">Chính sách bảo mật</Link>
-          </nav>
+          <ProductPreview />
         </div>
-      </footer>
-    </div>
-  );
-};
-
-export default LandingPage;
+      </section>
+      <section id="tinh-nang" className="lp-features lp-container">
+        <div className="lp-section-heading"><span className="lp-kicker">Khám phá Fabae</span><h2>Mọi kết nối trong một nơi</h2></div>
+        <div className="lp-feature-grid">{features.map(({ icon: Icon, title, text, tone }) => <article className="lp-feature-card" key={title}>
+          <span className={`lp-feature-icon ${tone}`}><Icon size={23} /></span><h3>{title}</h3><p>{text}</p>
+        </article>)}</div>
+      </section>
+      <section id="cach-hoat-dong" className="lp-start lp-container">
+        <div><span className="lp-kicker">Cách hoạt động</span><h2>Bắt đầu chỉ với vài bước</h2>
+          <p>Tạo tài khoản, kết bạn và gửi khoảnh khắc đầu tiên của bạn.</p></div>
+        <Link className="lp-button" to="/signup">Tạo tài khoản <ArrowRight size={18} /></Link>
+      </section>
+    </main>
+    <footer className="lp-footer"><div className="lp-container"><Link className="lp-brand" to="/"><img src="/logo.svg" alt="" />Fabae</Link>
+      <nav aria-label="Liên kết pháp lý"><Link to="/terms">Điều khoản dịch vụ</Link><Link to="/privacy">Chính sách bảo mật</Link></nav>
+    </div></footer>
+  </div>;
+}

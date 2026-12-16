@@ -5,6 +5,7 @@ import {
     getMessageImage,
     sendDirectMessage,
     sendGroupMessage,
+    forwardMessage,
 } from "../controllers/messageController.js";
 import { checkFriendship, checkGroupMembership } from "../middlewares/friendMiddleware.js";
 import { parseMessageImage } from "../middlewares/messageImageUpload.js";
@@ -18,6 +19,7 @@ const messageImageProcessLimit = createRateLimit({ limit: 60, windowMs: 15 * 60 
 router.get("/images/:filename", getMessageImage);
 router.post("/upload-image", messageImageUploadLimit, parseMessageImage, uploadMessageImage);
 router.post("/process-image", messageImageProcessLimit, parseMessageImage, processImage);
+router.post("/forward", createRateLimit({ limit: 60, windowMs: 60_000 }), forwardMessage);
 router.post("/direct", checkFriendship, sendDirectMessage);
 router.post("/group", checkGroupMembership, sendGroupMessage);
 

@@ -10,4 +10,14 @@ export const notificationService = {
   async markAllRead() {
     await api.patch("/notifications/read");
   },
+
+  async getPage(before?: string) {
+    const res = await api.get<{ notifications: AppNotification[]; nextCursor: string | null }>("/notifications", { params: before ? { before } : undefined });
+    return res.data;
+  },
+
+  async markRead(id: string) {
+    const res = await api.patch<{ readAt: string }>("/notifications/" + encodeURIComponent(id) + "/read");
+    return res.data.readAt;
+  },
 };

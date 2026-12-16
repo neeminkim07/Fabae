@@ -13,7 +13,6 @@ import adminRoute from "./routes/adminRoute.js";
 import storyRoute from "./routes/storyRoute.js";
 import libraryRoute from "./routes/libraryRoute.js";
 import sessionRoute from "./routes/sessionRoute.js";
-import { cleanupExpiredStories } from "./controllers/storyController.js";
 import { cleanupExpiredMessageImages } from "./services/messageImageCleanupService.js";
 import cookieParser from "cookie-parser";
 import { protectedRoute } from "./middlewares/authMiddleware.js";
@@ -88,12 +87,7 @@ app.use("/api/library", libraryRoute);
 app.use("/api/sessions", sessionRoute);
 
 connectDB().then(() => {
-  void cleanupExpiredStories().catch((error) => console.error("Không dọn được Story hết hạn", error));
   void cleanupExpiredMessageImages().catch((error) => console.error("Không dọn được ảnh tin nhắn hết hạn", error));
-  const storyCleanupTimer = setInterval(() => {
-    void cleanupExpiredStories().catch((error) => console.error("Không dọn được Story hết hạn", error));
-  }, 60 * 60 * 1000);
-  storyCleanupTimer.unref();
   const messageImageCleanupTimer = setInterval(() => {
     void cleanupExpiredMessageImages().catch((error) => console.error("Không dọn được ảnh tin nhắn hết hạn", error));
   }, 5 * 60 * 1000);

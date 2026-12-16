@@ -4,9 +4,25 @@ import { Popover, PopoverContent, PopoverDescription, PopoverHeader, PopoverTitl
 import { CHAT_THEMES, useThemeStore } from "@/stores/useThemeStore";
 import { cn } from "@/lib/utils";
 
-export default function ChatThemePicker({ compact = false }: { compact?: boolean }) {
+export function ChatThemeOptions() {
   const { chatTheme, setChatTheme } = useThemeStore();
+  return <div className="grid grid-cols-2 gap-2">
+    {CHAT_THEMES.map((theme) => {
+      const active = chatTheme === theme.id;
+      return <button key={theme.id} type="button" aria-pressed={active} onClick={() => setChatTheme(theme.id)}
+        className={cn(
+          "flex items-center gap-2 rounded-xl border px-2.5 py-2 text-left text-xs font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+          active ? "border-primary bg-accent text-foreground shadow-xs" : "border-border/80 bg-card hover:border-primary/40 hover:bg-muted/50",
+        )}>
+        <span className="flex size-5 shrink-0 items-center justify-center rounded-full text-white shadow-xs" style={{ background: theme.swatch }}>
+          {active && <Check className="size-3 stroke-[3]" />}
+        </span><span className="truncate">{theme.label}</span>
+      </button>;
+    })}
+  </div>;
+}
 
+export default function ChatThemePicker({ compact = false }: { compact?: boolean }) {
   return (
     <Popover>
       <PopoverTrigger
@@ -35,33 +51,7 @@ export default function ChatThemePicker({ compact = false }: { compact?: boolean
           <PopoverTitle className="text-sm">Chủ đề màu sắc</PopoverTitle>
           <PopoverDescription className="text-xs">Tùy chỉnh sắc màu bong bóng tin nhắn và nền chat.</PopoverDescription>
         </PopoverHeader>
-        <div className="grid grid-cols-2 gap-2">
-          {CHAT_THEMES.map((theme) => {
-            const active = chatTheme === theme.id;
-            return (
-              <button
-                key={theme.id}
-                type="button"
-                aria-pressed={active}
-                onClick={() => setChatTheme(theme.id)}
-                className={cn(
-                  "flex items-center gap-2 rounded-xl border px-2.5 py-2 text-left text-xs font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                  active
-                    ? "border-primary bg-accent text-foreground shadow-xs"
-                    : "border-border/80 bg-card hover:border-primary/40 hover:bg-muted/50",
-                )}
-              >
-                <span
-                  className="flex size-5 shrink-0 items-center justify-center rounded-full text-white shadow-xs"
-                  style={{ background: theme.swatch }}
-                >
-                  {active && <Check className="size-3 stroke-[3]" />}
-                </span>
-                <span className="truncate">{theme.label}</span>
-              </button>
-            );
-          })}
-        </div>
+        <ChatThemeOptions />
       </PopoverContent>
     </Popover>
   );

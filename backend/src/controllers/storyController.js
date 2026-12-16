@@ -2,6 +2,9 @@ import { randomUUID } from "node:crypto";
 import { mkdir, readFile, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { query, withTransaction } from "../libs/db.js";
+import { io } from "../socket/index.js";
+import { createDirectConversation } from "../services/conversationService.js";
+import { createAndUpdateMessage, emitNewMessage } from "../utils/messageHelper.js";
 import {
   getMessageImageDimensions,
   getMessageImageExtension,
@@ -15,16 +18,59 @@ const validId = (id) => {
   return /^\d{1,19}$/.test(value) && BigInt(value) > 0n && BigInt(value) <= 9223372036854775807n;
 };
 
-const canViewStorySql = `
+export const replyToStory = async (req, res) => {
+  const { storyId } = req.params;
+  const content = req.body?.content;
+  if (!validId(storyId)) return res.status(404).json({ message: "Không tìm thấy Story" });
+  if (typeof content !== "string" || !content.trim() || content.trim().length > 1000) {
+    return res.status(400).json({ message: "Nhập câu trả lời tối đa 1.000 ký tự" });
+  }
+  try {
+    const access = await query(
+      `SELECT s.user_id FROM stories s JOIN users u ON u.id = s.user_id
+       WHERE s.id = $1 AND u.is_suspended = FALSE
+         AND s.user_id <> $2 AND (${canViewStorySql})`,
+      [storyId, req.user._id],
+    );
+    if (!access.rowCount) return res.status(404).json({ message: "Không thể trả lời Story này" });
+    const ownerId = access.rows[0].user_id;
+    const friendship = await query(
+      `SELECT 1 FROM friends WHERE user_a = LEAST($1::bigint, $2::bigint)
+       AND user_b = GREATEST($1::bigint, $2::bigint)
+       AND NOT EXISTS (SELECT 1 FROM blocked_users WHERE
+         (blocker_id = $1 AND blocked_id = $2) OR (blocker_id = $2 AND blocked_id = $1))`,
+      [req.user._id, ownerId],
+    );
+    if (!friendship.rowCount) return res.status(403).json({ message: "Kết bạn trước khi gửi tin nhắn riêng" });
+    const conversationId = await createDirectConversation(req.user._id, String(access.rows[0].user_id));
+    const result = await createAndUpdateMessage({ conversationId, senderId: req.user._id, content: content.trim(), replyStoryId: storyId });
+    emitNewMessage(io, result.message, result.conversation);
+    return res.status(201).json({ message: result.message });
+  } catch (error) {
+    console.error("Lỗi khi trả lời Story", error);
+    return res.status(500).json({ message: "Không thể gửi trả lời Story" });
+  }
+};
+
+export const canViewStorySql = `
   s.user_id = $2 OR (
-    s.audience = 'friends' AND u.story_visibility = 'friends' AND EXISTS (
-      SELECT 1 FROM friends f
-      WHERE f.user_a = LEAST(s.user_id, $2::bigint)
-        AND f.user_b = GREATEST(s.user_id, $2::bigint)
-    )
+    u.story_visibility = 'friends'
+    AND NOT EXISTS (SELECT 1 FROM blocked_users b WHERE
+      (b.blocker_id = s.user_id AND b.blocked_id = $2) OR
+      (b.blocked_id = s.user_id AND b.blocker_id = $2))
+    AND (s.audience = 'everyone' OR
+      (s.audience = 'selected' AND EXISTS (
+        SELECT 1 FROM story_recipients r WHERE r.story_id = s.id AND r.user_id = $2
+      )) OR
+      (s.audience = 'friends' AND EXISTS (
+        SELECT 1 FROM friends f WHERE f.user_a = LEAST(s.user_id, $2::bigint)
+          AND f.user_b = GREATEST(s.user_id, $2::bigint)
+      )))
   )`;
 
 export const listStories = async (req, res) => {
+  const cursor = req.query.cursor ?? null;
+  if (cursor !== null && !validId(cursor)) return res.status(400).json({ message: "Cursor không hợp lệ" });
   try {
     const result = await query(
       `SELECT s.id, s.user_id, s.caption, s.audience, s.expires_at, s.created_at,
@@ -34,15 +80,14 @@ export const listStories = async (req, res) => {
               EXISTS (SELECT 1 FROM story_views v WHERE v.story_id = s.id AND v.viewer_id = $1) AS is_viewed,
               (SELECT COUNT(*)::int FROM story_views v WHERE v.story_id = s.id) AS view_count
        FROM stories s JOIN users u ON u.id = s.user_id
-       WHERE s.expires_at > NOW() AND u.is_suspended = FALSE
-         AND (s.user_id = $1 OR (s.audience = 'friends' AND u.story_visibility = 'friends' AND EXISTS (
-           SELECT 1 FROM friends f WHERE f.user_a = LEAST(s.user_id, $1::bigint)
-             AND f.user_b = GREATEST(s.user_id, $1::bigint)
-         )))
-       ORDER BY s.created_at DESC, s.id DESC LIMIT 200`,
-      [req.user._id],
+       WHERE u.is_suspended = FALSE
+         AND (${canViewStorySql.replaceAll("$2", "$1")})
+         AND ($2::bigint IS NULL OR s.id < $2::bigint)
+       ORDER BY s.id DESC LIMIT 101`,
+      [req.user._id, cursor],
     );
-    return res.status(200).json({ stories: result.rows.map((row) => ({
+    const rows = result.rows.slice(0, 100);
+    return res.status(200).json({ nextCursor: result.rows.length > 100 ? String(rows[rows.length - 1].id) : null, stories: rows.map((row) => ({
       _id: String(row.id),
       userId: String(row.user_id),
       ownerUsername: row.owner_username,
@@ -66,8 +111,21 @@ export const createStory = async (req, res) => {
   if (!req.file) return res.status(400).json({ message: "Chọn ảnh JPEG, PNG, WebP hoặc GIF" });
   const caption = req.body?.caption ?? "";
   const requestedAudience = req.body?.audience ?? "friends";
-  if (typeof caption !== "string" || caption.trim().length > 300 || !["friends", "private"].includes(requestedAudience)) {
+  if (typeof caption !== "string" || caption.trim().length > 300 || !["friends", "private", "everyone", "selected"].includes(requestedAudience)) {
     return res.status(400).json({ message: "Chú thích hoặc đối tượng xem Story không hợp lệ" });
+  }
+  let recipients = [];
+  if (requestedAudience === "selected") {
+    try {
+      const parsed = JSON.parse(req.body.recipientIds ?? "[]");
+      if (!Array.isArray(parsed)) throw new Error("Invalid recipients");
+      recipients = [...new Set(parsed)];
+    } catch {
+      return res.status(400).json({ message: "Danh sách người xem không hợp lệ" });
+    }
+    if (!recipients.length || recipients.length > 20 || recipients.some((id) => typeof id !== "string" || !validId(id))) {
+      return res.status(400).json({ message: "Chọn từ 1 đến 20 người bạn để chia sẻ" });
+    }
   }
 
   const extension = getMessageImageExtension(req.file.mimetype);
@@ -80,7 +138,22 @@ export const createStory = async (req, res) => {
 
   try {
     const ownerPrivacy = await query("SELECT story_visibility FROM users WHERE id = $1", [req.user._id]);
+    if (ownerPrivacy.rows[0]?.story_visibility === "private" && requestedAudience !== "private") {
+      return res.status(403).json({ message: "Tắt chế độ Story chỉ mình tôi trong cài đặt quyền riêng tư để chia sẻ." });
+    }
     const audience = ownerPrivacy.rows[0]?.story_visibility === "private" ? "private" : requestedAudience;
+    if (audience === "selected") {
+      const allowed = await query(
+        `SELECT CASE WHEN user_a = $1 THEN user_b ELSE user_a END AS id FROM friends
+         WHERE (user_a = $1 OR user_b = $1)
+           AND CASE WHEN user_a = $1 THEN user_b ELSE user_a END = ANY($2::bigint[])
+           AND NOT EXISTS (SELECT 1 FROM blocked_users b WHERE
+             (b.blocker_id = $1 AND b.blocked_id = CASE WHEN user_a = $1 THEN user_b ELSE user_a END) OR
+             (b.blocked_id = $1 AND b.blocker_id = CASE WHEN user_a = $1 THEN user_b ELSE user_a END))`,
+        [req.user._id, recipients],
+      );
+      if (allowed.rowCount !== recipients.length) return res.status(400).json({ message: "Chỉ có thể chọn bạn bè hiện tại" });
+    }
     const processorUrl = new URL(process.env.IMAGE_PROCESSOR_URL || "http://127.0.0.1:8001/process");
     processorUrl.pathname = "/validate";
     processorUrl.search = "";
@@ -106,13 +179,25 @@ export const createStory = async (req, res) => {
     const imagePath = path.join(uploadsDirectory, filename);
     await writeFile(imagePath, req.file.buffer, { flag: "wx" });
     try {
-      const created = await query(
-        `INSERT INTO stories (user_id, image_filename, caption, audience, expires_at)
-         VALUES ($1, $2, $3, $4, NOW() + INTERVAL '24 hours')
-         RETURNING id, caption, audience, expires_at, created_at`,
-        [req.user._id, filename, caption.trim(), audience],
-      );
+      const created = await withTransaction(async (client) => {
+        const result = await client.query(
+          `INSERT INTO stories (user_id, image_filename, caption, audience, expires_at)
+           VALUES ($1, $2, $3, $4, NULL)
+           RETURNING id, caption, audience, expires_at, created_at`,
+          [req.user._id, filename, caption.trim(), audience],
+        );
+        if (audience === "selected") {
+          await client.query(
+            "INSERT INTO story_recipients (story_id, user_id) SELECT $1, unnest($2::bigint[])",
+            [result.rows[0].id, recipients],
+          );
+        }
+        return result;
+      });
       const row = created.rows[0];
+      if (audience !== "private") {
+        void notifyStoryViewers(String(row.id), req.user).catch((error) => console.error("Không gửi được thông báo Story", error));
+      }
       return res.status(201).json({ story: {
         _id: String(row.id), userId: req.user._id,
         ownerUsername: req.user.username, ownerDisplayName: req.user.displayName,
@@ -130,13 +215,41 @@ export const createStory = async (req, res) => {
   }
 };
 
+async function notifyStoryViewers(storyId, owner) {
+  const result = await query(
+    `INSERT INTO notifications (user_id, actor_id, type, message)
+     SELECT u.id, s.user_id, 'story_new', $3
+     FROM stories s JOIN users owner ON owner.id = s.user_id
+     JOIN users u ON u.id <> s.user_id
+     WHERE s.id = $1 AND s.user_id = $2 AND owner.story_visibility = 'friends'
+       AND NOT u.is_suspended
+       AND NOT EXISTS (SELECT 1 FROM blocked_users b WHERE
+         (b.blocker_id = s.user_id AND b.blocked_id = u.id) OR
+         (b.blocked_id = s.user_id AND b.blocker_id = u.id))
+       AND (s.audience = 'everyone' OR
+         (s.audience = 'selected' AND EXISTS (SELECT 1 FROM story_recipients r WHERE r.story_id = s.id AND r.user_id = u.id)) OR
+         (s.audience = 'friends' AND EXISTS (SELECT 1 FROM friends f WHERE
+           f.user_a = LEAST(s.user_id, u.id) AND f.user_b = GREATEST(s.user_id, u.id))))
+     RETURNING id, user_id, type, message, read_at, created_at`,
+    [storyId, owner._id, `${owner.displayName} vừa đăng ảnh`],
+  );
+  for (const row of result.rows) {
+    const notification = {
+      _id: String(row.id), type: row.type, message: row.message,
+      readAt: row.read_at, createdAt: row.created_at,
+      actor: { _id: owner._id, username: owner.username, displayName: owner.displayName, avatarUrl: owner.avatarUrl },
+    };
+    io.to(`user:${row.user_id}`).emit("story-created", { notification, storyId });
+  }
+}
+
 export const getStoryImage = async (req, res) => {
   const { storyId } = req.params;
   if (!validId(storyId)) return res.status(404).json({ message: "Không tìm thấy Story" });
   try {
     const access = await query(
       `SELECT s.image_filename FROM stories s JOIN users u ON u.id = s.user_id
-       WHERE s.id = $1 AND s.expires_at > NOW() AND u.is_suspended = FALSE
+       WHERE s.id = $1 AND u.is_suspended = FALSE
          AND (${canViewStorySql})`,
       [storyId, req.user._id],
     );
@@ -168,14 +281,14 @@ export const markStoryViewed = async (req, res) => {
     const result = await query(
       `INSERT INTO story_views (story_id, viewer_id)
        SELECT s.id, $2 FROM stories s JOIN users u ON u.id = s.user_id
-       WHERE s.id = $1 AND s.expires_at > NOW() AND u.is_suspended = FALSE
+       WHERE s.id = $1 AND u.is_suspended = FALSE
          AND (${canViewStorySql}) AND s.user_id <> $2
        ON CONFLICT (story_id, viewer_id) DO NOTHING`,
       [storyId, req.user._id],
     );
     const exists = result.rowCount || (await query(
       `SELECT 1 FROM stories s JOIN users u ON u.id = s.user_id
-       WHERE s.id = $1 AND s.expires_at > NOW() AND u.is_suspended = FALSE AND (${canViewStorySql})`,
+       WHERE s.id = $1 AND u.is_suspended = FALSE AND (${canViewStorySql})`,
       [storyId, req.user._id],
     )).rowCount;
     if (!exists) return res.status(404).json({ message: "Không tìm thấy Story" });
@@ -200,17 +313,4 @@ export const deleteStory = async (req, res) => {
     console.error("Lỗi khi xóa Story", error);
     return res.status(500).json({ message: "Không thể xóa Story" });
   }
-};
-
-export const cleanupExpiredStories = async () => {
-  const expired = await withTransaction(async (client) => {
-    const rows = await client.query("DELETE FROM stories WHERE expires_at <= NOW() RETURNING image_filename");
-    return rows.rows;
-  });
-  await Promise.all(expired.map(async ({ image_filename: filename }) => {
-    if (!/^[\da-f-]{36}\.(?:jpg|png|webp|gif)$/i.test(filename)) return;
-    await unlink(path.join(uploadsDirectory, filename)).catch((error) => {
-      if (error.code !== "ENOENT") console.error("Không xóa được ảnh Story hết hạn", error);
-    });
-  }));
 };

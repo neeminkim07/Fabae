@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router";
-import { ArrowLeft, Bookmark, Download, ImagePlus, Trash2 } from "lucide-react";
+import { Bookmark, Download, ImagePlus, Images, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { libraryService, type LibraryDateFilter, type LibraryFilter, type LibraryItem } from "@/services/libraryService";
+import "./home-dashboard.css";
+import "./library-page.css";
 
 function LibraryThumbnail({ item, onOpen }: { item: LibraryItem; onOpen: (item: LibraryItem) => void }) {
   const container = useRef<HTMLButtonElement>(null);
@@ -141,29 +142,29 @@ const LibraryPage = () => {
   };
 
   return (
-    <main className="min-h-screen bg-background px-4 py-6 text-foreground sm:px-6 md:py-10">
-      <div className="mx-auto flex max-w-6xl flex-col gap-7">
-        <header className="flex flex-wrap items-center justify-between gap-5 rounded-2xl border border-border bg-card p-5 shadow-soft">
-          <div className="flex items-start gap-4">
-            <div className="mt-0.5 flex size-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-400 via-orange-500 to-rose-500 text-white shadow-sm"><Bookmark className="size-5" /></div>
+    <main className="home-dashboard library-page text-foreground">
+      <div className="library-content">
+        <header className="library-hero">
+          <div className="library-hero-copy">
+            <span className="library-hero-icon"><Bookmark className="size-5" /></span>
             <div>
-              <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Thư viện ảnh</h1>
-              <p className="mt-1 max-w-2xl text-sm leading-relaxed text-muted-foreground">Ảnh bạn chủ động lưu từ tin nhắn và Story. Bản sao trong thư viện vẫn còn khi nội dung gốc bị xóa hoặc hết hạn.</p>
+              <p className="library-eyebrow">KHOẢNH KHẮC CỦA BẠN</p>
+              <h1>Thư viện ảnh</h1>
+              <p>Những bức ảnh bạn đã lưu từ tin nhắn, ảnh chia sẻ và ảnh tải lên — tất cả ở cùng một nơi.</p>
             </div>
           </div>
-          <div className="flex w-full flex-wrap gap-2 sm:w-auto">
+          <div className="library-hero-actions">
             <input ref={uploadInput} type="file" accept="image/jpeg,image/png,image/webp,image/gif" className="hidden" onChange={(event) => void uploadImage(event.target.files?.[0])} />
-            <Button type="button" className="flex-1 rounded-xl bg-gradient-chat text-white shadow-bubble hover:opacity-95 sm:flex-none" disabled={uploading} onClick={() => uploadInput.current?.click()}><ImagePlus className="size-4" />{uploading ? "Đang tải…" : "Thêm ảnh"}</Button>
-            <Button variant="outline" className="flex-1 rounded-xl sm:flex-none" asChild><Link to="/"><ArrowLeft className="size-4" />Quay lại chat</Link></Button>
+            <Button type="button" className="library-upload-button" disabled={uploading} onClick={() => uploadInput.current?.click()}><ImagePlus className="size-4" />{uploading ? "Đang tải ảnh…" : "Tải ảnh lên"}</Button>
           </div>
         </header>
 
-        <section aria-label="Bộ lọc thư viện" className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border bg-card p-4 shadow-soft sm:p-5">
+        <section aria-label="Bộ lọc thư viện" className="library-toolbar">
           <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Nguồn ảnh">
             {([
               { id: "all", label: "Tất cả" },
               { id: "message", label: "Tin nhắn" },
-              { id: "story", label: "Story" },
+              { id: "story", label: "Ảnh chia sẻ" },
               { id: "upload", label: "Tải lên riêng" },
             ] as const).map((tab) => (
               <button
@@ -171,15 +172,15 @@ const LibraryPage = () => {
                 type="button"
                 aria-pressed={filter === tab.id}
                 onClick={() => setFilter(tab.id)}
-                className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${filter === tab.id ? "bg-gradient-chat text-white shadow-xs" : "bg-muted/70 text-muted-foreground hover:bg-accent hover:text-foreground"}`}
+                className={`library-filter ${filter === tab.id ? "is-active" : ""}`}
               >
                 {tab.label}
               </button>
             ))}
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
-            <div className="flex items-center gap-1.5" role="group" aria-label="Thời gian lưu">
+          <div className="library-toolbar-right">
+            <div className="library-date-filters" role="group" aria-label="Thời gian lưu">
               {([
                 { id: "all", label: "Mọi thời điểm" },
                 { id: "7d", label: "7 ngày" },
@@ -190,37 +191,42 @@ const LibraryPage = () => {
                   type="button"
                   aria-pressed={dateRange === range.id}
                   onClick={() => setDateRange(range.id)}
-                  className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors ${dateRange === range.id ? "border-primary bg-accent text-primary" : "border-border bg-background/70 text-muted-foreground hover:text-foreground"}`}
+                  className={`library-date-filter ${dateRange === range.id ? "is-active" : ""}`}
                 >
                   {range.label}
                 </button>
               ))}
             </div>
-            <span className="rounded-full bg-muted px-3 py-1 text-xs font-medium text-muted-foreground">
-              {items.length} ảnh{items.length === 100 ? " · tối đa 100" : ""}
+            <span className="library-count">
+              <Images size={15} />{items.length} ảnh{items.length === 100 ? " · tối đa 100" : ""}
             </span>
           </div>
         </section>
 
-        {loading && <p role="status" className="rounded-xl border border-border bg-card px-5 py-8 text-center text-sm text-muted-foreground">Đang tải thư viện…</p>}
-        {!loading && items.length === 0 && <div className="rounded-xl border border-dashed border-border bg-card px-6 py-12 text-center"><p className="text-base font-medium">Chưa có ảnh trong mục này</p><p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-muted-foreground">Trong chat hoặc khi xem Story, nhấn <strong className="font-semibold text-foreground">Lưu ảnh</strong> để thêm ảnh vào thư viện.</p></div>}
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        {loading && <div role="status" className="library-empty library-loading"><span className="library-empty-icon"><Images /></span><p>Đang tải thư viện ảnh…</p></div>}
+        {!loading && items.length === 0 && <div className="library-empty">
+          <span className="library-empty-icon"><Images /></span>
+          <h2>{filter === "all" ? "Thư viện đang chờ ảnh đầu tiên" : "Chưa có ảnh trong mục này"}</h2>
+          <p>{filter === "all" ? <>Tải ảnh từ thiết bị lên, hoặc trong cuộc trò chuyện chọn <strong>Lưu ảnh</strong> để giữ lại khoảnh khắc bạn thích.</> : "Thử chọn bộ lọc khác hoặc thêm ảnh mới vào thư viện."}</p>
+          <Button type="button" className="library-upload-button" disabled={uploading} onClick={() => uploadInput.current?.click()}><ImagePlus className="size-4" />{uploading ? "Đang tải ảnh…" : "Chọn ảnh từ thiết bị"}</Button>
+          <span className="library-empty-hint">Hỗ trợ JPG, PNG, WEBP và GIF</span>
+        </div>}
+        {!loading && items.length > 0 && <div className="library-photo-grid">
           {items.map((item) => (
-            <Card key={item._id} className="overflow-hidden rounded-xl border-border bg-card shadow-sm shadow-foreground/[0.03]">
-              <CardContent className="space-y-3 p-3">
-                <LibraryThumbnail item={item} onOpen={setSelected} />
-                <div className="flex items-start justify-between gap-2 px-1 pb-1">
-                  <div className="min-w-0 text-left text-sm">
-                    <p className="font-medium">{item.sourceType === "story" ? "Story" : item.sourceType === "upload" ? "Tải lên riêng" : "Tin nhắn"}</p>
-                    <p className="mt-1 truncate text-xs text-muted-foreground">Đã lưu {new Date(item.savedAt).toLocaleString()}</p>
-                    <p className="mt-0.5 truncate text-xs text-muted-foreground">Ảnh gốc {new Date(item.sourceCreatedAt).toLocaleDateString()}</p>
+            <Card key={item._id} className="library-photo-card">
+              <CardContent className="library-photo-content">
+                <div className="library-photo-preview"><LibraryThumbnail item={item} onOpen={setSelected} /></div>
+                <div className="library-photo-meta">
+                  <div className="min-w-0 text-left">
+                    <p className="library-source-label">{item.sourceType === "story" ? "Ảnh chia sẻ" : item.sourceType === "upload" ? "Tải lên riêng" : "Từ tin nhắn"}</p>
+                    <p className="library-photo-date">Đã lưu {new Date(item.savedAt).toLocaleDateString("vi-VN", { day: "numeric", month: "short", year: "numeric" })}</p>
                   </div>
                   <Button type="button" size="icon-sm" variant="ghost" className="shrink-0" aria-label="Xóa ảnh khỏi thư viện" title="Xóa ảnh khỏi thư viện" onClick={() => setPendingDelete(item)}><Trash2 className="size-4" /></Button>
                 </div>
               </CardContent>
             </Card>
           ))}
-        </div>
+        </div>}
       </div>
 
       <Dialog open={Boolean(selected)} onOpenChange={(open) => { if (!open) setSelected(null); }}>
@@ -228,7 +234,7 @@ const LibraryPage = () => {
           {selected && (
             <>
               <DialogHeader>
-                <DialogTitle>{selected.sourceType === "story" ? "Ảnh đã lưu từ Story" : selected.sourceType === "upload" ? "Ảnh riêng đã tải lên" : "Ảnh đã lưu từ tin nhắn"}</DialogTitle>
+                <DialogTitle>{selected.sourceType === "story" ? "Ảnh đã lưu trước đây" : selected.sourceType === "upload" ? "Ảnh riêng đã tải lên" : "Ảnh đã lưu từ tin nhắn"}</DialogTitle>
                 <DialogDescription>Lưu vào thư viện lúc {new Date(selected.savedAt).toLocaleString()}</DialogDescription>
               </DialogHeader>
               <div className="flex max-h-[70vh] min-h-40 items-center justify-center rounded-lg bg-black">
@@ -260,7 +266,7 @@ const LibraryPage = () => {
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Xóa ảnh khỏi thư viện?</DialogTitle>
-            <DialogDescription>Ảnh đã lưu sẽ bị xóa vĩnh viễn khỏi thư viện của bạn. Nội dung gốc trong cuộc trò chuyện hoặc Story không bị ảnh hưởng.</DialogDescription>
+            <DialogDescription>Ảnh đã lưu sẽ bị xóa vĩnh viễn khỏi thư viện của bạn. Nội dung gốc trong cuộc trò chuyện không bị ảnh hưởng.</DialogDescription>
           </DialogHeader>
           <DialogFooter>
             <Button type="button" variant="outline" disabled={Boolean(deletingId)} onClick={() => setPendingDelete(null)}>Hủy</Button>

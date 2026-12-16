@@ -80,6 +80,16 @@ export const useSocketStore = create<SocketState>((set, get) => ({
       }
     });
 
+    socket.on("story-created", ({ notification }) => {
+      useNotificationStore.getState().addNotification(notification);
+      window.dispatchEvent(new Event("fabae-stories-updated"));
+      const preferences = useNotificationStore.getState().preferences;
+      if (preferences.friendActivity) {
+        toast.info(notification.message);
+        if (preferences.sound) playNotificationPing();
+      }
+    });
+
     // online users
     socket.on("online-users", (userIds) => {
       set({ onlineUsers: userIds });
@@ -129,7 +139,7 @@ export const useSocketStore = create<SocketState>((set, get) => ({
         return;
       }
       const isIncoming = message.senderId !== currentUserId;
-      const isConversationOpen = activeConversationId === message.conversationId;
+      const isConversationOpen = window.location.pathname === "/chat" && activeConversationId === message.conversationId;
 
       useChatStore.getState().addMessage(message);
 
@@ -187,8 +197,7 @@ export const useSocketStore = create<SocketState>((set, get) => ({
       useChatStore.getState().updateConversation(updated);
     });
 
-    // new group chat
-    socket.on("new-group", (conversation) => {
+    socket.on("new-conversation", (conversation) => {
       const currentUserId = useAuthStore.getState().user?._id;
       if (!currentUserId || !conversation.participants.some((participant: Participant) => participant._id === currentUserId)) return;
       useChatStore.getState().addConvo(conversation);
@@ -197,6 +206,11 @@ export const useSocketStore = create<SocketState>((set, get) => ({
 
     socket.on("conversation-pin-updated", ({ conversationId, isPinned }) => {
       useChatStore.getState().updateConversation({ _id: conversationId, isPinned });
+    });
+
+    socket.on("block-state-changed", () => {
+      void useChatStore.getState().fetchConversations();
+      void useFriendStore.getState().getFriends();
     });
   },
   disconnectSocket: () => {

@@ -13,6 +13,10 @@ export const CHAT_THEMES: {
   { id: "mint", label: "Bạc hà", swatch: "linear-gradient(135deg, #10B981 0%, #0EA5E9 100%)" },
   { id: "berry", label: "Kẹo dâu", swatch: "linear-gradient(135deg, #8B5CF6 0%, #F43F5E 100%)" },
   { id: "sunny", label: "Nắng mai", swatch: "linear-gradient(135deg, #F59E0B 0%, #EF4444 100%)" },
+  { id: "lavender", label: "Oải hương", swatch: "linear-gradient(135deg, #A78BFA, #7C3AED)" },
+  { id: "coral", label: "San hô", swatch: "linear-gradient(135deg, #FB7185, #F97316)" },
+  { id: "forest", label: "Rừng xanh", swatch: "linear-gradient(135deg, #22C55E, #0F766E)" },
+  { id: "slate", label: "Sương bạc", swatch: "linear-gradient(135deg, #94A3B8, #475569)" },
 ];
 
 export const applyThemeAttributes = (dark: boolean, chatTheme: ChatThemeId) => {

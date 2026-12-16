@@ -8,19 +8,29 @@ import UserAvatar from "./UserAvatar";
 import StatusBadge from "./StatusBadge";
 import GroupChatAvatar from "./GroupChatAvatar";
 import { useSocketStore } from "@/stores/useSocketStore";
-import { Flag, Pin, ShieldBan } from "lucide-react";
+import { ArrowLeft, Flag, Info, Pin, Search, ShieldBan, type LucideIcon } from "lucide-react";
 import { Button } from "../ui/button";
 import { reportService, type ReportReason } from "@/services/reportService";
 import { toast } from "sonner";
 import { blockService } from "@/services/blockService";
-import { useFriendStore } from "@/stores/useFriendStore";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "../ui/dialog";
 import { Textarea } from "../ui/textarea";
 import ConversationMessageSearch from "./ConversationMessageSearch";
 import ConversationInfoSheet from "./ConversationInfoSheet";
-import ChatThemePicker from "./ChatThemePicker";
+import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
+import { useFriendStore } from "@/stores/useFriendStore";
 
-const ChatWindowHeader = ({ chat }: { chat?: Conversation }) => {
+function ConversationAction({ icon: Icon, label, description, danger = false, onClick }: {
+  icon: LucideIcon; label: string; description: string; danger?: boolean; onClick: () => void;
+}) {
+  return <button type="button" onClick={onClick}
+    className={`flex w-full items-center gap-3 rounded-xl px-2.5 py-2 text-left transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${danger ? "text-destructive" : "text-foreground"}`}>
+    <span className={`grid size-9 shrink-0 place-items-center rounded-lg ${danger ? "bg-destructive/10" : "bg-muted text-primary"}`}><Icon size={18} /></span>
+    <span className="min-w-0"><span className="block text-sm font-semibold">{label}</span><span className="block text-xs text-muted-foreground">{description}</span></span>
+  </button>;
+}
+
+const ChatWindowHeader = ({ chat, onReturnToHome }: { chat?: Conversation; onReturnToHome?: () => void }) => {
   const { conversations, activeConversationId, setConversationPinned } = useChatStore();
   const { user } = useAuthStore();
   const { onlineUsers } = useSocketStore();
@@ -30,6 +40,10 @@ const ChatWindowHeader = ({ chat }: { chat?: Conversation }) => {
   const [reportSending, setReportSending] = useState(false);
   const [blockDialogOpen, setBlockDialogOpen] = useState(false);
   const [blocking, setBlocking] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [infoOpen, setInfoOpen] = useState(false);
+  const openAction = (action: () => void) => { setMenuOpen(false); action(); };
 
   let otherUser: Participant | null | undefined;
 
@@ -38,7 +52,8 @@ const ChatWindowHeader = ({ chat }: { chat?: Conversation }) => {
   if (!chat) {
     return (
       <header className="sticky top-0 z-10 flex w-full items-center gap-2 border-b border-border bg-card px-4 py-3 md:hidden">
-        <SidebarTrigger className="-ml-1 text-foreground" />
+        {onReturnToHome ? <Button type="button" variant="ghost" size="sm" onClick={onReturnToHome} className="shrink-0 px-2 text-muted-foreground"><ArrowLeft size={16} /><span className="hidden sm:inline">Trang chủ</span></Button>
+          : <SidebarTrigger className="-ml-1 text-foreground" />}
       </header>
     );
   }
@@ -73,12 +88,12 @@ const ChatWindowHeader = ({ chat }: { chat?: Conversation }) => {
       await blockService.block(otherUser._id);
       const state = useChatStore.getState();
       useChatStore.setState({
-        conversations: state.conversations.filter((item) => item._id !== chat?._id),
-        activeConversationId: state.activeConversationId === chat?._id ? null : state.activeConversationId,
-        messages: Object.fromEntries(Object.entries(state.messages).filter(([id]) => id !== chat?._id)),
+        conversations: state.conversations.map((item) => item._id === chat?._id
+          ? { ...item, isBlocked: true, blockedByMe: true }
+          : item),
       });
       useFriendStore.setState((friendState) => ({
-        friends: friendState.friends.filter((friend) => friend._id !== otherUser._id),
+        friends: friendState.friends.map((friend) => friend._id === otherUser._id ? { ...friend, isBlocked: true } : friend),
       }));
       toast.success(`Đã chặn ${otherUser.displayName}`);
       setBlockDialogOpen(false);
@@ -91,9 +106,11 @@ const ChatWindowHeader = ({ chat }: { chat?: Conversation }) => {
 
   return (
     <>
-    <header className="sticky top-0 z-10 flex items-center border-b border-border bg-card px-3 py-2 sm:px-4">
+    <header className={`sticky top-0 z-10 flex items-center border-b border-border bg-card px-3 py-2 sm:px-4 ${onReturnToHome ? "home-chat-header" : ""}`}>
       <div className="flex w-full items-center gap-2">
-        <SidebarTrigger className="-ml-1 text-foreground" />
+        {onReturnToHome
+          ? <Button type="button" variant="ghost" onClick={onReturnToHome} className="home-chat-return shrink-0 rounded-xl p-0" aria-label="Về camera" title="Về camera"><ArrowLeft size={18} /></Button>
+          : <SidebarTrigger className="-ml-1 text-foreground" />}
         <Separator
           orientation="vertical"
           className="mr-2 data-[orientation=vertical]:h-4"
@@ -138,34 +155,31 @@ const ChatWindowHeader = ({ chat }: { chat?: Conversation }) => {
               <p className="text-xs text-muted-foreground">{chat.participants.length} thành viên</p>
             )}
           </div>
-          <div className="ml-auto flex items-center gap-1">
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              className={`rounded-lg ${chat.isPinned ? "bg-accent text-primary" : "text-muted-foreground hover:bg-accent hover:text-foreground"}`}
-              onClick={() => {
-                void setConversationPinned(chat._id, !chat.isPinned)
-                  .then(() => toast.success(chat.isPinned ? "Đã bỏ ghim cuộc trò chuyện" : "Đã ghim cuộc trò chuyện"))
-                  .catch(() => toast.error("Không thể cập nhật ghim. Hãy thử lại."));
-              }}
-              aria-label={chat.isPinned ? "Bỏ ghim cuộc trò chuyện" : "Ghim cuộc trò chuyện"}
-              title={chat.isPinned ? "Bỏ ghim cuộc trò chuyện" : "Ghim cuộc trò chuyện"}
-            >
-              <Pin className={`size-4 ${chat.isPinned ? "fill-current" : ""}`} />
-            </Button>
-            <ChatThemePicker compact />
-            <ConversationMessageSearch conversation={chat} />
-            <ConversationInfoSheet conversation={chat} />
-            {chat.type === "direct" && <>
-              <Separator orientation="vertical" className="mx-1 data-[orientation=vertical]:h-4" />
-              <Button type="button" variant="ghost" size="icon" className="rounded-lg text-muted-foreground hover:bg-accent hover:text-foreground" onClick={() => setReportDialogOpen(true)} aria-label="Báo cáo người dùng" title="Báo cáo người dùng">
-                <Flag className="size-4" />
-              </Button>
-              <Button type="button" variant="ghost" size="icon" className="rounded-lg text-destructive/80 hover:bg-destructive/10 hover:text-destructive" onClick={() => setBlockDialogOpen(true)} aria-label="Chặn người dùng" title="Chặn người dùng">
-                <ShieldBan className="size-4" />
-              </Button>
-            </>}
+          <div className="ml-auto">
+            <Popover open={menuOpen} onOpenChange={(open) => { setMenuOpen(open); }}>
+              <PopoverTrigger render={<Button type="button" variant="ghost" size="icon"
+                className="rounded-full text-primary hover:bg-accent" aria-label="Tùy chọn cuộc trò chuyện" title="Tùy chọn cuộc trò chuyện"><Info size={21} /></Button>} />
+              <PopoverContent align="end" sideOffset={8} className="w-[min(300px,calc(100vw-24px))] gap-1 rounded-2xl border border-border bg-card p-2 shadow-lg">
+                <>
+                  <div className="px-3 pb-2 pt-2"><p className="text-sm font-bold text-foreground">Cuộc trò chuyện</p>
+                    <p className="truncate text-xs text-muted-foreground">{chat.type === "direct" ? otherUser?.displayName : chat.group?.name}</p></div>
+                  <ConversationAction icon={Info} label="Thông tin" description="Thành viên và ảnh đã chia sẻ" onClick={() => openAction(() => setInfoOpen(true))} />
+                  <ConversationAction icon={Search} label="Tìm tin nhắn" description="Tìm trong lịch sử trò chuyện" onClick={() => openAction(() => setSearchOpen(true))} />
+                  <ConversationAction icon={Pin} label={chat.isPinned ? "Bỏ ghim" : "Ghim cuộc trò chuyện"} description="Sắp xếp danh sách trò chuyện" onClick={() => openAction(() => {
+                    void setConversationPinned(chat._id, !chat.isPinned)
+                      .then(() => toast.success(chat.isPinned ? "Đã bỏ ghim cuộc trò chuyện" : "Đã ghim cuộc trò chuyện"))
+                      .catch(() => toast.error("Không thể cập nhật ghim. Hãy thử lại."));
+                  })} />
+                  {chat.type === "direct" && <>
+                    <Separator className="my-1" />
+                    <ConversationAction icon={Flag} label="Báo cáo" description="Gửi báo cáo để được xem xét" onClick={() => openAction(() => setReportDialogOpen(true))} />
+                    <ConversationAction icon={ShieldBan} label="Chặn người dùng" description="Dừng nhắn tin riêng" danger onClick={() => openAction(() => setBlockDialogOpen(true))} />
+                  </>}
+                </>
+              </PopoverContent>
+            </Popover>
+            <ConversationMessageSearch conversation={chat} open={searchOpen} onOpenChange={setSearchOpen} hideTrigger />
+            <ConversationInfoSheet conversation={chat} open={infoOpen} onOpenChange={setInfoOpen} hideTrigger />
           </div>
         </div>
       </div>
@@ -199,7 +213,7 @@ const ChatWindowHeader = ({ chat }: { chat?: Conversation }) => {
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Chặn {otherUser?.displayName ?? "người dùng"}?</DialogTitle>
-          <DialogDescription>Hai bên sẽ bị xóa khỏi danh sách bạn bè và không thể nhắn tin riêng cho nhau. Bạn có thể bỏ chặn trong phần quyền riêng tư.</DialogDescription>
+          <DialogDescription>Tin nhắn riêng sẽ bị chặn ở cả hai chiều. Quan hệ bạn bè và lịch sử trò chuyện được giữ lại; gỡ chặn để tiếp tục nhắn tin.</DialogDescription>
         </DialogHeader>
         <DialogFooter>
           <Button type="button" variant="outline" disabled={blocking} onClick={() => setBlockDialogOpen(false)}>Hủy</Button>

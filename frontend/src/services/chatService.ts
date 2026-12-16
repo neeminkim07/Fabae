@@ -110,7 +110,8 @@ export const chatService = {
     content: string = "",
     imgUrl?: string,
     conversationId?: string,
-    imageExpirySeconds?: number
+    imageExpirySeconds?: number,
+    replyToMessageId?: string
   ) {
     const res = await api.post("/messages/direct", {
       recipientId,
@@ -118,6 +119,7 @@ export const chatService = {
       imgUrl,
       conversationId,
       imageExpirySeconds,
+      replyToMessageId,
     });
 
     return res.data.message;
@@ -127,14 +129,21 @@ export const chatService = {
     conversationId: string,
     content: string = "",
     imgUrl?: string,
-    imageExpirySeconds?: number
+    imageExpirySeconds?: number,
+    replyToMessageId?: string
   ) {
     const res = await api.post("/messages/group", {
       conversationId,
       content,
       imgUrl,
       imageExpirySeconds,
+      replyToMessageId,
     });
+    return res.data.message;
+  },
+
+  async forwardMessage(messageId: string, conversationId: string) {
+    const res = await api.post("/messages/forward", { messageId, conversationId });
     return res.data.message;
   },
 

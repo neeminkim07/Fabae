@@ -31,6 +31,8 @@ export interface Conversation {
   _id: string;
   type: "direct" | "group";
   isPinned?: boolean;
+  isBlocked?: boolean;
+  blockedByMe?: boolean;
   group: Group | null;
   participants: Participant[];
   lastMessageAt: string;
@@ -51,6 +53,11 @@ export interface Message {
   senderId: string;
   content: string | null;
   imgUrl?: string | null;
+  isStoryReply?: boolean;
+  replyStoryId?: string | null;
+  replyToMessageId?: string | null;
+  replyPreview?: { senderId: string; content: string | null; hasImage: boolean } | null;
+  isForwarded?: boolean;
   imageExpiresAt?: string | null;
   imageExpired?: boolean;
   updatedAt?: string | null;

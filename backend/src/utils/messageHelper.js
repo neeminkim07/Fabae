@@ -2,16 +2,17 @@ import { withTransaction } from "../libs/db.js";
 import { getConversationById } from "../services/conversationService.js";
 import { sendPushToUser } from "../services/pushService.js";
 import { mapMessage } from "./dbMappers.js";
+import { withReplyPreviews } from "./messageReplyPreview.js";
 
-export const createAndUpdateMessage = async ({ conversationId, senderId, content, imgUrl = null, imageExpirySeconds = null }) => {
+export const createAndUpdateMessage = async ({ conversationId, senderId, content, imgUrl = null, imageExpirySeconds = null, replyStoryId = null, replyToMessageId = null, isForwarded = false, imageExpiresAt = null }) => {
   const message = await withTransaction(async (client) => {
     const inserted = await client.query(
-      `INSERT INTO messages (conversation_id, sender_id, content, img_url, image_expires_at)
+      `INSERT INTO messages (conversation_id, sender_id, content, img_url, image_expires_at, reply_story_id, is_story_reply, reply_to_message_id, is_forwarded)
        VALUES ($1, $2, $3, $4,
-         CASE WHEN $5::integer IS NULL THEN NULL
+         CASE WHEN $9::timestamptz IS NOT NULL THEN $9::timestamptz WHEN $5::integer IS NULL THEN NULL
            ELSE NOW() + ($5::integer * INTERVAL '1 second') END
-       ) RETURNING *`,
-      [conversationId, senderId, content, imgUrl, imageExpirySeconds],
+       , $6, $6::bigint IS NOT NULL, $7, $8) RETURNING *`,
+      [conversationId, senderId, content, imgUrl, imageExpirySeconds, replyStoryId, replyToMessageId, isForwarded, imageExpiresAt],
     );
     const row = inserted.rows[0];
     const conversationPreview = content?.trim() || (imgUrl ? "📷 Hình ảnh" : null);
@@ -32,7 +33,8 @@ export const createAndUpdateMessage = async ({ conversationId, senderId, content
        WHERE c.id = $1`,
       [conversationId, row.id, conversationPreview, senderId, row.created_at],
     );
-    return mapMessage(row);
+    const [enriched] = await withReplyPreviews([row], client.query.bind(client));
+    return mapMessage(enriched);
   });
 
   const conversation = await getConversationById(conversationId);

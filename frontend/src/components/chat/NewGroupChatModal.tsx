@@ -18,7 +18,8 @@ import SelectedUsersList from "../newGroupChat/SelectedUsersList";
 import { toast } from "sonner";
 import { useChatStore } from "@/stores/useChatStore";
 
-const NewGroupChatModal = () => {
+const NewGroupChatModal = ({ className = "" }: { className?: string } = {}) => {
+  const [open, setOpen] = useState(false);
   const [groupName, setGroupName] = useState("");
   const [search, setSearch] = useState("");
   const { friends, getFriends } = useFriendStore();
@@ -46,16 +47,25 @@ const NewGroupChatModal = () => {
         return;
       }
 
-      await createConversation(
+      const created = await createConversation(
         "group",
         groupName,
         invitedUsers.map((u) => u._id)
       );
 
+      if (!created) {
+        toast.error("Không tạo được nhóm. Hãy thử lại.");
+        return;
+      }
+
       setSearch("");
+      setGroupName("");
       setInvitedUsers([]);
+      setOpen(false);
+      toast.success("Đã tạo nhóm chat.");
     } catch (error) {
       console.error("Lỗi xảy ra khi handleSubmit trong NewGroupChatModal:", error);
+      toast.error("Không tạo được nhóm. Hãy thử lại.");
     }
   };
 
@@ -66,13 +76,13 @@ const NewGroupChatModal = () => {
   );
 
   return (
-    <Dialog>
+    <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger
         render={
           <Button
             variant="ghost"
             onClick={handleGetFriends}
-            className="z-10 flex size-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground"
+            className={`z-10 flex size-8 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground ${className}`}
           >
             <Users className="size-4" />
             <span className="sr-only">Tạo nhóm</span>

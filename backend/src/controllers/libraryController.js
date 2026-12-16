@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { copyFile, mkdir, readFile, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { query } from "../libs/db.js";
+import { canViewStorySql } from "./storyController.js";
 import {
   getMessageImageDimensions,
   getMessageImageExtension,
@@ -131,11 +132,8 @@ export const saveToLibrary = async (req, res) => {
     } else {
       const result = await query(
         `SELECT s.image_filename, s.created_at FROM stories s JOIN users u ON u.id = s.user_id
-         WHERE s.id = $1 AND s.expires_at > NOW() AND u.is_suspended = FALSE
-           AND (s.user_id = $2 OR (s.audience = 'friends' AND EXISTS (
-             SELECT 1 FROM friends f WHERE f.user_a = LEAST(s.user_id, $2::bigint)
-               AND f.user_b = GREATEST(s.user_id, $2::bigint)
-           )))`,
+         WHERE s.id = $1 AND u.is_suspended = FALSE
+           AND (${canViewStorySql})`,
         [sourceId, req.user._id],
       );
       source = result.rows[0] && { filename: result.rows[0].image_filename, createdAt: result.rows[0].created_at };

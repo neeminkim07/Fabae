@@ -1,0 +1,116 @@
+.notification-page, .home-notification-popover {
+  --np-accent: var(--home-accent, #a5b4cf);
+  --np-bg: var(--home-bg, #171817);
+  --np-panel: var(--home-panel, #282a29);
+  --np-card: var(--home-card, #343735);
+  --np-text: var(--home-text, #f5f4ed);
+  --np-muted: var(--home-muted, #b1b6b1);
+  color: var(--np-text);
+}
+:root:not(.dark) :is(.notification-page, .home-notification-popover) {
+  --np-bg: #f0f2f3;
+  --np-panel: #ffffff;
+  --np-card: #e6eaed;
+  --np-text: #22272b;
+  --np-muted: #68727b;
+}
+.notification-page {
+  width: 100%;
+  min-height: 0;
+  flex: 1 0 auto;
+  padding: clamp(20px, 2.5vw, 34px) 0 32px;
+  background: transparent;
+}
+.notification-shell { width: min(calc(100% - clamp(28px, 6vw, 88px)), 1440px); margin: 0 auto; }
+.notification-page-heading {
+  display: flex;
+  align-items: center;
+  gap: 17px;
+  margin: 0 0 24px;
+  padding: 0 0 22px;
+  border-bottom: 1px solid color-mix(in srgb, var(--np-text) 10%, transparent);
+}
+.notification-heading-icon { display: grid; width: 56px; height: 56px; flex: 0 0 56px; place-items: center; border: 1px solid color-mix(in srgb, var(--np-accent) 24%, transparent); border-radius: 18px; background: color-mix(in srgb, var(--np-accent) 12%, var(--np-panel)); color: var(--np-accent); }
+.notification-heading-copy { min-width: 0; flex: 1; }
+.notification-eyebrow { margin: 0 0 5px; color: var(--np-accent); font-size: 10px; font-weight: 750; letter-spacing: .15em; }
+.notification-page-heading h1 { margin: 0; color: var(--np-text); font-size: clamp(27px, 3vw, 36px); font-weight: 760; letter-spacing: -.04em; line-height: 1.15; }
+.notification-page-heading p:last-child { margin: 6px 0 0; color: var(--np-muted); font-size: 14px; line-height: 1.5; }
+.notification-unread-summary { display: flex; min-height: 38px; align-items: center; gap: 8px; padding: 0 12px; border: 1px solid color-mix(in srgb, var(--np-accent) 20%, transparent); border-radius: 12px; background: color-mix(in srgb, var(--np-accent) 8%, var(--np-panel)); color: var(--np-text); font-size: 13px; font-weight: 700; white-space: nowrap; }
+.notification-unread-summary .notification-unread-dot { display: inline-block; width: 8px; height: 8px; margin: 0; }
+.notification-unread-summary small { color: var(--np-muted); font-size: 11px; font-weight: 500; }
+.notification-layout { display: grid; grid-template-columns: 235px minmax(0, 1fr); gap: 18px; align-items: start; }
+.notification-tabs, .notification-content { min-width: 0; border: 1px solid color-mix(in srgb, var(--np-text) 9%, transparent); border-radius: 20px; background: color-mix(in srgb, var(--np-panel) 94%, transparent); box-shadow: 0 10px 28px #0000000b; }
+.notification-tabs { position: sticky; top: 18px; display: flex; flex-direction: column; gap: 4px; padding: 12px; }
+.notification-nav-label { margin: 3px 10px 7px; color: var(--np-muted); font-size: 10px; font-weight: 750; letter-spacing: .13em; }
+.notification-tabs button { display: flex; min-height: 44px; align-items: center; gap: 11px; padding: 0 12px; border: 1px solid transparent; border-radius: 12px; color: var(--np-muted); text-align: left; font-size: 13px; font-weight: 570; transition: background .15s ease, color .15s ease, border-color .15s ease; }
+.notification-tabs button span { flex: 1; }
+.notification-tabs button:hover { background: color-mix(in srgb, var(--np-card) 70%, transparent); color: var(--np-text); }
+.notification-tabs button[aria-current="page"] { border-color: color-mix(in srgb, var(--np-accent) 22%, transparent); background: color-mix(in srgb, var(--np-accent) 12%, var(--np-card)); color: var(--np-text); }
+.notification-tabs button[aria-current="page"] svg { color: var(--np-accent); }
+.notification-tabs button b { display: grid; min-width: 21px; height: 21px; place-items: center; padding: 0 6px; border-radius: 999px; background: color-mix(in srgb, var(--np-accent) 17%, var(--np-panel)); color: var(--np-accent); font-size: 10px; }
+.notification-content { padding: clamp(16px, 2vw, 25px); }
+.notification-content-heading, .notification-popover-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.notification-content-heading { margin-bottom: 17px; padding-bottom: 14px; border-bottom: 1px solid color-mix(in srgb, var(--np-text) 9%, transparent); flex-wrap: wrap; }
+.notification-content-heading h2 { margin: 0; color: var(--np-text); font-size: 19px; font-weight: 720; letter-spacing: -.02em; }
+.notification-secondary, .notification-load-more { display: inline-flex; min-height: 37px; align-items: center; justify-content: center; gap: 7px; padding: 0 12px; border: 1px solid color-mix(in srgb, var(--np-text) 9%, transparent); border-radius: 11px; background: color-mix(in srgb, var(--np-card) 82%, transparent); color: var(--np-text); font-size: 12px; font-weight: 620; transition: background .15s ease, border-color .15s ease; }
+.notification-secondary:hover:not(:disabled), .notification-load-more:hover:not(:disabled) { border-color: color-mix(in srgb, var(--np-accent) 32%, transparent); background: color-mix(in srgb, var(--np-accent) 11%, var(--np-card)); }
+.notification-secondary:disabled, .notification-load-more:disabled { opacity: .48; cursor: not-allowed; }
+.notification-item, .notification-chat, .notification-request { display: flex; min-width: 0; align-items: center; gap: 13px; padding: 13px; border: 1px solid transparent; border-radius: 14px; transition: background .15s ease, border-color .15s ease; }
+.notification-item:hover, .notification-chat:hover { border-color: color-mix(in srgb, var(--np-text) 8%, transparent); background: color-mix(in srgb, var(--np-card) 75%, transparent); }
+.notification-item.is-unread { border-color: color-mix(in srgb, var(--np-accent) 15%, transparent); background: color-mix(in srgb, var(--np-accent) 7%, var(--np-panel)); }
+.notification-item-icon { display: grid; width: 42px; height: 42px; flex: 0 0 42px; place-items: center; overflow: hidden; border: 1px solid color-mix(in srgb, var(--np-text) 9%, transparent); border-radius: 14px; color: var(--np-accent); background: color-mix(in srgb, var(--np-accent) 11%, var(--np-card)); }
+.notification-item-icon [data-slot="avatar"] { width: 100%; height: 100%; border-radius: inherit; }
+.notification-item-copy, .notification-chat > span:nth-child(2), .notification-request > div { min-width: 0; flex: 1; }
+.notification-item strong, .notification-chat strong, .notification-request strong { display: block; overflow: hidden; color: var(--np-text); font-size: 13px; font-weight: 660; text-overflow: ellipsis; }
+.notification-item small, .notification-chat small, .notification-request small { display: block; overflow: hidden; margin-top: 4px; color: var(--np-muted); font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+.notification-unread-dot { width: 8px; height: 8px; flex: 0 0 8px; border-radius: 50%; background: var(--np-accent); }
+.notification-chat b { padding: 5px 8px; border-radius: 999px; background: color-mix(in srgb, var(--np-accent) 12%, var(--np-panel)); color: var(--np-accent); font-size: 10px; white-space: nowrap; }
+.notification-request { margin-bottom: 8px; border-color: color-mix(in srgb, var(--np-text) 8%, transparent); background: color-mix(in srgb, var(--np-card) 62%, transparent); flex-wrap: wrap; }
+.notification-request > span { display: flex; gap: 7px; }
+.notification-request button, .notification-request-tabs button { min-height: 34px; padding: 0 11px; border: 1px solid color-mix(in srgb, var(--np-text) 9%, transparent); border-radius: 10px; background: var(--np-panel); color: var(--np-text); font-size: 11px; font-weight: 600; }
+.notification-request button:first-child, .notification-request-tabs button[aria-pressed="true"] { border-color: transparent; background: var(--np-accent); color: #171817; }
+.notification-request button:disabled { opacity: .55; }
+.notification-request-tabs { display: flex; gap: 6px; margin: 0 0 12px; }
+.notification-empty { display: grid; min-height: 190px; place-items: center; margin: 0; padding: 30px 10px; color: var(--np-muted); font-size: 13px; text-align: center; }
+.notification-load-more { display: flex; margin: 17px auto 0; }
+.notification-settings { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+.notification-settings h3 { margin: 12px 0 0; color: var(--np-text); font-size: 14px; font-weight: 680; }
+.notification-settings label { display: flex; min-height: 54px; align-items: center; justify-content: space-between; gap: 14px; width: 100%; padding: 12px 14px; border: 1px solid color-mix(in srgb, var(--np-text) 8%, transparent); border-radius: 12px; background: color-mix(in srgb, var(--np-card) 70%, transparent); color: var(--np-text); font-size: 13px; }
+.notification-settings input { width: 18px; height: 18px; accent-color: var(--np-accent); }
+
+.home-notification-popover { width: min(370px, calc(100vw - 28px)); max-height: min(72vh, 560px); overflow-y: auto; padding: 13px; gap: 5px; border: 1px solid color-mix(in srgb, var(--np-text) 12%, transparent); border-radius: 18px; background: var(--np-panel); color: var(--np-text); box-shadow: 0 18px 46px #0006; }
+.notification-popover-heading { position: sticky; top: -13px; z-index: 1; padding: 6px 5px 11px; border-bottom: 1px solid color-mix(in srgb, var(--np-text) 9%, transparent); background: var(--np-panel); }
+.notification-popover-heading strong { font-size: 15px; font-weight: 720; }
+.home-notification-popover .notification-item { padding: 9px 6px; border-radius: 12px; }
+.home-notification-popover .notification-item-icon { width: 36px; height: 36px; flex-basis: 36px; border-radius: 50%; }
+.notification-popover-footer { position: sticky; bottom: -13px; display: flex; align-items: center; justify-content: center; padding: 12px 8px 5px; margin-top: 4px; border-top: 1px solid color-mix(in srgb, var(--np-text) 10%, transparent); background: var(--np-panel); color: var(--np-accent); font-size: 12px; font-weight: 680; }
+
+@media (max-width: 950px) {
+  .notification-layout { grid-template-columns: 190px minmax(0, 1fr); gap: 13px; }
+  .notification-tabs { position: static; padding: 8px; }
+  .notification-tabs button { padding-inline: 9px; gap: 8px; }
+}
+@media (max-width: 680px) {
+  .notification-page { padding-top: 18px; }
+  .notification-shell { width: calc(100% - 24px); }
+  .notification-page-heading { align-items: flex-start; gap: 12px; margin-bottom: 16px; padding-bottom: 17px; }
+  .notification-heading-icon { width: 44px; height: 44px; flex-basis: 44px; border-radius: 14px; }
+  .notification-page-heading h1 { font-size: 26px; }
+  .notification-page-heading p:last-child { font-size: 12px; }
+  .notification-unread-summary { min-height: 30px; gap: 6px; padding: 0 8px; font-size: 11px; }
+  .notification-unread-summary small { display: none; }
+  .notification-layout { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .notification-tabs { flex-direction: row; overflow-x: auto; gap: 3px; padding: 7px; scrollbar-width: none; }
+  .notification-tabs::-webkit-scrollbar { display: none; }
+  .notification-nav-label { display: none; }
+  .notification-tabs button { min-height: 39px; flex: 0 0 auto; gap: 6px; padding: 0 10px; font-size: 12px; white-space: nowrap; }
+  .notification-tabs button b { min-width: 18px; height: 18px; padding-inline: 4px; }
+  .notification-content { padding: 13px; border-radius: 16px; }
+  .notification-content-heading { margin-bottom: 10px; padding-bottom: 11px; }
+  .notification-content-heading h2 { font-size: 16px; }
+  .notification-secondary { min-height: 33px; padding-inline: 9px; font-size: 10px; }
+  .notification-item, .notification-chat, .notification-request { gap: 9px; padding: 10px 7px; }
+  .notification-item-icon { width: 37px; height: 37px; flex-basis: 37px; border-radius: 12px; }
+  .notification-item strong, .notification-chat strong, .notification-request strong { font-size: 12px; }
+  .notification-request > span { width: 100%; padding-left: 46px; }
+}

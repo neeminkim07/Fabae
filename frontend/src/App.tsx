@@ -1,6 +1,5 @@
-import { BrowserRouter, Navigate, Route, Routes } from "react-router";
+import { BrowserRouter, Navigate, Outlet, Route, Routes } from "react-router";
 import SignInPage from "./pages/SignInPage";
-import ChatAppPage from "./pages/ChatAppPage";
 import { Toaster } from "sonner";
 import SignUpPage from "./pages/SignUpPage";
 import ProtectedRoute from "./components/auth/ProtectedRoute";
@@ -20,6 +19,10 @@ import LegalInfoPage from "./pages/LegalInfoPage";
 import ForgotPasswordPage from "./pages/ForgotPasswordPage";
 import ResetPasswordPage from "./pages/ResetPasswordPage";
 import LandingPage from "./pages/LandingPage";
+import HomeDashboardPage from "./pages/HomeDashboardPage";
+import NotificationsPage from "./pages/NotificationsPage";
+import ProfileSettingsPage from "./pages/ProfileSettingsPage";
+import AppHeader from "./components/AppHeader";
 
 function HomeRoute() {
   const { user } = useAuthStore();
@@ -27,9 +30,9 @@ function HomeRoute() {
   if (!user) return <LandingPage />;
 
   return (
-    <ProtectedRoute>
-      <ChatAppPage />
-    </ProtectedRoute>
+      <ProtectedRoute>
+        <AppHeader><HomeDashboardPage /></AppHeader>
+      </ProtectedRoute>
   );
 }
 
@@ -107,8 +110,11 @@ function App() {
           <Route path="/" element={<HomeRoute />} />
 
           {/* protected routes */}
-          <Route element={<ProtectedRoute />}>
+          <Route element={<ProtectedRoute><AppHeader><Outlet /></AppHeader></ProtectedRoute>}>
+            <Route path="/chat" element={<HomeDashboardPage />} />
             <Route path="/library" element={<LibraryPage />} />
+            <Route path="/notifications" element={<NotificationsPage />} />
+            <Route path="/profile" element={<ProfileSettingsPage />} />
             <Route path="/admin" element={<AdminDashboardRoute />} />
             <Route path="/admin/dashboard" element={<AdminDashboardRoute />} />
             <Route path="/admin/users" element={<AdminUsersRoute />} />

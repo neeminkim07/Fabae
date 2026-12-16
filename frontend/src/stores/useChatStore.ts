@@ -112,13 +112,22 @@ export const useChatStore = create<ChatState>()(
         try {
           const { messages, cursor } = await chatService.fetchMessagesAround(conversationId, messageId);
           const userId = useAuthStore.getState().user?._id;
+          const aroundItems = messages.map((message) => ({ ...message, isOwn: message.senderId === userId }));
           set((state) => ({
             activeConversationId: conversationId,
             jumpToMessageId: messageId,
             messages: {
               ...state.messages,
               [conversationId]: {
-                items: messages.map((message) => ({ ...message, isOwn: message.senderId === userId })),
+                // Keep the already loaded recent messages while adding the history window
+                // around the search result. Replacing the array here made newer messages
+                // disappear as soon as a user jumped to an older result.
+                items: Array.from(new Map([
+                  ...(state.messages[conversationId]?.items ?? []),
+                  ...aroundItems,
+                ].map((message) => [message._id, message])).values())
+                  .sort((left, right) => new Date(left.createdAt).getTime() - new Date(right.createdAt).getTime()
+                    || left._id.localeCompare(right._id)),
                 hasMore: Boolean(cursor),
                 nextCursor: cursor ?? null,
               },
@@ -128,7 +137,7 @@ export const useChatStore = create<ChatState>()(
           set({ messageLoading: false });
         }
       },
-      sendDirectMessage: async (recipientId, content, imgUrl, imageExpirySeconds) => {
+      sendDirectMessage: async (recipientId, content, imgUrl, imageExpirySeconds, replyToMessageId) => {
         try {
           const { activeConversationId } = get();
           await chatService.sendDirectMessage(
@@ -136,7 +145,8 @@ export const useChatStore = create<ChatState>()(
             content,
             imgUrl,
             activeConversationId || undefined,
-            imageExpirySeconds
+            imageExpirySeconds,
+            replyToMessageId
           );
           set((state) => ({
             conversations: state.conversations.map((c) =>
@@ -148,9 +158,9 @@ export const useChatStore = create<ChatState>()(
           throw error;
         }
       },
-      sendGroupMessage: async (conversationId, content, imgUrl, imageExpirySeconds) => {
+      sendGroupMessage: async (conversationId, content, imgUrl, imageExpirySeconds, replyToMessageId) => {
         try {
-          await chatService.sendGroupMessage(conversationId, content, imgUrl, imageExpirySeconds);
+          await chatService.sendGroupMessage(conversationId, content, imgUrl, imageExpirySeconds, replyToMessageId);
           set((state) => ({
             conversations: state.conversations.map((c) =>
               c._id === get().activeConversationId ? { ...c, seenBy: [] } : c
@@ -289,8 +299,10 @@ export const useChatStore = create<ChatState>()(
           useSocketStore
             .getState()
             .socket?.emit("join-conversation", conversation._id);
+          return conversation;
         } catch (error) {
           console.error("Lỗi xảy ra khi gọi createConversation trong store", error);
+          return null;
         } finally {
           set({ loading: false });
         }

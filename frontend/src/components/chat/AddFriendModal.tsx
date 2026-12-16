@@ -20,7 +20,7 @@ export interface IFormValues {
   message: string;
 }
 
-const AddFriendModal = () => {
+const AddFriendModal = ({ className = "" }: { className?: string } = {}) => {
   const [isFound, setIsFound] = useState<boolean | null>(null);
   const [searchUser, setSearchUser] = useState<User>();
   const [searchedUsername, setSearchedUsername] = useState("");
@@ -88,7 +88,7 @@ const AddFriendModal = () => {
       <DialogTrigger
         nativeButton={false}
         render={
-          <div className="z-10 flex size-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground">
+          <div className={`z-10 flex size-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground ${className}`}>
             <UserPlus className="size-4" />
             <span className="sr-only">Kết bạn</span>
           </div>

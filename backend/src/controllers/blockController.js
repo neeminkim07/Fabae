@@ -1,4 +1,5 @@
 import { query, withTransaction } from "../libs/db.js";
+import { io } from "../socket/index.js";
 
 const validId = (value) => /^\d{1,19}$/.test(String(value ?? ""))
   && BigInt(value) > 0n
@@ -35,15 +36,9 @@ export const blockUser = async (req, res) => {
         "INSERT INTO blocked_users (blocker_id, blocked_id) VALUES ($1, $2) ON CONFLICT DO NOTHING",
         [blockerId, blockedId],
       );
-      await client.query(
-        `DELETE FROM friends WHERE user_a = LEAST($1::bigint, $2::bigint)
-         AND user_b = GREATEST($1::bigint, $2::bigint)`, [blockerId, blockedId],
-      );
-      await client.query(
-        `DELETE FROM friend_requests WHERE (from_user_id = $1 AND to_user_id = $2)
-         OR (from_user_id = $2 AND to_user_id = $1)`, [blockerId, blockedId],
-      );
     });
+    io.to(`user:${blockerId}`).emit("block-state-changed");
+    io.to(`user:${blockedId}`).emit("block-state-changed");
     return res.status(200).json({ message: "Đã chặn người dùng" });
   } catch (error) {
     console.error("Lỗi khi chặn người dùng", error);
@@ -55,11 +50,34 @@ export const unblockUser = async (req, res) => {
   const blockedId = String(req.params.userId ?? "");
   if (!validId(blockedId)) return res.status(400).json({ message: "Người dùng không hợp lệ" });
   try {
-    const result = await query(
-      "DELETE FROM blocked_users WHERE blocker_id = $1 AND blocked_id = $2 RETURNING blocked_id",
-      [req.user._id, blockedId],
-    );
-    if (!result.rowCount) return res.status(404).json({ message: "Người dùng này không nằm trong danh sách chặn" });
+    const result = await withTransaction(async (client) => {
+      const removed = await client.query(
+        "DELETE FROM blocked_users WHERE blocker_id = $1 AND blocked_id = $2 RETURNING blocked_id",
+        [req.user._id, blockedId],
+      );
+      if (!removed.rowCount) return false;
+
+      // Older versions deleted the friendship when blocking. Restore it on unblock
+      // when their existing direct conversation confirms this was a friend chat.
+      const conversation = await client.query(
+        `SELECT 1 FROM conversations WHERE type = 'direct'
+         AND direct_user_a = LEAST($1::bigint, $2::bigint)
+         AND direct_user_b = GREATEST($1::bigint, $2::bigint)`,
+        [req.user._id, blockedId],
+      );
+      if (conversation.rowCount) {
+        await client.query(
+          `INSERT INTO friends (user_a, user_b)
+           VALUES (LEAST($1::bigint, $2::bigint), GREATEST($1::bigint, $2::bigint))
+           ON CONFLICT DO NOTHING`,
+          [req.user._id, blockedId],
+        );
+      }
+      return true;
+    });
+    if (!result) return res.status(404).json({ message: "Người dùng này không nằm trong danh sách chặn" });
+    io.to(`user:${req.user._id}`).emit("block-state-changed");
+    io.to(`user:${blockedId}`).emit("block-state-changed");
     return res.sendStatus(204);
   } catch (error) {
     console.error("Lỗi khi bỏ chặn người dùng", error);

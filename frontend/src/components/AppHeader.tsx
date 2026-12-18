@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { Link, useNavigate } from "react-router";
-import { Bell, Bookmark, Check, ChevronDown, ClipboardList, FileWarning, House, LayoutDashboard, LogOut, MessageCircle, Palette, UserRoundCog, Users, UsersRound } from "lucide-react";
+import { Bell, Bookmark, Check, ChevronDown, ClipboardList, FileWarning, House, LayoutDashboard, LogOut, MessageCircle, Palette, UserRoundCog, Users, UsersRound, Store, Layers } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import UserAvatar from "@/components/chat/UserAvatar";
 import NotificationItem from "@/components/notifications/NotificationItem";
@@ -63,6 +63,7 @@ export default function AppHeader({ children }: { children: ReactNode }) {
       <header className="home-header app-global-header">
         <Link to="/" className="home-brand"><img src="/logo.svg" alt="" />Fabae</Link>
         <div className="home-controls">
+          <Link className="home-control" to="/creator"><Store size={18} /> Creator Store</Link>
           <div className="home-friend-count" title="Số bạn hiện tại và giới hạn 20"><Users size={20} /><span>{friends.length}/20</span></div>
           <span className="home-divider" />
           <Popover>
@@ -116,6 +117,7 @@ export default function AppHeader({ children }: { children: ReactNode }) {
                 <div className="home-account-menu-links">
                   <Link className="home-option" to="/"><House size={16} /> Trang chủ</Link>
                   <Link className="home-option" to="/library"><Bookmark size={16} /> Thư viện ảnh</Link>
+                  <Link className="home-option" to="/creator/library"><Layers size={16} /> Tài nguyên của tôi</Link>
                   <Link className="home-option" to="/profile"><UserRoundCog size={16} /> Hồ sơ &amp; Cài đặt</Link>
                   <Link className="home-option" to="/notifications?tab=friends"><UsersRound size={16} /> Lời mời kết bạn</Link>
                 </div>
@@ -124,6 +126,7 @@ export default function AppHeader({ children }: { children: ReactNode }) {
                 <p className="home-account-menu-label">QUẢN TRỊ VIÊN</p>
                 <div className="home-account-menu-links">
                   <Link className="home-option" to="/admin"><LayoutDashboard size={16} /> Tổng quan</Link>
+                  <Link className="home-option" to="/admin/creator/products"><Store size={16} /> Quản lý Creator Store</Link>
                   <Link className="home-option" to="/admin/users"><Users size={16} /> Quản lý người dùng</Link>
                   <Link className="home-option" to="/admin/reports"><FileWarning size={16} /> Báo cáo</Link>
                   <Link className="home-option" to="/admin/audit-logs"><ClipboardList size={16} /> Nhật ký hoạt động</Link>

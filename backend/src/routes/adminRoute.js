@@ -4,10 +4,12 @@ import { getDashboardOverview, listAuditLogs, searchAdminUsers, setUserSuspensio
 import { createAdminAccount, deleteAdminAccounts, downloadAdminAccountImportTemplate, exportAdminAccounts, getAdminAccount, importAdminAccounts, previewAdminAccountImport, updateAdminAccount } from "../controllers/adminAccountController.js";
 import { adminOnly } from "../middlewares/authMiddleware.js";
 import multer from "multer";
+import { creatorAdminRoute } from "./creatorRoute.js";
 
 const router = express.Router();
 
 router.use(adminOnly);
+router.use("/creator", creatorAdminRoute);
 router.get("/overview", getDashboardOverview);
 router.get("/users", searchAdminUsers);
 router.get("/users/export", exportAdminAccounts);

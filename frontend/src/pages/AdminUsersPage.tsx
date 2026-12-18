@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { ChevronDown, ChevronLeft, ChevronRight, Clipboard, Columns3, Download, Eye, FileSpreadsheet, Filter, Pencil, Plus, Search, ShieldCheck, Trash2, Upload, UserRoundCog, X } from "lucide-react";
 import { toast } from "sonner";
 import AdminLayout from "@/components/admin/AdminLayout";
+import { AdminDetailPanel } from "@/components/admin/AdminWorkspace";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -73,6 +74,18 @@ function ColumnFilter({ field, title, active, currentOperator, currentValue, onA
       <div className="flex justify-between gap-2 pt-1"><Button size="sm" variant="ghost" onClick={() => apply(field === "createdAt" ? "on" : "contains", "")}>Xóa lọc</Button><Button size="sm" onClick={() => apply(choiceField ? "equals" : operator)}>Áp dụng</Button></div>
     </PopoverContent>
   </Popover>;
+}
+
+function AccountFilterInput({ field, value, onApply }: { field: ColumnKey; value: string; onApply: (value: string) => void }) {
+  const [draft,setDraft] = useState(value);
+  useEffect(() => setDraft(value), [value]);
+  if (field === "role" || field === "status") return <select aria-label={"Lọc " + field} className="aw-column-input" value={value} onChange={(e) => onApply(e.target.value)}>
+    <option value="">Tất cả</option>{(field === "role" ? [["admin","Quản trị viên"],["user","Người dùng"]] : [["active","Hoạt động"],["suspended","Đã khóa"]]).map(([v,label]) => <option key={v} value={v}>{label}</option>)}
+  </select>;
+  return <input className="aw-column-input" aria-label={"Lọc " + field} type={field === "createdAt" ? "date" : "text"}
+    placeholder="Lọc…" value={draft} onChange={(e) => setDraft(e.target.value)}
+    onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); onApply(draft); } }}
+    onBlur={() => { if (draft !== value) onApply(draft); }} />;
 }
 
 const AdminUsersPage = () => {
@@ -278,19 +291,25 @@ const AdminUsersPage = () => {
     } finally { setImportBusy(false); }
   };
 
-  const handleShortcuts = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (!event.altKey || !event.shiftKey || event.ctrlKey || event.metaKey) return;
+  const handleShortcuts = (event: globalThis.KeyboardEvent) => {
+    if (accountDialogOpen || detailsAccount || deleteTargets.length || pendingAccount || importFile) return;
+    if (event.ctrlKey && event.key.toLowerCase() === "k") { event.preventDefault(); searchInputRef.current?.focus(); return; }
+    if (!event.altKey || event.ctrlKey || event.metaKey) return;
     const target = event.target as HTMLElement;
     if (["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName) || target.isContentEditable) return;
     const key = event.key.toLowerCase();
     if (key === "n") { event.preventDefault(); openCreate(); }
     if (key === "f") { event.preventDefault(); searchInputRef.current?.focus(); }
     if (key === "v" && selectedAccounts.length === 1) { event.preventDefault(); void openDetails(selectedAccounts[0]); }
-    if (key === "e" && selectedAccounts.length === 1) { event.preventDefault(); openEdit(selectedAccounts[0]); }
+    if ((key === "e" || key === "s") && selectedAccounts.length === 1) { event.preventDefault(); openEdit(selectedAccounts[0]); }
     if (key === "d" && selectedAccounts.length) { event.preventDefault(); beginDelete(selectedAccounts); }
     if (key === "c" && selectedAccounts.length) { event.preventDefault(); void copyAccounts(selectedAccounts); }
     if (key === "i") { event.preventDefault(); fileInputRef.current?.click(); }
   };
+  useEffect(() => {
+    window.addEventListener("keydown", handleShortcuts);
+    return () => window.removeEventListener("keydown", handleShortcuts);
+  });
 
   const getHeader = (field: ColumnKey, title: string) => {
     let operator = "equals"; let value = "";
@@ -302,21 +321,15 @@ const AdminUsersPage = () => {
     return <th key={field} scope="col" className="group whitespace-nowrap px-3 py-3 text-left"><div className="relative flex items-center gap-1 pr-6"><span>{title}</span><ColumnFilter field={field} title={title} active={Boolean(value)} currentOperator={operator} currentValue={value} onApply={(nextOperator, nextValue) => applyFilter(field, nextOperator, nextValue)} />{value && <span className="absolute right-1 top-1/2 size-1.5 -translate-y-1/2 rounded-full bg-primary" aria-label="Đang lọc" />}</div></th>;
   };
 
-  return <div onKeyDown={handleShortcuts} tabIndex={-1} className="outline-none">
+  return <div className="aw-account-page outline-none">
     <AdminLayout
       active="users"
       title="Quản lý tài khoản"
-      subtitle="Danh sách tài khoản, tìm kiếm theo cột và quản lý an toàn quyền truy cập."
+      subtitle="Quản lý danh sách tài khoản trong hệ thống."
       maxWidthClass="max-w-7xl"
-      headerRight={
-        <div className="rounded-2xl border border-border bg-card px-4 py-2.5 shadow-soft">
-          <p className="text-xs text-muted-foreground">Tổng tài khoản khớp bộ lọc</p>
-          <p className="mt-0.5 text-xl font-bold tabular-nums text-foreground">{pagination.total.toLocaleString("vi-VN")}</p>
-        </div>
-      }
     >
       <Card className="overflow-hidden rounded-2xl border-border bg-card shadow-soft">
-        <CardHeader className="gap-4 border-b border-border sm:flex-row sm:items-center sm:justify-between">
+        <CardHeader className="aw-account-card-header gap-4 border-b border-border sm:flex-row sm:items-center sm:justify-between">
           <div><CardTitle>Danh sách tài khoản</CardTitle><CardDescription>Rê chuột lên tên cột để hiện nút tam giác lọc riêng cho từng trường.</CardDescription></div>
           <div className="flex flex-wrap items-center gap-2"><div className="flex items-center gap-2 rounded-lg border border-border bg-muted/40 px-3 py-2 text-xs text-muted-foreground"><Filter className="size-3.5" />{activeFilterCount ? `${activeFilterCount} bộ lọc` : "Chưa lọc"}</div>{activeFilterCount > 0 && <Button size="sm" variant="ghost" onClick={clearFilters}><X className="size-3.5" />Xóa lọc</Button>}</div>
         </CardHeader>
@@ -333,11 +346,19 @@ const AdminUsersPage = () => {
             <div className="flex items-center gap-1"><Download className="ml-1 size-4 text-muted-foreground" /><span className="sr-only">Xuất dữ liệu</span><Button size="sm" variant="outline" onClick={() => void exportAccounts("xlsx")} title="Xuất Excel .xlsx"><FileSpreadsheet className="size-4" />Excel</Button><Button size="sm" variant="outline" onClick={() => void exportAccounts("json")}>JSON</Button><Button size="sm" variant="outline" onClick={() => void exportAccounts("xml")}>XML</Button></div>
             {selectedIds.length > 0 && <><span className="mx-1 h-6 border-l border-border" /><span className="px-1 text-xs text-muted-foreground">Đã chọn {selectedIds.length} (có thể từ nhiều trang)</span><Button size="sm" variant="outline" onClick={() => void copyAccounts(selectedAccounts)}><Clipboard className="size-4" />Sao chép</Button><Button size="sm" variant="destructive" onClick={() => beginDelete(selectedAccounts)}><Trash2 className="size-4" />Xóa đã chọn</Button><Button size="icon-sm" variant="ghost" aria-label="Bỏ chọn" onClick={() => setSelectedAccounts([])}><X className="size-4" /></Button></>}
           </div>
-          <p className="text-xs text-muted-foreground">Phím tắt: Alt+Shift+N thêm · Alt+Shift+F tìm · Alt+Shift+V xem · Alt+Shift+E sửa · Alt+Shift+D xóa · Alt+Shift+C sao chép · Alt+Shift+I nhập file.</p>
+          <p className="text-xs text-muted-foreground">Phím tắt: Alt+N thêm · Ctrl+K tìm · Alt+V xem · Alt+E sửa · Alt+D xóa · Alt+C sao chép · Alt+I nhập.</p>
 
+          <div className={detailsAccount ? "aw-data-grid" : ""}><div className="aw-table-area">
           <div className="overflow-x-auto rounded-xl border border-border">
             <table className="w-full min-w-[1050px] border-collapse text-left text-sm">
-              <thead className="bg-muted/55 text-xs font-semibold text-muted-foreground"><tr><th className="w-10 px-3 py-3"><input type="checkbox" aria-label="Chọn tất cả tài khoản trên trang" checked={allSelected} onChange={togglePageSelection} className="accent-primary" /></th>{columns.filter((column) => visibleColumns.includes(column.key)).map((column) => getHeader(column.key, column.title))}<th scope="col" className="px-3 py-3 text-right">Thao tác</th></tr></thead>
+              <thead className="bg-muted/55 text-xs font-semibold text-muted-foreground"><tr><th className="w-10 px-3 py-3"><input type="checkbox" aria-label="Chọn tất cả tài khoản trên trang" checked={allSelected} onChange={togglePageSelection} className="accent-primary" /></th>{columns.filter((column) => visibleColumns.includes(column.key)).map((column) => getHeader(column.key, column.title))}<th scope="col" className="px-3 py-3 text-right">Thao tác</th></tr>
+                <tr className="aw-filter-row"><th />{columns.filter((column) => visibleColumns.includes(column.key)).map(({ key }) => {
+                  const value = key === "userId" ? filters.userId : key === "role" ? filters.role : key === "status" ? filters.status :
+                    key === "createdAt" ? filters.createdAt.value : filters[key].value;
+                  return <th key={key} className="px-2 py-1.5"><AccountFilterInput field={key} value={value}
+                    onApply={(v) => applyFilter(key, key === "createdAt" ? "on" : "contains", v)} /></th>;
+                })}<th /></tr>
+              </thead>
               <tbody className="divide-y divide-border">
                   {loading && <tr><td colSpan={visibleColumns.length + 2} className="px-4 py-14 text-center text-muted-foreground"><span className="mr-2 inline-block size-4 animate-spin rounded-full border-2 border-current border-r-transparent align-[-3px]" />Đang tải tài khoản…</td></tr>}
                 {!loading && users.length === 0 && <tr><td colSpan={visibleColumns.length + 2} className="px-4 py-14 text-center"><UserRoundCog className="mx-auto mb-3 size-8 text-muted-foreground/60" /><p className="font-medium">Không tìm thấy tài khoản</p><p className="mt-1 text-xs text-muted-foreground">Thử đổi điều kiện lọc hoặc từ khóa.</p></td></tr>}
@@ -360,7 +381,19 @@ const AdminUsersPage = () => {
             <div className="flex items-center gap-2"><span>Hiển thị</span><select aria-label="Số tài khoản mỗi trang" value={pageSize} onChange={(event) => { setPageSize(Number(event.target.value)); setPage(1); }} className="h-8 rounded-md border border-input bg-background px-2"><option value={10}>10</option><option value={15}>15</option></select><span>mỗi trang · {pagination.total.toLocaleString("vi-VN")} kết quả</span></div>
             <div className="flex items-center justify-between gap-3"><span>Trang {pagination.page} / {pagination.totalPages}</span><div className="flex gap-1"><Button size="icon-sm" variant="outline" disabled={loading || page <= 1} aria-label="Trang trước" onClick={() => setPage((current) => current - 1)}><ChevronLeft className="size-4" /></Button><Button size="icon-sm" variant="outline" disabled={loading || page >= pagination.totalPages} aria-label="Trang sau" onClick={() => setPage((current) => current + 1)}><ChevronRight className="size-4" /></Button></div></div>
           </div>
-        </CardContent>
+          </div>
+          {detailsAccount && <AdminDetailPanel title="Chi tiết tài khoản" onClose={() => setDetailsAccount(null)}>
+            <div className="aw-detail-avatar">{detailsAccount.displayName.slice(0,1).toUpperCase()}</div>
+            <strong>{detailsAccount.displayName}</strong>
+            <span className="creator-badge">{detailsAccount.isSuspended ? "Đã khóa" : "Đang hoạt động"}</span>
+            <dl><dt>Username</dt><dd>@{detailsAccount.username}</dd><dt>Email</dt><dd>{detailsAccount.email}</dd>
+              <dt>Vai trò</dt><dd>{detailsAccount.role === "admin" ? "Quản trị viên" : "Người dùng"}</dd>
+              <dt>Ngày tạo</dt><dd>{new Date(detailsAccount.createdAt).toLocaleDateString("vi-VN")}</dd></dl>
+            {detailsLoading && <p className="text-xs">Đang tải chi tiết…</p>}
+            <div className="aw-detail-actions"><Button size="sm" variant="outline" onClick={() => void copyAccounts([detailsAccount])}><Clipboard /> Sao chép</Button>
+              <Button size="sm" disabled={protectedAccount(detailsAccount)} onClick={() => openEdit(detailsAccount)}><Pencil /> Sửa</Button></div>
+          </AdminDetailPanel>}
+          </div>        </CardContent>
       </Card>
     </AdminLayout>
 
@@ -375,8 +408,6 @@ const AdminUsersPage = () => {
         </form>
       </DialogContent>
     </Dialog>
-
-    <Dialog open={Boolean(detailsAccount)} onOpenChange={(open) => { if (!open) setDetailsAccount(null); }}><DialogContent><DialogHeader><DialogTitle>Chi tiết tài khoản</DialogTitle><DialogDescription>Thông tin hồ sơ và trạng thái hiện tại.</DialogDescription></DialogHeader>{detailsAccount && <div className="space-y-3 text-sm">{detailsLoading && <p className="text-muted-foreground">Đang tải chi tiết…</p>}<div className="grid grid-cols-[130px_1fr] gap-2"><span className="text-muted-foreground">Mã tài khoản</span><span className="font-mono">#{detailsAccount._id}</span><span className="text-muted-foreground">Username</span><span>@{detailsAccount.username}</span><span className="text-muted-foreground">Tên hiển thị</span><span>{detailsAccount.displayName}</span><span className="text-muted-foreground">Email</span><span className="break-all">{detailsAccount.email}</span><span className="text-muted-foreground">Vai trò</span><span>{detailsAccount.role === "admin" ? "Quản trị viên" : "Người dùng"}</span><span className="text-muted-foreground">Trạng thái</span><span>{detailsAccount.isSuspended ? "Đã khóa" : "Đang hoạt động"}</span><span className="text-muted-foreground">Ngày tạo</span><span>{new Date(detailsAccount.createdAt).toLocaleString("vi-VN")}</span><span className="text-muted-foreground">Cập nhật</span><span>{detailsAccount.updatedAt ? new Date(detailsAccount.updatedAt).toLocaleString("vi-VN") : "—"}</span><span className="text-muted-foreground">Điều khoản</span><span>{detailsAccount.termsAccepted ? "Đã xác nhận" : "Chưa xác nhận"}</span></div></div>}<DialogFooter><Button variant="outline" onClick={() => setDetailsAccount(null)}>Đóng</Button></DialogFooter></DialogContent></Dialog>
 
     <Dialog open={deleteTargets.length > 0} onOpenChange={(open) => { if (!open && !deleting) setDeleteTargets([]); }}><DialogContent><DialogHeader><DialogTitle>Xác nhận xóa tài khoản</DialogTitle><DialogDescription>Xóa {deleteTargets.length} tài khoản khỏi hệ thống. Dữ liệu phụ thuộc như phiên đăng nhập, hội thoại và nội dung của các tài khoản này có thể bị xóa theo.</DialogDescription></DialogHeader><div className="max-h-36 overflow-auto rounded-lg border border-border p-3 text-sm">{deleteTargets.map((account) => <p key={account._id}>@{account.username} · {account.email}</p>)}</div><DialogFooter><Button variant="outline" disabled={deleting} onClick={() => setDeleteTargets([])}>Hủy</Button><Button variant="destructive" disabled={deleting} onClick={() => void confirmDelete()}>{deleting ? "Đang xóa…" : `Xóa ${deleteTargets.length} tài khoản`}</Button></DialogFooter></DialogContent></Dialog>
 

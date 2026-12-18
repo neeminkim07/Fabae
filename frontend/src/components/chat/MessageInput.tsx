@@ -2,7 +2,7 @@ import { useAuthStore } from "@/stores/useAuthStore";
 import type { Conversation } from "@/types/chat";
 import { useEffect, useId, useRef, useState } from "react";
 import { Button } from "../ui/button";
-import { Eraser, ImagePlus, LoaderCircle, Pencil, Send, SlidersHorizontal, Sticker, ThumbsUp, WandSparkles, X } from "lucide-react";
+import { Eraser, ImagePlus, LoaderCircle, Pencil, Send, SlidersHorizontal, Sticker, Smile, ThumbsUp, WandSparkles, X } from "lucide-react";
 import { Input } from "../ui/input";
 import EmojiPicker from "./EmojiPicker";
 import { useChatStore } from "@/stores/useChatStore";
@@ -11,6 +11,7 @@ import axios from "axios";
 import { chatService } from "@/services/chatService";
 import { useMessageReplyStore } from "@/stores/useMessageReplyStore";
 import GiphyPickerDialog from "./GiphyPickerDialog";
+import CreatorApplyDialog from "@/components/creator/CreatorApplyDialog";
 
 const imageFilterOperations = [
   { value: "grayscale", label: "Ảnh xám" },
@@ -118,6 +119,7 @@ const MessageInput = ({ selectedConvo }: { selectedConvo: Conversation }) => {
   const [sending, setSending] = useState(false);
   const [isDraggingFile, setIsDraggingFile] = useState(false);
   const [giphyOpen, setGiphyOpen] = useState(false);
+  const [giphyInitialKind, setGiphyInitialKind] = useState<"gifs" | "emojis">("gifs");
   const imageInputRef = useRef<HTMLInputElement>(null);
   const drawingMaskId = `drawing-mask-${useId().replace(/:/g, "")}`;
   const previewImageRef = useRef<HTMLImageElement>(null);
@@ -788,6 +790,10 @@ const MessageInput = ({ selectedConvo }: { selectedConvo: Conversation }) => {
           </label>
 
           <div className="flex flex-wrap items-center gap-2">
+            {(processedFile ?? imageFile) && <CreatorApplyDialog file={(processedFile ?? imageFile)!} onApply={(file) => {
+              if (processedFile) setProcessingHistory((history) => [...history, processedFile].slice(-10));
+              setRedoHistory([]); setProcessedFile(file); setProcessedPreview(URL.createObjectURL(file)); setOperation("original");
+            }} />}
             <label htmlFor="image-operation" className="text-sm text-muted-foreground">
               <SlidersHorizontal className="mr-1 inline size-4" />
               OpenCV
@@ -1123,14 +1129,14 @@ const MessageInput = ({ selectedConvo }: { selectedConvo: Conversation }) => {
           size="icon"
           className="shrink-0 rounded-xl text-muted-foreground hover:bg-accent hover:text-primary"
           disabled={sending || processing}
-          onClick={() => setGiphyOpen(true)}
-          aria-label="Chọn GIF hoặc sticker từ GIPHY"
-          title="GIF và sticker"
+          onClick={() => { setGiphyInitialKind("gifs"); setGiphyOpen(true); }}
+          aria-label="Chọn GIF, sticker hoặc emoji"
+          title="GIF, sticker và emoji"
         >
           <Sticker className="size-4" />
         </Button>
 
-        <div className="relative flex-1">
+        <div className="min-w-0 flex-1">
           <Input
             id="chat-message-input"
             onKeyPress={handleKeyPress}
@@ -1138,16 +1144,13 @@ const MessageInput = ({ selectedConvo }: { selectedConvo: Conversation }) => {
             value={value}
             onChange={(event) => setValue(event.target.value)}
             placeholder={imageFile ? "Thêm lời nhắn cho ảnh..." : "Soạn tin nhắn hoặc Ctrl+V dán ảnh..."}
-            className="h-10 min-w-0 resize-none rounded-xl border-border bg-background/90 pr-12"
+            className="h-10 min-w-0 resize-none rounded-xl border-border bg-background/90"
           />
-          <div className="absolute right-1 top-1/2 flex -translate-y-1/2 transform items-center gap-1">
-            <Button asChild variant="ghost" size="icon" className="size-8 rounded-lg text-muted-foreground hover:bg-accent hover:text-primary">
-              <div>
-                <EmojiPicker onChange={(emoji: string) => setValue(`${value}${emoji}`)} />
-              </div>
-            </Button>
-          </div>
         </div>
+        <Button type="button" variant="outline" className="h-10 shrink-0 gap-1.5 px-2.5" disabled={sending || processing}
+          onClick={() => { setGiphyInitialKind("emojis"); setGiphyOpen(true); }} aria-label="Mở emoji" title="Tìm emoji theo tên">
+          <Smile className="size-4" /><span className="text-xs">Emoji</span>
+        </Button>
 
         {!value.trim() && !imageFile ? (
           <Button
@@ -1176,7 +1179,8 @@ const MessageInput = ({ selectedConvo }: { selectedConvo: Conversation }) => {
           </Button>
         )}
       </div>
-      <GiphyPickerDialog open={giphyOpen} onOpenChange={setGiphyOpen} onSelect={acceptImageFile} />
+      <GiphyPickerDialog open={giphyOpen} onOpenChange={setGiphyOpen} onSelect={acceptImageFile}
+        onSelectEmoji={(emoji) => setValue((current) => `${current}${emoji}`)} initialKind={giphyInitialKind} />
     </div>
   );
 };

@@ -4,7 +4,7 @@ import { Toaster } from "sonner";
 import SignUpPage from "./pages/SignUpPage";
 import ProtectedRoute from "./components/auth/ProtectedRoute";
 import { useThemeStore } from "./stores/useThemeStore";
-import { useEffect } from "react";
+import { useEffect, type ReactNode } from "react";
 import { useAuthStore } from "./stores/useAuthStore";
 import { useSocketStore } from "./stores/useSocketStore";
 import { pushService } from "./services/pushService";
@@ -23,6 +23,8 @@ import HomeDashboardPage from "./pages/HomeDashboardPage";
 import NotificationsPage from "./pages/NotificationsPage";
 import ProfileSettingsPage from "./pages/ProfileSettingsPage";
 import AppHeader from "./components/AppHeader";
+import AdminCreatorProductsPage from "./pages/AdminCreatorProductsPage";
+import { CreatorStorePage } from "./pages/CreatorStorePage";
 
 function HomeRoute() {
   const { user } = useAuthStore();
@@ -49,6 +51,10 @@ function AdminDashboardRoute() {
 function AdminUsersRoute() {
   const { user } = useAuthStore();
   return user?.role === "admin" ? <AdminUsersPage /> : <Navigate to="/" replace />;
+}
+function CreatorAdminRoute({ children }: { children: ReactNode }) {
+  const { user } = useAuthStore();
+  return user?.role === "admin" ? children : <Navigate to="/" replace />;
 }
 
 function App() {
@@ -108,6 +114,14 @@ function App() {
           <Route path="/reset-password" element={<ResetPasswordPage />} />
 
           <Route path="/" element={<HomeRoute />} />
+          <Route path="/admin/creator/products" element={<ProtectedRoute><CreatorAdminRoute><AdminCreatorProductsPage /></CreatorAdminRoute></ProtectedRoute>} />
+          <Route element={<ProtectedRoute><Outlet /></ProtectedRoute>}>
+            <Route path="/admin" element={<AdminDashboardRoute />} />
+            <Route path="/admin/dashboard" element={<AdminDashboardRoute />} />
+            <Route path="/admin/users" element={<AdminUsersRoute />} />
+            <Route path="/admin/reports" element={<AdminReportsRoute />} />
+            <Route path="/admin/audit-logs" element={<AdminAuditLogsPage />} />
+          </Route>
 
           {/* protected routes */}
           <Route element={<ProtectedRoute><AppHeader><Outlet /></AppHeader></ProtectedRoute>}>
@@ -115,11 +129,8 @@ function App() {
             <Route path="/library" element={<LibraryPage />} />
             <Route path="/notifications" element={<NotificationsPage />} />
             <Route path="/profile" element={<ProfileSettingsPage />} />
-            <Route path="/admin" element={<AdminDashboardRoute />} />
-            <Route path="/admin/dashboard" element={<AdminDashboardRoute />} />
-            <Route path="/admin/users" element={<AdminUsersRoute />} />
-            <Route path="/admin/reports" element={<AdminReportsRoute />} />
-            <Route path="/admin/audit-logs" element={<AdminAuditLogsPage />} />
+            <Route path="/creator" element={<CreatorStorePage />} />
+            <Route path="/creator/library" element={<CreatorStorePage library />} />
           </Route>
         </Routes>
       </BrowserRouter>

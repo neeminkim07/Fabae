@@ -13,6 +13,7 @@ import adminRoute from "./routes/adminRoute.js";
 import storyRoute from "./routes/storyRoute.js";
 import libraryRoute from "./routes/libraryRoute.js";
 import sessionRoute from "./routes/sessionRoute.js";
+import { creatorCustomerRoute, creatorImagesDirectory } from "./routes/creatorRoute.js";
 import { cleanupExpiredMessageImages } from "./services/messageImageCleanupService.js";
 import cookieParser from "cookie-parser";
 import { protectedRoute } from "./middlewares/authMiddleware.js";
@@ -28,11 +29,11 @@ dotenv.config();
 // const app = express();
 const PORT = process.env.PORT || 5001;
 app.disable("x-powered-by");
+app.use(cors({ origin: process.env.CLIENT_URL, credentials: true }));
 
 // middlewares
 app.use(express.json());
 app.use(cookieParser());
-app.use(cors({ origin: process.env.CLIENT_URL, credentials: true }));
 app.use("/avatars", express.static(avatarsDirectory, {
   dotfiles: "deny",
   index: false,
@@ -43,6 +44,7 @@ app.use("/avatars", express.static(avatarsDirectory, {
     response.set("Content-Security-Policy", "default-src 'none'; sandbox");
   },
 }));
+app.use("/creator-images", express.static(creatorImagesDirectory));
 
 // CLOUDINARY Configuration
 cloudinary.config({
@@ -85,6 +87,7 @@ app.use("/api/admin", adminRoute);
 app.use("/api/stories", storyRoute);
 app.use("/api/library", libraryRoute);
 app.use("/api/sessions", sessionRoute);
+app.use("/api/creator", creatorCustomerRoute);
 
 connectDB().then(() => {
   void cleanupExpiredMessageImages().catch((error) => console.error("Không dọn được ảnh tin nhắn hết hạn", error));

@@ -1,6 +1,7 @@
 import { query } from "../libs/db.js";
 import {
   createDirectConversation,
+  createGroupConversation,
   getConversationById,
   getConversationIdsForUser,
 } from "../services/conversationService.js";
@@ -15,13 +16,29 @@ const validId = (id) => {
 
 export const createConversation = async (req, res) => {
   try {
-    const { type, memberIds } = req.body ?? {};
+    const { type, name, memberIds } = req.body ?? {};
     const userId = req.user._id;
-    if (type !== "direct" || !Array.isArray(memberIds) || memberIds.length !== 1 || !validId(memberIds[0])) {
-      return res.status(400).json({ message: "Chỉ hỗ trợ tạo cuộc trò chuyện riêng hợp lệ" });
+    if (!Array.isArray(memberIds)) {
+      return res.status(400).json({ message: "Danh sách thành viên không hợp lệ" });
     }
 
-    const conversationId = await createDirectConversation(userId, String(memberIds[0]));
+    let conversationId;
+    if (type === "direct") {
+      if (memberIds.length !== 1 || !validId(memberIds[0])) {
+        return res.status(400).json({ message: "Cuộc trò chuyện riêng cần đúng một thành viên hợp lệ" });
+      }
+      conversationId = await createDirectConversation(userId, String(memberIds[0]));
+    } else if (type === "group") {
+      const groupName = typeof name === "string" ? name.trim() : "";
+      if (!groupName) return res.status(400).json({ message: "Tên nhóm không được để trống" });
+      if (!memberIds.length || memberIds.some((memberId) => !validId(memberId))) {
+        return res.status(400).json({ message: "Nhóm cần ít nhất một thành viên hợp lệ" });
+      }
+      conversationId = await createGroupConversation(userId, groupName, memberIds);
+    } else {
+      return res.status(400).json({ message: "Loại cuộc trò chuyện không hợp lệ" });
+    }
+
     const conversation = await getConversationById(conversationId);
     conversation.participants.forEach((participant) => io.to(`user:${participant._id}`).emit("new-conversation", conversation));
     return res.status(201).json({ conversation });
@@ -107,7 +124,7 @@ export const searchConversationMessages = async (req, res) => {
 
     const result = await query(
       `SELECT m.*, u.display_name AS sender_display_name
-       FROM messages m JOIN users u ON u.id = m.sender_id
+       FROM messages m LEFT JOIN users u ON u.id = m.sender_id
        WHERE m.conversation_id = $1 AND m.is_hidden = FALSE
          AND m.content IS NOT NULL
          AND POSITION(LOWER($2) IN LOWER(m.content)) > 0
@@ -118,7 +135,7 @@ export const searchConversationMessages = async (req, res) => {
     return res.status(200).json({
       messages: result.rows.map((row) => ({
         ...mapMessage(row),
-        senderDisplayName: row.sender_display_name,
+        senderDisplayName: row.sender_display_name ?? (row.sender_type === "ai" ? "Fabae AI" : "Bạn bè"),
       })),
     });
   } catch (error) {
@@ -146,7 +163,7 @@ export const getConversationMedia = async (req, res) => {
       `SELECT m.*, u.display_name AS sender_display_name
        FROM messages m
        JOIN conversation_participants p ON p.conversation_id = m.conversation_id AND p.user_id = $2
-       JOIN users u ON u.id = m.sender_id
+       LEFT JOIN users u ON u.id = m.sender_id
        WHERE m.conversation_id = $1 AND m.img_url IS NOT NULL AND m.is_hidden = FALSE
          AND (m.image_expires_at IS NULL OR m.image_expires_at > NOW())
        ORDER BY m.created_at DESC, m.id DESC LIMIT 18`,
@@ -154,7 +171,7 @@ export const getConversationMedia = async (req, res) => {
     );
     return res.status(200).json({ images: result.rows.map((row) => ({
       ...mapMessage(row),
-      senderDisplayName: row.sender_display_name,
+      senderDisplayName: row.sender_display_name ?? (row.sender_type === "ai" ? "Fabae AI" : "Bạn bè"),
     })) });
   } catch (error) {
     console.error("Lỗi khi lấy ảnh trong cuộc trò chuyện", error);

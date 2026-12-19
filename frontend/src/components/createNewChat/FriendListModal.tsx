@@ -4,13 +4,18 @@ import { MessageCircleMore, Users } from "lucide-react";
 import { Card } from "../ui/card";
 import UserAvatar from "../chat/UserAvatar";
 import { useChatStore } from "@/stores/useChatStore";
+import { toast } from "sonner";
 
 const FriendListModal = () => {
   const { friends } = useFriendStore();
   const { createConversation } = useChatStore();
 
   const handleAddConversation = async (friendId: string) => {
-    await createConversation("direct", "", [friendId]);
+    try {
+      await createConversation("direct", "", [friendId]);
+    } catch {
+      toast.error("Không mở được cuộc trò chuyện. Hãy thử lại.");
+    }
   };
 
   return (

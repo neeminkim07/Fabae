@@ -11,6 +11,7 @@ import { pushService } from "./services/pushService";
 import AdminReportsPage from "./pages/AdminReportsPage";
 import AdminAuditLogsPage from "./pages/AdminAuditLogsPage";
 import AdminDashboardPage from "./pages/AdminDashboardPage";
+import AdminAIPage from "./pages/AdminAIPage";
 import AdminUsersPage from "./pages/AdminUsersPage";
 import LibraryPage from "./pages/LibraryPage";
 import { notificationPreferencesService } from "./services/notificationPreferencesService";
@@ -25,6 +26,7 @@ import ProfileSettingsPage from "./pages/ProfileSettingsPage";
 import AppHeader from "./components/AppHeader";
 import AdminCreatorProductsPage from "./pages/AdminCreatorProductsPage";
 import { CreatorStorePage } from "./pages/CreatorStorePage";
+import PrivateAIChatPage from "./pages/PrivateAIChatPage";
 
 function HomeRoute() {
   const { user } = useAuthStore();
@@ -118,6 +120,7 @@ function App() {
           <Route element={<ProtectedRoute><Outlet /></ProtectedRoute>}>
             <Route path="/admin" element={<AdminDashboardRoute />} />
             <Route path="/admin/dashboard" element={<AdminDashboardRoute />} />
+            <Route path="/admin/ai" element={<CreatorAdminRoute><AdminAIPage /></CreatorAdminRoute>} />
             <Route path="/admin/users" element={<AdminUsersRoute />} />
             <Route path="/admin/reports" element={<AdminReportsRoute />} />
             <Route path="/admin/audit-logs" element={<AdminAuditLogsPage />} />
@@ -126,6 +129,7 @@ function App() {
           {/* protected routes */}
           <Route element={<ProtectedRoute><AppHeader><Outlet /></AppHeader></ProtectedRoute>}>
             <Route path="/chat" element={<HomeDashboardPage />} />
+            <Route path="/ai" element={<PrivateAIChatPage />} />
             <Route path="/library" element={<LibraryPage />} />
             <Route path="/notifications" element={<NotificationsPage />} />
             <Route path="/profile" element={<ProfileSettingsPage />} />

@@ -318,6 +318,32 @@ const MessageInput = ({ selectedConvo }: { selectedConvo: Conversation }) => {
     if ((!content && !fileToSend) || sending || processing) return;
     setSending(true);
 
+    const aiCommand = content.match(/^@ai\b\s*([\s\S]*)$/i);
+    if (aiCommand) {
+      if (fileToSend) {
+        toast.error("Lệnh @ai hiện chỉ hỗ trợ câu hỏi dạng văn bản.");
+        setSending(false);
+        return;
+      }
+      const prompt = aiCommand[1].trim();
+      if (!prompt) {
+        toast.error("Hãy nhập câu hỏi sau @ai.");
+        setSending(false);
+        return;
+      }
+      try {
+        await chatService.askAIInConversation(selectedConvo._id, prompt);
+        setValue("");
+      } catch (error) {
+        const data = axios.isAxiosError(error) ? error.response?.data : null;
+        if (data?.code === "AI_REPLY_FAILED") setValue("");
+        toast.error(typeof data?.message === "string" ? data.message : "Không gửi được câu hỏi cho Fabae AI.");
+      } finally {
+        setSending(false);
+      }
+      return;
+    }
+
     try {
       const imgUrl = fileToSend ? await chatService.uploadMessageImage(fileToSend, selectedConvo._id) : undefined;
       if (selectedConvo.type === "direct") {
@@ -1143,7 +1169,7 @@ const MessageInput = ({ selectedConvo }: { selectedConvo: Conversation }) => {
             maxLength={10000}
             value={value}
             onChange={(event) => setValue(event.target.value)}
-            placeholder={imageFile ? "Thêm lời nhắn cho ảnh..." : "Soạn tin nhắn hoặc Ctrl+V dán ảnh..."}
+            placeholder={imageFile ? "Thêm lời nhắn cho ảnh..." : "Soạn tin nhắn · @ai để gọi trợ lý · Ctrl+V dán ảnh..."}
             className="h-10 min-w-0 resize-none rounded-xl border-border bg-background/90"
           />
         </div>

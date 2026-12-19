@@ -9,6 +9,10 @@ interface FetchMessageProps {
 const pageLimit = 50;
 
 export const chatService = {
+  async askAIInConversation(conversationId: string, prompt: string): Promise<{ message: Message }> {
+    const res = await api.post(`/ai/conversations/${conversationId}/ask`, { prompt });
+    return res.data;
+  },
   async processMessageImage(
     file: File,
     operation: string,

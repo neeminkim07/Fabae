@@ -302,7 +302,7 @@ export const useChatStore = create<ChatState>()(
           return conversation;
         } catch (error) {
           console.error("Lỗi xảy ra khi gọi createConversation trong store", error);
-          return null;
+          throw error;
         } finally {
           set({ loading: false });
         }

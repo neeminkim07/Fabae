@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { Link, useNavigate } from "react-router";
-import { Bell, Bookmark, Check, ChevronDown, ClipboardList, FileWarning, House, LayoutDashboard, LogOut, MessageCircle, Palette, UserRoundCog, Users, UsersRound, Store, Layers } from "lucide-react";
+import { Bell, Bookmark, Check, ChevronDown, ClipboardList, FileWarning, House, LayoutDashboard, LogOut, MessageCircle, Palette, UserRoundCog, Users, UsersRound, Store, Layers, Bot } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import UserAvatar from "@/components/chat/UserAvatar";
 import NotificationItem from "@/components/notifications/NotificationItem";
@@ -117,6 +117,7 @@ export default function AppHeader({ children }: { children: ReactNode }) {
                 <div className="home-account-menu-links">
                   <Link className="home-option" to="/"><House size={16} /> Trang chủ</Link>
                   <Link className="home-option" to="/library"><Bookmark size={16} /> Thư viện ảnh</Link>
+                  <Link className="home-option" to="/ai"><Bot size={16} /> Fabae AI</Link>
                   <Link className="home-option" to="/creator/library"><Layers size={16} /> Tài nguyên của tôi</Link>
                   <Link className="home-option" to="/profile"><UserRoundCog size={16} /> Hồ sơ &amp; Cài đặt</Link>
                   <Link className="home-option" to="/notifications?tab=friends"><UsersRound size={16} /> Lời mời kết bạn</Link>

@@ -21,7 +21,7 @@ export interface LastMessage {
   content: string;
   createdAt: string;
   sender: {
-    _id: string;
+    _id: string | null;
     displayName: string;
     avatarUrl?: string | null;
   };
@@ -50,7 +50,9 @@ export interface ConversationResponse {
 export interface Message {
   _id: string;
   conversationId: string;
-  senderId: string;
+  senderId: string | null;
+  senderType?: "user" | "ai";
+  senderDisplayName?: string | null;
   content: string | null;
   imgUrl?: string | null;
   isStoryReply?: boolean;

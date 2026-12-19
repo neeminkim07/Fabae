@@ -84,7 +84,7 @@ export interface ChatState {
     type: "group" | "direct",
     name: string,
     memberIds: string[]
-  ) => Promise<Conversation | null>;
+  ) => Promise<Conversation>;
 }
 
 export interface SocketState {

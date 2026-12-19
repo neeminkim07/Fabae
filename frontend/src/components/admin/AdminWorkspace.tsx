@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router";
-import { Bell, ChevronDown, ClipboardList, Keyboard, Layers, LayoutDashboard, Search, ShieldAlert, Store, UserRoundCog, X } from "lucide-react";
+import { Bell, Bot, ChevronDown, ClipboardList, Keyboard, Layers, LayoutDashboard, Search, ShieldAlert, Store, UserRoundCog, X } from "lucide-react";
 import { useAuthStore } from "@/stores/useAuthStore";
 import "./admin-workspace.css";
 
-export type WorkspaceSection = "overview" | "users" | "reports" | "audit-logs" | "creator-products";
+export type WorkspaceSection = "overview" | "users" | "reports" | "audit-logs" | "creator-products" | "ai";
 const navigation = [
   { id: "overview", label: "Tổng quan", to: "/admin", icon: LayoutDashboard },
+  { id: "ai", label: "AI", to: "/admin/ai", icon: Bot },
   { id: "users", label: "Tài khoản", to: "/admin/users", icon: UserRoundCog },
   { id: "creator-products", label: "Cửa hàng", to: "/admin/creator/products", icon: Store },
   { id: "reports", label: "Báo cáo", to: "/admin/reports", icon: ShieldAlert },

@@ -17,6 +17,7 @@ import IniviteSuggestionList from "../newGroupChat/IniviteSuggestionList";
 import SelectedUsersList from "../newGroupChat/SelectedUsersList";
 import { toast } from "sonner";
 import { useChatStore } from "@/stores/useChatStore";
+import axios from "axios";
 
 const NewGroupChatModal = ({ className = "" }: { className?: string } = {}) => {
   const [open, setOpen] = useState(false);
@@ -47,16 +48,11 @@ const NewGroupChatModal = ({ className = "" }: { className?: string } = {}) => {
         return;
       }
 
-      const created = await createConversation(
+      await createConversation(
         "group",
         groupName,
         invitedUsers.map((u) => u._id)
       );
-
-      if (!created) {
-        toast.error("Không tạo được nhóm. Hãy thử lại.");
-        return;
-      }
 
       setSearch("");
       setGroupName("");
@@ -65,7 +61,10 @@ const NewGroupChatModal = ({ className = "" }: { className?: string } = {}) => {
       toast.success("Đã tạo nhóm chat.");
     } catch (error) {
       console.error("Lỗi xảy ra khi handleSubmit trong NewGroupChatModal:", error);
-      toast.error("Không tạo được nhóm. Hãy thử lại.");
+      const message = axios.isAxiosError(error) && typeof error.response?.data?.message === "string"
+        ? error.response.data.message
+        : "Không tạo được nhóm. Hãy thử lại.";
+      toast.error(message);
     }
   };
 

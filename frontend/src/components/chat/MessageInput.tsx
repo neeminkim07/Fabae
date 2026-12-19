@@ -325,11 +325,6 @@ const MessageInput = ({ selectedConvo }: { selectedConvo: Conversation }) => {
         setSending(false);
         return;
       }
-      if (selectedConvo.type !== "group") {
-        toast.error("Lệnh @ai chỉ dùng được trong nhóm chat.");
-        setSending(false);
-        return;
-      }
       const prompt = aiCommand[1].trim();
       if (!prompt) {
         toast.error("Hãy nhập câu hỏi sau @ai.");
@@ -337,7 +332,7 @@ const MessageInput = ({ selectedConvo }: { selectedConvo: Conversation }) => {
         return;
       }
       try {
-        await chatService.askAIInGroup(selectedConvo._id, prompt);
+        await chatService.askAIInConversation(selectedConvo._id, prompt);
         setValue("");
       } catch (error) {
         const data = axios.isAxiosError(error) ? error.response?.data : null;
@@ -1174,7 +1169,7 @@ const MessageInput = ({ selectedConvo }: { selectedConvo: Conversation }) => {
             maxLength={10000}
             value={value}
             onChange={(event) => setValue(event.target.value)}
-            placeholder={imageFile ? "Thêm lời nhắn cho ảnh..." : "Soạn tin nhắn hoặc Ctrl+V dán ảnh..."}
+            placeholder={imageFile ? "Thêm lời nhắn cho ảnh..." : "Soạn tin nhắn · @ai để gọi trợ lý · Ctrl+V dán ảnh..."}
             className="h-10 min-w-0 resize-none rounded-xl border-border bg-background/90"
           />
         </div>

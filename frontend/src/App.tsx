@@ -11,6 +11,7 @@ import { pushService } from "./services/pushService";
 import AdminReportsPage from "./pages/AdminReportsPage";
 import AdminAuditLogsPage from "./pages/AdminAuditLogsPage";
 import AdminDashboardPage from "./pages/AdminDashboardPage";
+import AdminAIPage from "./pages/AdminAIPage";
 import AdminUsersPage from "./pages/AdminUsersPage";
 import LibraryPage from "./pages/LibraryPage";
 import { notificationPreferencesService } from "./services/notificationPreferencesService";
@@ -119,6 +120,7 @@ function App() {
           <Route element={<ProtectedRoute><Outlet /></ProtectedRoute>}>
             <Route path="/admin" element={<AdminDashboardRoute />} />
             <Route path="/admin/dashboard" element={<AdminDashboardRoute />} />
+            <Route path="/admin/ai" element={<CreatorAdminRoute><AdminAIPage /></CreatorAdminRoute>} />
             <Route path="/admin/users" element={<AdminUsersRoute />} />
             <Route path="/admin/reports" element={<AdminReportsRoute />} />
             <Route path="/admin/audit-logs" element={<AdminAuditLogsPage />} />

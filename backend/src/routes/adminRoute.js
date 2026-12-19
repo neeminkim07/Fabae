@@ -5,10 +5,15 @@ import { createAdminAccount, deleteAdminAccounts, downloadAdminAccountImportTemp
 import { adminOnly } from "../middlewares/authMiddleware.js";
 import multer from "multer";
 import { creatorAdminRoute } from "./creatorRoute.js";
+import { readAISettings, updateAISettings, checkAI, getAIMetrics } from "../controllers/adminAIController.js";
 
 const router = express.Router();
 
 router.use(adminOnly);
+router.get("/ai/settings", readAISettings);
+router.patch("/ai/settings", updateAISettings);
+router.post("/ai/check", checkAI);
+router.get("/ai/metrics", getAIMetrics);
 router.use("/creator", creatorAdminRoute);
 router.get("/overview", getDashboardOverview);
 router.get("/users", searchAdminUsers);

@@ -1,6 +1,7 @@
 import { query } from "../libs/db.js";
 import {
   createDirectConversation,
+  createGroupConversation,
   getConversationById,
   getConversationIdsForUser,
 } from "../services/conversationService.js";
@@ -15,13 +16,29 @@ const validId = (id) => {
 
 export const createConversation = async (req, res) => {
   try {
-    const { type, memberIds } = req.body ?? {};
+    const { type, name, memberIds } = req.body ?? {};
     const userId = req.user._id;
-    if (type !== "direct" || !Array.isArray(memberIds) || memberIds.length !== 1 || !validId(memberIds[0])) {
-      return res.status(400).json({ message: "Chỉ hỗ trợ tạo cuộc trò chuyện riêng hợp lệ" });
+    if (!Array.isArray(memberIds)) {
+      return res.status(400).json({ message: "Danh sách thành viên không hợp lệ" });
     }
 
-    const conversationId = await createDirectConversation(userId, String(memberIds[0]));
+    let conversationId;
+    if (type === "direct") {
+      if (memberIds.length !== 1 || !validId(memberIds[0])) {
+        return res.status(400).json({ message: "Cuộc trò chuyện riêng cần đúng một thành viên hợp lệ" });
+      }
+      conversationId = await createDirectConversation(userId, String(memberIds[0]));
+    } else if (type === "group") {
+      const groupName = typeof name === "string" ? name.trim() : "";
+      if (!groupName) return res.status(400).json({ message: "Tên nhóm không được để trống" });
+      if (!memberIds.length || memberIds.some((memberId) => !validId(memberId))) {
+        return res.status(400).json({ message: "Nhóm cần ít nhất một thành viên hợp lệ" });
+      }
+      conversationId = await createGroupConversation(userId, groupName, memberIds);
+    } else {
+      return res.status(400).json({ message: "Loại cuộc trò chuyện không hợp lệ" });
+    }
+
     const conversation = await getConversationById(conversationId);
     conversation.participants.forEach((participant) => io.to(`user:${participant._id}`).emit("new-conversation", conversation));
     return res.status(201).json({ conversation });

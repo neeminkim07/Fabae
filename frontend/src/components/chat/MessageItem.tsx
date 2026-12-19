@@ -248,7 +248,7 @@ const MessageItem = ({
             message.isOwn ? "items-end" : "items-start"
           )}
         >
-          {!message.isOwn && selectedConvo.type === "group" && isFirstInSenderGroup && (
+          {!message.isOwn && ((selectedConvo.type === "group" && isFirstInSenderGroup) || message.senderType === "ai") && (
             <span className="px-1 text-[11px] font-medium text-muted-foreground">
               {message.senderType === "ai" ? "Fabae AI" : participant?.displayName}
             </span>

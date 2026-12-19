@@ -19,7 +19,9 @@ export const mapMessage = (row) => {
   return {
     _id: String(row.id),
     conversationId: String(row.conversation_id),
-    senderId: String(row.sender_id),
+    senderId: row.sender_id == null ? null : String(row.sender_id),
+    senderType: row.sender_type ?? "user",
+    senderDisplayName: row.sender_type === "ai" ? "Fabae AI" : row.sender_display_name ?? null,
     content: row.is_hidden ? "Tin nhắn đã bị quản trị viên ẩn" : row.content,
     imgUrl: row.is_hidden || imageExpired ? null : row.img_url ?? null,
     isStoryReply: !row.is_hidden && Boolean(row.is_story_reply),

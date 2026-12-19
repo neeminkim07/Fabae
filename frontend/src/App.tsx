@@ -25,6 +25,7 @@ import ProfileSettingsPage from "./pages/ProfileSettingsPage";
 import AppHeader from "./components/AppHeader";
 import AdminCreatorProductsPage from "./pages/AdminCreatorProductsPage";
 import { CreatorStorePage } from "./pages/CreatorStorePage";
+import PrivateAIChatPage from "./pages/PrivateAIChatPage";
 
 function HomeRoute() {
   const { user } = useAuthStore();
@@ -126,6 +127,7 @@ function App() {
           {/* protected routes */}
           <Route element={<ProtectedRoute><AppHeader><Outlet /></AppHeader></ProtectedRoute>}>
             <Route path="/chat" element={<HomeDashboardPage />} />
+            <Route path="/ai" element={<PrivateAIChatPage />} />
             <Route path="/library" element={<LibraryPage />} />
             <Route path="/notifications" element={<NotificationsPage />} />
             <Route path="/profile" element={<ProfileSettingsPage />} />

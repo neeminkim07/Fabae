@@ -19,7 +19,7 @@ export const getConversationById = async (id) => {
     ),
     row.last_message_id ? query(
       `SELECT m.*, u.display_name AS sender_display_name, u.avatar_url AS sender_avatar_url
-       FROM messages m JOIN users u ON u.id = m.sender_id WHERE m.id = $1`,
+       FROM messages m LEFT JOIN users u ON u.id = m.sender_id WHERE m.id = $1`,
       [row.last_message_id],
     ) : Promise.resolve({ rows: [] }),
   ]);
@@ -34,8 +34,8 @@ export const getConversationById = async (id) => {
       : lastRow.content ?? (lastImageExpired ? "Ảnh đã hết hạn" : lastRow.img_url ? "📷 Hình ảnh" : null),
     createdAt: lastRow.created_at,
     sender: {
-      _id: String(lastRow.sender_id),
-      displayName: lastRow.sender_display_name,
+      _id: lastRow.sender_id == null ? null : String(lastRow.sender_id),
+      displayName: lastRow.sender_type === "ai" ? "Fabae AI" : lastRow.sender_display_name,
       avatarUrl: lastRow.sender_avatar_url ?? null,
     },
   } : null;

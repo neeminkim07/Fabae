@@ -23,6 +23,7 @@ import fs from "fs";
 import { app, server } from "./socket/index.js";
 import { v2 as cloudinary } from "cloudinary";
 import { avatarsDirectory } from "./middlewares/uploadMiddleware.js";
+import aiRoute from "./routes/aiRoute.js";
 
 dotenv.config();
 
@@ -82,6 +83,7 @@ app.use("/api/notifications", notificationRoute);
 app.use("/api/push", pushRoute);
 app.use("/api/messages", messageRoute);
 app.use("/api/conversations", conversationRoute);
+app.use("/api/ai", aiRoute);
 app.use("/api/reports", reportRoute);
 app.use("/api/admin", adminRoute);
 app.use("/api/stories", storyRoute);

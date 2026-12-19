@@ -156,7 +156,7 @@ export const deleteAccount = async (req, res) => {
          ), latest AS (
            SELECT DISTINCT ON (m.conversation_id) m.conversation_id, m.id, m.content, m.sender_id, m.created_at
            FROM messages m JOIN affected a ON a.id = m.conversation_id
-           WHERE m.sender_id <> $1 ORDER BY m.conversation_id, m.created_at DESC, m.id DESC
+           WHERE m.sender_id IS DISTINCT FROM $1 ORDER BY m.conversation_id, m.created_at DESC, m.id DESC
          )
          UPDATE conversations c SET last_message_id = latest.id, last_message_content = latest.content,
            last_message_sender_id = latest.sender_id, last_message_at = latest.created_at,

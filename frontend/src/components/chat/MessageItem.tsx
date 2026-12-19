@@ -204,9 +204,9 @@ const MessageItem = ({
     message.senderId !== nextNewer?.senderId ||
     new Date(nextNewer?.createdAt || 0).getTime() - new Date(message.createdAt).getTime() > 300000;
 
-  const participant = selectedConvo.participants.find(
-    (p: Participant) => p._id.toString() === message.senderId.toString()
-  );
+  const participant = message.senderId ? selectedConvo.participants.find(
+    (p: Participant) => p._id === message.senderId
+  ) : undefined;
 
   const hasImage = Boolean(message.imgUrl && !imageExpired);
 
@@ -250,7 +250,7 @@ const MessageItem = ({
         >
           {!message.isOwn && selectedConvo.type === "group" && isFirstInSenderGroup && (
             <span className="px-1 text-[11px] font-medium text-muted-foreground">
-              {participant?.displayName}
+              {message.senderType === "ai" ? "Fabae AI" : participant?.displayName}
             </span>
           )}
 

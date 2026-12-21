@@ -1,8 +1,0 @@
-.creator-asset-visual { width: 44px; height: 44px; overflow: hidden; display: grid; place-items: center; border-radius: 8px; background: #332b49; color: #f4eaff; }
-.creator-asset-visual img { width: 100%; height: 100%; object-fit: contain; }
-.creator-asset-visual > span { font-size: 28px; line-height: 1; }
-.creator-asset-placeholder { width: 22px; height: 22px; opacity: .65; }
-.creator-admin-product-preview { width: 88px; height: 88px; flex: none; }
-.creator-admin-product-preview > span { font-size: 48px; }
-.cp-preview .creator-asset-visual { width: 100%; height: 100%; border-radius: 0; background: transparent; }
-.cp-preview .creator-asset-visual > span { font-size: 72px; }

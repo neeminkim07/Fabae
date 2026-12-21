@@ -6,7 +6,6 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { useFriendStore } from "@/stores/useFriendStore";
 import EmojiPicker from "emoji-picker-react";
 import HomePhotoShareDialog from "./HomePhotoShareDialog";
-import CreatorApplyDialog from "@/components/creator/CreatorApplyDialog";
 import { storyService, type StoryAudience, type StoryItem } from "@/services/storyService";
 
 function StoryImage({ id, className = "", alt = "Ảnh đã đăng", backdrop = false }: { id: string; className?: string; alt?: string; backdrop?: boolean }) {
@@ -292,7 +291,6 @@ export default function HomeStoryWorkspace({ audience, recipientIds }: { audienc
           </div>}
         </div>}
       {draft ? <div className="home-photo-compose">
-        <CreatorApplyDialog file={draft} onApply={setDraft} />
         <input value={caption} maxLength={300} onChange={(event) => setCaption(event.target.value)} placeholder="Thêm chú thích…" />
         <button disabled={busy} onClick={() => void publish()}><Send size={16} /> {busy ? "Đang đăng…" : "Đăng ảnh"}</button>
         <button disabled={busy} aria-label="Hủy" onClick={() => setDraft(null)}><X size={17} /></button>

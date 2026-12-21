@@ -3,7 +3,6 @@ import { LoaderCircle, Search, Sticker, WandSparkles, Smile } from "lucide-react
 import { toast } from "sonner";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { creatorImage, creatorService, type OwnedProduct } from "@/services/creatorService";
 
 type PickerKind = "gifs" | "stickers" | "emojis";
 type GiphyRendition = { url?: string; webp?: string; mp4?: string };
@@ -62,8 +61,6 @@ const emojiItems: EmojiItem[] = [
 ];
 
 const normalizeSearch = (value: string) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").toLocaleLowerCase();
-const isImagePath = (value: string) => value.startsWith("/") || /^https?:\/\//i.test(value);
-const isEmoji = (value: string) => /\p{Extended_Pictographic}/u.test(value);
 const apiKey = import.meta.env.VITE_GIPHY_API_KEY?.trim();
 
 export default function GiphyPickerDialog({
@@ -85,39 +82,15 @@ export default function GiphyPickerDialog({
   const [loading, setLoading] = useState(false);
   const [loadError, setLoadError] = useState("");
   const [selecting, setSelecting] = useState(false);
-  const [ownedStickers, setOwnedStickers] = useState<OwnedProduct[]>([]);
-  const [libraryLoading, setLibraryLoading] = useState(false);
-  const [libraryLoaded, setLibraryLoaded] = useState(false);
-  const [libraryError, setLibraryError] = useState(false);
   const filteredEmojis = useMemo(() => {
     const search = normalizeSearch(query.trim());
     if (!search) return emojiItems;
     return emojiItems.filter((item) => normalizeSearch(`${item.name} ${item.keywords} ${item.emoji}`).includes(search));
   }, [query]);
-  const filteredOwnedStickers = useMemo(() => {
-    const search = normalizeSearch(query.trim());
-    return ownedStickers.filter((item) => item.kind === "sticker" && (isEmoji(item.assetValue) || isImagePath(item.assetValue) || isImagePath(item.imagePath)) &&
-      (!search || normalizeSearch(`${item.code} ${item.name} ${item.description} ${item.assetValue}`).includes(search)));
-  }, [ownedStickers, query]);
 
   useEffect(() => {
     if (open) { setKind(initialKind); setQuery(""); }
   }, [initialKind, open]);
-
-  useEffect(() => {
-    if (!open || kind !== "emojis" || libraryLoaded) return;
-    let active = true;
-    setLibraryLoading(true);
-    setLibraryError(false);
-    void creatorService.library().then((items) => {
-      if (active) setOwnedStickers(items.filter((item) => item.kind === "sticker"));
-    }).catch(() => {
-      if (active) setLibraryError(true);
-    }).finally(() => {
-      if (active) { setLibraryLoaded(true); setLibraryLoading(false); }
-    });
-    return () => { active = false; };
-  }, [kind, libraryLoaded, open]);
 
   useEffect(() => {
     if (!open || kind === "emojis" || !apiKey) {
@@ -179,29 +152,6 @@ export default function GiphyPickerDialog({
     onSelectEmoji(emoji);
     onOpenChange(false);
   };
-  const chooseOwnedSticker = async (item: OwnedProduct) => {
-    if (selecting) return;
-    if (isEmoji(item.assetValue) && !isImagePath(item.assetValue)) { chooseEmoji(item.assetValue); return; }
-    const resourcePath = isImagePath(item.assetValue) ? item.assetValue : item.imagePath;
-    if (!resourcePath || !isImagePath(resourcePath)) { toast.error("Sticker này chưa có ảnh dùng được."); return; }
-    setSelecting(true);
-    try {
-      const response = await fetch(creatorImage(resourcePath));
-      if (!response.ok) throw new Error("Không tải được sticker đã nhận.");
-      const blob = await response.blob();
-      const mime = (blob.type || response.headers.get("content-type") || "").toLowerCase().split(";")[0];
-      if (!["image/gif", "image/webp", "image/png", "image/jpeg"].includes(mime)) throw new Error("Ảnh sticker có định dạng chưa được hỗ trợ.");
-      if (blob.size > 5 * 1024 * 1024) throw new Error("Sticker vượt quá giới hạn 5 MB.");
-      const extension = mime === "image/jpeg" ? "jpg" : mime.split("/")[1];
-      const filename = item.code.replace(/[^\p{L}\p{N}-]+/gu, "-").slice(0, 48) || "sticker";
-      onSelect(new File([blob], `${filename}.${extension}`, { type: mime }));
-      onOpenChange(false);
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Không thể chọn sticker này.");
-    } finally {
-      setSelecting(false);
-    }
-  };
   const searchLabel = kind === "gifs" ? "GIF" : kind === "stickers" ? "sticker" : "emoji";
 
   return <Dialog open={open} onOpenChange={onOpenChange}>
@@ -229,20 +179,7 @@ export default function GiphyPickerDialog({
         </label>
       </DialogHeader>
       {kind === "emojis" ? <div className="min-h-0 h-full overflow-x-hidden overflow-y-auto overscroll-y-contain touch-pan-y p-4 sm:p-5" tabIndex={0} aria-label="Danh sách emoji và sticker đã nhận" onWheel={(event) => event.stopPropagation()}>
-        {filteredOwnedStickers.length > 0 && <section className="mb-5">
-          <h3 className="mb-2 text-sm font-semibold">Sticker từ Creator Store của bạn</h3>
-          <div className="grid grid-cols-4 gap-2 sm:grid-cols-6 md:grid-cols-8">
-            {filteredOwnedStickers.map((item) => {
-              const previewPath = isImagePath(item.assetValue) ? item.assetValue : item.imagePath;
-              return <button key={item.id} type="button" disabled={selecting} onClick={() => void chooseOwnedSticker(item)} title={item.name}
-                className="flex min-h-20 flex-col items-center justify-center gap-1 rounded-xl border border-border bg-card p-2 transition hover:border-primary hover:bg-accent disabled:opacity-60">
-                {previewPath && isImagePath(previewPath) ? <img src={creatorImage(previewPath)} alt="" loading="lazy" className="size-10 object-contain" />
-                  : <span className="text-3xl" aria-hidden="true">{item.assetValue}</span>}
-                <span className="max-w-full truncate text-center text-[10px] text-muted-foreground">{item.name}</span>
-              </button>;
-            })}
-          </div>
-        </section>}
+
         {filteredEmojis.length > 0 && <section>
           <h3 className="mb-2 text-sm font-semibold">Emoji phổ biến</h3>
           <div className="grid grid-cols-5 gap-2 sm:grid-cols-7 md:grid-cols-9">
@@ -252,9 +189,7 @@ export default function GiphyPickerDialog({
             </button>)}
           </div>
         </section>}
-        {libraryLoading && <div className="mt-4 flex items-center justify-center gap-2 text-xs text-muted-foreground"><LoaderCircle className="size-4 animate-spin" />Đang tải sticker đã nhận…</div>}
-        {libraryError && <p className="mt-3 text-center text-xs text-muted-foreground">Chưa tải được sticker đã nhận. Emoji phổ biến vẫn dùng được.</p>}
-        {!filteredOwnedStickers.length && !filteredEmojis.length && !libraryLoading && <div className="grid min-h-48 place-content-center text-sm text-muted-foreground">Không tìm thấy emoji hoặc sticker phù hợp.</div>}
+        {!filteredEmojis.length && <div className="grid min-h-48 place-content-center text-sm text-muted-foreground">Không tìm thấy emoji phù hợp.</div>}
         <p className="mt-4 text-center text-xs text-muted-foreground">Chọn emoji để thêm vào ô soạn tin nhắn, sau đó bấm Gửi.</p>
       </div> : !apiKey ? <div className="grid min-h-56 place-content-center gap-2 px-6 text-center">
         <p className="font-semibold">Cần cấu hình khóa API GIPHY</p>

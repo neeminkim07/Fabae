@@ -11,7 +11,6 @@ import axios from "axios";
 import { chatService } from "@/services/chatService";
 import { useMessageReplyStore } from "@/stores/useMessageReplyStore";
 import GiphyPickerDialog from "./GiphyPickerDialog";
-import CreatorApplyDialog from "@/components/creator/CreatorApplyDialog";
 
 const imageFilterOperations = [
   { value: "grayscale", label: "Ảnh xám" },
@@ -790,10 +789,6 @@ const MessageInput = ({ selectedConvo }: { selectedConvo: Conversation }) => {
           </label>
 
           <div className="flex flex-wrap items-center gap-2">
-            {(processedFile ?? imageFile) && <CreatorApplyDialog file={(processedFile ?? imageFile)!} onApply={(file) => {
-              if (processedFile) setProcessingHistory((history) => [...history, processedFile].slice(-10));
-              setRedoHistory([]); setProcessedFile(file); setProcessedPreview(URL.createObjectURL(file)); setOperation("original");
-            }} />}
             <label htmlFor="image-operation" className="text-sm text-muted-foreground">
               <SlidersHorizontal className="mr-1 inline size-4" />
               OpenCV

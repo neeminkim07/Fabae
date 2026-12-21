@@ -3,8 +3,8 @@ import SignInPage from "./pages/SignInPage";
 import { Toaster } from "sonner";
 import SignUpPage from "./pages/SignUpPage";
 import ProtectedRoute from "./components/auth/ProtectedRoute";
-import { useThemeStore } from "./stores/useThemeStore";
-import { useEffect, type ReactNode } from "react";
+import { applyThemeAttributes, useThemeStore } from "./stores/useThemeStore";
+import { useEffect } from "react";
 import { useAuthStore } from "./stores/useAuthStore";
 import { useSocketStore } from "./stores/useSocketStore";
 import { pushService } from "./services/pushService";
@@ -23,8 +23,9 @@ import HomeDashboardPage from "./pages/HomeDashboardPage";
 import NotificationsPage from "./pages/NotificationsPage";
 import ProfileSettingsPage from "./pages/ProfileSettingsPage";
 import AppHeader from "./components/AppHeader";
-import AdminCreatorProductsPage from "./pages/AdminCreatorProductsPage";
-import { CreatorStorePage } from "./pages/CreatorStorePage";
+import ThemeStorePage from "./pages/ThemeStorePage";
+import AdminThemeStorePage from "./pages/AdminThemeStorePage";
+import { themeArtworkPath, themeStoreService } from "./services/themeStoreService";
 
 function HomeRoute() {
   const { user } = useAuthStore();
@@ -52,20 +53,30 @@ function AdminUsersRoute() {
   const { user } = useAuthStore();
   return user?.role === "admin" ? <AdminUsersPage /> : <Navigate to="/" replace />;
 }
-function CreatorAdminRoute({ children }: { children: ReactNode }) {
+function AdminThemesRoute() {
   const { user } = useAuthStore();
-  return user?.role === "admin" ? children : <Navigate to="/" replace />;
+  return user?.role === "admin" ? <AdminThemeStorePage /> : <Navigate to="/" replace />;
 }
-
 function App() {
-  const { isDark, chatTheme, setTheme, setChatTheme } = useThemeStore();
+  const { isDark, chatTheme, themeArtworkUrl, themeScene } = useThemeStore();
   const { accessToken } = useAuthStore();
   const { connectSocket, disconnectSocket } = useSocketStore();
 
   useEffect(() => {
-    setTheme(isDark);
-    setChatTheme(chatTheme);
-  }, [isDark, chatTheme]);
+    applyThemeAttributes(isDark, chatTheme, themeArtworkUrl, themeScene);
+  }, [isDark, chatTheme, themeArtworkUrl, themeScene]);
+
+  useEffect(() => {
+    if (!accessToken) return;
+    let live = true;
+    void themeStoreService.getActive().then((theme) => {
+      if (!live) return;
+      const store = useThemeStore.getState();
+      if (theme) store.applyStoreTheme(theme.presetId, theme.id, themeArtworkPath(theme), theme.scene);
+      else if (store.activeThemeProductId) store.setChatTheme(store.chatTheme);
+    }).catch((error) => console.warn("Không đồng bộ được giao diện tài khoản", error));
+    return () => { live = false; };
+  }, [accessToken]);
 
   useEffect(() => {
     if (accessToken) {
@@ -114,11 +125,12 @@ function App() {
           <Route path="/reset-password" element={<ResetPasswordPage />} />
 
           <Route path="/" element={<HomeRoute />} />
-          <Route path="/admin/creator/products" element={<ProtectedRoute><CreatorAdminRoute><AdminCreatorProductsPage /></CreatorAdminRoute></ProtectedRoute>} />
+          <Route path="/admin/creator/products" element={<Navigate to="/themes" replace />} />
           <Route element={<ProtectedRoute><Outlet /></ProtectedRoute>}>
             <Route path="/admin" element={<AdminDashboardRoute />} />
             <Route path="/admin/dashboard" element={<AdminDashboardRoute />} />
             <Route path="/admin/users" element={<AdminUsersRoute />} />
+            <Route path="/admin/themes" element={<AdminThemesRoute />} />
             <Route path="/admin/reports" element={<AdminReportsRoute />} />
             <Route path="/admin/audit-logs" element={<AdminAuditLogsPage />} />
           </Route>
@@ -129,8 +141,9 @@ function App() {
             <Route path="/library" element={<LibraryPage />} />
             <Route path="/notifications" element={<NotificationsPage />} />
             <Route path="/profile" element={<ProfileSettingsPage />} />
-            <Route path="/creator" element={<CreatorStorePage />} />
-            <Route path="/creator/library" element={<CreatorStorePage library />} />
+            <Route path="/creator" element={<Navigate to="/themes" replace />} />
+            <Route path="/creator/library" element={<Navigate to="/themes" replace />} />
+            <Route path="/themes" element={<ThemeStorePage />} />
           </Route>
         </Routes>
       </BrowserRouter>

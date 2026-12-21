@@ -184,6 +184,32 @@
   :root[data-chat-theme="forest"] { --chat-bubble-sent-gradient: linear-gradient(135deg, #22C55E, #0F766E); }
   :root[data-chat-theme="slate"] { --chat-bubble-sent-gradient: linear-gradient(135deg, #94A3B8, #475569); }
 
+  /* A scene has its own accent hue across every real Fabae screen. */
+  :root[data-theme-scene="fashion"] { --theme-hue: 331; }
+  :root[data-theme-scene="tech"] { --theme-hue: 190; }
+  :root[data-theme-scene="nature"] { --theme-hue: 140; }
+  :root[data-theme-scene="beauty"] { --theme-hue: 346; }
+  :root[data-theme-scene="sport"] { --theme-hue: 24; }
+  :root[data-theme-scene="sakura"] { --theme-hue: 337; }
+  :root[data-theme-scene="tet"] { --theme-hue: 11; }
+  :root[data-theme-scene="christmas"] { --theme-hue: 151; }
+  :root[data-theme-scene="summer"] { --theme-hue: 190; }
+  :root[data-theme-scene="halloween"] { --theme-hue: 276; }
+  :root[data-theme-scene="valentine"] { --theme-hue: 337; }
+  :root[data-theme-scene] {
+    --primary: var(--theme-hue) 76% 48%;
+    --primary-glow: var(--theme-hue) 76% 60%;
+    --ring: var(--theme-hue) 76% 48%;
+    --sidebar-primary: var(--theme-hue) 76% 48%;
+    --sidebar-ring: var(--theme-hue) 76% 48%;
+  }
+  :root.dark[data-theme-scene] {
+    --primary: var(--theme-hue) 80% 65%;
+    --ring: var(--theme-hue) 80% 65%;
+    --sidebar-primary: var(--theme-hue) 80% 65%;
+    --sidebar-ring: var(--theme-hue) 80% 65%;
+  }
+
   * {
     @apply border-border outline-ring/50;
     scrollbar-width: thin;
@@ -210,11 +236,142 @@
 
   body {
     @apply bg-background text-foreground;
-    background-image: var(--chat-surface-wash);
+    background-image: linear-gradient(hsl(var(--background) / .7), hsl(var(--background) / .82)), var(--theme-wallpaper, none), var(--chat-surface-wash);
+    background-size: cover;
+    background-position: center;
     background-attachment: fixed;
     font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     caret-color: hsl(var(--primary));
   }
+
+  .app-site-shell { position: relative; }
+  .app-site-shell::after {
+    content: "";
+    position: fixed;
+    z-index: 4;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    background-repeat: repeat;
+    transition: opacity 450ms ease;
+  }
+  :root[data-theme-scene="racing"] .app-site-shell::after {
+    opacity: .17;
+    background-image: repeating-linear-gradient(0deg,transparent 0 172px,#fb3e6d55 174px 176px,transparent 178px 330px),repeating-linear-gradient(0deg,transparent 0 282px,#22d3ee48 284px 286px,transparent 288px 440px);
+    background-size: 920px 680px,1140px 820px;
+    animation: theme-racing-streaks 12s linear infinite;
+    mix-blend-mode: screen;
+  }
+  :root[data-theme-scene="cyber"] .app-site-shell::after {
+    opacity: .2;
+    background-image: repeating-linear-gradient(112deg,transparent 0 198px,#22e8f544 200px 202px,transparent 204px 382px),radial-gradient(ellipse at 60% 5%,#f84bb32a,transparent 48%);
+    background-size: 1030px 760px,100% 100%;
+    animation: theme-cyber-glow 9s ease-in-out infinite alternate;
+    mix-blend-mode: screen;
+  }
+  :root[data-theme-scene="forest"] .app-site-shell::after {
+    opacity: .2;
+    background-image: radial-gradient(circle,#e9ffc6c9 0 1px,transparent 2px),radial-gradient(circle,#8aeac999 0 1px,transparent 2px),radial-gradient(ellipse at 72% 18%,#d8ffb524,transparent 38%);
+    background-size: 137px 167px,191px 229px,100% 100%;
+    animation: theme-forest-motes 17s linear infinite;
+    mix-blend-mode: screen;
+  }
+  :root[data-theme-scene="gothic"] .app-site-shell::after {
+    opacity: .17;
+    background-image: radial-gradient(ellipse at 72% 17%,#aaa6ff36,transparent 27%),radial-gradient(ellipse at 15% 90%,#beb5ee2b,transparent 37%),linear-gradient(116deg,transparent 30%,#bbc3ec12 49%,transparent 68%);
+    animation: theme-gothic-mist 18s ease-in-out infinite alternate;
+  }
+  :root[data-theme-scene="sakura"] .app-site-shell::after {
+    opacity: .2;
+    background-image: radial-gradient(ellipse 3px 7px at 15% 20%,#ffd6e7df 60%,transparent 68%),radial-gradient(ellipse 3px 7px at 65% 52%,#f9a9c8cc 60%,transparent 68%),radial-gradient(ellipse 2px 5px at 85% 25%,#fff0f7c9 60%,transparent 68%);
+    background-size: 233px 189px,317px 263px,181px 211px;
+    animation: theme-sakura-petals 15s linear infinite;
+  }
+  :root[data-theme-scene="winter"] .app-site-shell::after {
+    opacity: .3;
+    background-image: radial-gradient(circle,#fff 0 1px,transparent 1.8px),radial-gradient(circle,#d9f5ff 0 1.2px,transparent 2px),radial-gradient(circle,#fff9 0 2px,transparent 3px);
+    background-size: 97px 131px,157px 181px,239px 271px;
+    animation: theme-snowfall 13s linear infinite;
+  }
+  :root[data-theme-scene="fashion"] .app-site-shell::after {
+    opacity: .13;
+    background-image: radial-gradient(ellipse at 78% 18%,#fff6 0 2px,transparent 3px),repeating-linear-gradient(135deg,transparent 0 130px,#f472b62e 132px 134px,transparent 136px 270px),radial-gradient(ellipse at 20% 70%,#f9a8d42b,transparent 42%);
+    background-size: 141px 167px,920px 700px,100% 100%;
+    animation: theme-fashion-ribbons 18s ease-in-out infinite alternate;
+  }
+  :root[data-theme-scene="tech"] .app-site-shell::after {
+    opacity: .18;
+    background-image: linear-gradient(#22d3ee18 1px,transparent 1px),linear-gradient(90deg,#22d3ee18 1px,transparent 1px),radial-gradient(ellipse at 72% 18%,#a855f73d,transparent 35%);
+    background-size: 42px 42px,42px 42px,100% 100%;
+    animation: theme-tech-grid 14s linear infinite;
+    mix-blend-mode: screen;
+  }
+  :root[data-theme-scene="nature"] .app-site-shell::after {
+    opacity: .16;
+    background-image: radial-gradient(ellipse at 84% 18%,#fef3c755,transparent 29%),radial-gradient(ellipse 11px 30px at 18% 22%,#86efac35 60%,transparent 65%),radial-gradient(ellipse 9px 26px at 68% 70%,#bbf7d035 60%,transparent 65%);
+    background-size: 100% 100%,137px 193px,191px 229px;
+    animation: theme-nature-leaves 21s ease-in-out infinite alternate;
+  }
+  :root[data-theme-scene="beauty"] .app-site-shell::after {
+    opacity: .15;
+    background-image: radial-gradient(circle,#fff8 0 1px,transparent 2px),radial-gradient(ellipse at 79% 18%,#f6d99538,transparent 32%),linear-gradient(125deg,transparent 43%,#fff4 44%,transparent 45%);
+    background-size: 109px 127px,100% 100%,900px 700px;
+    animation: theme-beauty-glow 17s ease-in-out infinite alternate;
+  }
+  :root[data-theme-scene="sport"] .app-site-shell::after {
+    opacity: .17;
+    background-image: repeating-linear-gradient(154deg,transparent 0 165px,#fb923c3b 167px 171px,transparent 173px 315px),repeating-linear-gradient(154deg,transparent 0 285px,#38bdf83b 287px 290px,transparent 292px 445px);
+    background-size: 1020px 760px,1280px 900px;
+    animation: theme-sport-motion 11s linear infinite;
+    mix-blend-mode: screen;
+  }
+  :root[data-theme-scene="tet"] .app-site-shell::after {
+    opacity: .16;
+    background-image: radial-gradient(ellipse 4px 8px at 15% 22%,#ffe8a4d9 60%,transparent 68%),radial-gradient(ellipse 4px 8px at 66% 58%,#ffd5a6d1 60%,transparent 68%),radial-gradient(ellipse at 82% 14%,#fbbf2440,transparent 32%);
+    background-size: 223px 183px,311px 271px,100% 100%;
+    animation: theme-tet-blossoms 19s linear infinite;
+  }
+  :root[data-theme-scene="christmas"] .app-site-shell::after {
+    opacity: .25;
+    background-image: radial-gradient(circle,#fff 0 1px,transparent 1.8px),radial-gradient(circle,#fef3c7 0 1.2px,transparent 2px),radial-gradient(ellipse at 76% 16%,#dcfce72b,transparent 34%);
+    background-size: 97px 131px,157px 181px,100% 100%;
+    animation: theme-christmas-snow 14s linear infinite;
+  }
+  :root[data-theme-scene="summer"] .app-site-shell::after {
+    opacity: .16;
+    background-image: radial-gradient(ellipse at 76% 14%,#fde04747,transparent 26%),repeating-radial-gradient(ellipse at 48% 115%,transparent 0 82px,#22d3ee25 84px 87px,transparent 89px 135px);
+    background-size: 100% 100%,100% 520px;
+    animation: theme-summer-tide 18s ease-in-out infinite alternate;
+  }
+  :root[data-theme-scene="halloween"] .app-site-shell::after {
+    opacity: .16;
+    background-image: radial-gradient(circle at 78% 17%,#fde68a42 0 56px,transparent 58px),radial-gradient(circle,#fbbf24bb 0 1px,transparent 2px),radial-gradient(ellipse at 20% 80%,#f9731630,transparent 36%);
+    background-size: 100% 100%,127px 141px,100% 100%;
+    animation: theme-halloween-dusk 20s ease-in-out infinite alternate;
+  }
+  :root[data-theme-scene="valentine"] .app-site-shell::after {
+    opacity: .14;
+    background-image: radial-gradient(ellipse 12px 10px at 18% 22%,#fda4af38 60%,transparent 65%),radial-gradient(ellipse 12px 10px at 60% 72%,#f9a8d438 60%,transparent 65%),radial-gradient(ellipse at 82% 12%,#fff4 0 2px,transparent 3px);
+    background-size: 157px 171px,213px 209px,127px 153px;
+    animation: theme-valentine-ribbon 18s ease-in-out infinite alternate;
+  }
+  @keyframes theme-racing-streaks { to { background-position: 380px 240px,-460px 320px; } }
+  @keyframes theme-cyber-glow { from { background-position: -120px 0,0 0; filter:hue-rotate(-8deg); } to { background-position: 140px 50px,0 0; filter:hue-rotate(12deg); } }
+  @keyframes theme-forest-motes { to { background-position: 120px 330px,-110px 260px,0 0; } }
+  @keyframes theme-gothic-mist { from { background-position: 0 0,0 0,-90px 0; } to { background-position: 3% -2%, -3% 2%, 90px 0; } }
+  @keyframes theme-sakura-petals { to { background-position: 180px 380px,-130px 320px,240px 410px; } }
+  @keyframes theme-snowfall { to { background-position: -30px 460px,90px 520px,-140px 600px; } }
+  @keyframes theme-fashion-ribbons { to { background-position: 17px 21px,110px -70px,0 0; filter:hue-rotate(8deg); } }
+  @keyframes theme-tech-grid { to { background-position: 42px 42px,42px 42px,0 0; } }
+  @keyframes theme-nature-leaves { to { background-position: 0 0,65px 80px,-40px 55px; } }
+  @keyframes theme-beauty-glow { to { background-position: 31px 20px,0 0,110px -60px; opacity:.2; } }
+  @keyframes theme-sport-motion { to { background-position: 410px 180px,-520px 290px; } }
+  @keyframes theme-tet-blossoms { to { background-position: 180px 380px,-150px 340px,0 0; } }
+  @keyframes theme-christmas-snow { to { background-position: -50px 480px,80px 560px,0 0; } }
+  @keyframes theme-summer-tide { to { background-position: 0 0,0 -24px; } }
+  @keyframes theme-halloween-dusk { to { background-position: 0 0,35px 45px,0 0; filter:hue-rotate(-8deg); } }
+  @keyframes theme-valentine-ribbon { to { background-position: 40px 35px,-45px 54px,30px 20px; } }
+  @media (prefers-reduced-motion: reduce) { .app-site-shell::after { animation: none !important; transition: none; } }
 
   ::selection {
     color: hsl(var(--foreground));

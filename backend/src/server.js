@@ -13,7 +13,7 @@ import adminRoute from "./routes/adminRoute.js";
 import storyRoute from "./routes/storyRoute.js";
 import libraryRoute from "./routes/libraryRoute.js";
 import sessionRoute from "./routes/sessionRoute.js";
-import { creatorCustomerRoute, creatorImagesDirectory } from "./routes/creatorRoute.js";
+import { themeStoreCustomerRoute, themeImagesDirectory } from "./routes/themeStoreRoute.js";
 import { cleanupExpiredMessageImages } from "./services/messageImageCleanupService.js";
 import cookieParser from "cookie-parser";
 import { protectedRoute } from "./middlewares/authMiddleware.js";
@@ -45,7 +45,7 @@ app.use("/avatars", express.static(avatarsDirectory, {
     response.set("Content-Security-Policy", "default-src 'none'; sandbox");
   },
 }));
-app.use("/creator-images", express.static(creatorImagesDirectory));
+app.use("/theme-images", express.static(themeImagesDirectory));
 
 // CLOUDINARY Configuration
 cloudinary.config({
@@ -89,7 +89,7 @@ app.use("/api/admin", adminRoute);
 app.use("/api/stories", storyRoute);
 app.use("/api/library", libraryRoute);
 app.use("/api/sessions", sessionRoute);
-app.use("/api/creator", creatorCustomerRoute);
+app.use("/api/themes", themeStoreCustomerRoute);
 
 connectDB().then(() => {
   void cleanupExpiredMessageImages().catch((error) => console.error("Không dọn được ảnh tin nhắn hết hạn", error));

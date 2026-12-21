@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" fill="none">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#2b5b89"/><stop offset=".55" stop-color="#9ed3e3"/><stop offset="1" stop-color="#f0f5ef"/></linearGradient>
+    <linearGradient id="tree" x2="0" y2="1"><stop stop-color="#2e9a70"/><stop offset="1" stop-color="#15523e"/></linearGradient>
+    <radialGradient id="glow"><stop stop-color="#ffe2a0" stop-opacity=".65"/><stop offset="1" stop-color="#ffe2a0" stop-opacity="0"/></radialGradient>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h1600v900H0z"/><circle cx="1170" cy="238" r="355" fill="url(#glow)"/>
+  <path d="M0 632c257-93 465-66 679 18 217 85 499 77 921-60v310H0V632Z" fill="#f3f4ef"/>
+  <path d="M0 730c223-52 451-33 666 34m323-2c214-68 422-76 611-43" stroke="#fff" stroke-width="10" stroke-linecap="round"/>
+  <path d="M624 689 840 158l217 531H624Z" fill="url(#tree)"/>
+  <path d="m679 534 161-284 160 284H679Zm-55 150 216-367 216 367H624Z" fill="#22835e"/>
+  <path d="M840 159 866 95l26 64-52-2Z" fill="#f2ce73"/>
+  <path d="M688 426h291M654 531h371M619 637h433" stroke="#f7d879" stroke-width="7" stroke-linecap="round"/>
+  <g fill="#f7d879"><circle cx="785" cy="363" r="13"/><circle cx="909" cy="450" r="13"/><circle cx="758" cy="542" r="12"/><circle cx="947" cy="588" r="13"/><circle cx="837" cy="622" r="11"/></g>
+  <g fill="#d94d52"><circle cx="887" cy="325" r="15"/><circle cx="720" cy="490" r="14"/><circle cx="906" cy="548" r="15"/></g>
+  <path d="M355 600v-129l99-74 99 74v129H355Z" fill="#4f6e78"/><path d="m335 477 119-91 119 91H335Z" fill="#b34d4c"/>
+  <path d="M375 488h156v112H375z" fill="#dcecee"/><path d="M392 506h40v46h-40zm77 0h42v46h-42z" fill="#ffc96f"/>
+  <path d="M1162 605v-103l83-63 83 63v103h-166Z" fill="#637a84"/><path d="m1145 507 100-76 101 76h-201Z" fill="#c14f50"/><path d="M1180 518h131v87h-131z" fill="#e9f2ef"/><path d="M1195 533h33v37h-33zm68 0h33v37h-33z" fill="#ffda82"/>
+  <path d="M210 167v21m-10-10h20m930 40v16m-8-8h16m230 141v18m-9-9h18" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+  <g fill="#fff" fill-opacity=".8"><circle cx="125" cy="312" r="4"/><circle cx="276" cy="214" r="3"/><circle cx="1397" cy="280" r="5"/><circle cx="1501" cy="472" r="3"/></g>
+</svg>

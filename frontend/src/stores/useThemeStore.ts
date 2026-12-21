@@ -19,13 +19,23 @@ export const CHAT_THEMES: {
   { id: "slate", label: "Sương bạc", swatch: "linear-gradient(135deg, #94A3B8, #475569)" },
 ];
 
-export const applyThemeAttributes = (dark: boolean, chatTheme: ChatThemeId) => {
+export const applyThemeAttributes = (dark: boolean, chatTheme: ChatThemeId, artworkUrl = "", scene = "") => {
   if (dark) {
     document.documentElement.classList.add("dark");
   } else {
     document.documentElement.classList.remove("dark");
   }
   document.documentElement.dataset.chatTheme = chatTheme;
+  if (scene) document.documentElement.dataset.themeScene = scene;
+  else delete document.documentElement.dataset.themeScene;
+  if (artworkUrl) {
+    try {
+      const base = new URL(import.meta.env.VITE_API_URL || "/api", window.location.origin);
+      const artwork = new URL(artworkUrl, artworkUrl.startsWith("/theme-images/") ? base : window.location.origin);
+      if (["https:", "http:"].includes(artwork.protocol)) document.documentElement.style.setProperty("--theme-wallpaper", `url(${JSON.stringify(artwork.href)})`);
+      else document.documentElement.style.removeProperty("--theme-wallpaper");
+    } catch { document.documentElement.style.removeProperty("--theme-wallpaper"); }
+  } else document.documentElement.style.removeProperty("--theme-wallpaper");
 };
 
 export const useThemeStore = create<ThemeState>()(
@@ -33,25 +43,51 @@ export const useThemeStore = create<ThemeState>()(
     (set, get) => ({
       isDark: false,
       chatTheme: "rainbow",
+      activeThemeProductId: null,
+      themeArtworkUrl: "",
+      themeScene: "",
+      previewTheme: null,
 
       toggleTheme: () => {
         const newValue = !get().isDark;
         set({ isDark: newValue });
-        applyThemeAttributes(newValue, get().chatTheme);
+        const preview = get().previewTheme;
+        applyThemeAttributes(newValue, preview?.chatTheme ?? get().chatTheme, preview?.artworkUrl ?? get().themeArtworkUrl, preview?.scene ?? get().themeScene);
       },
 
       setTheme: (dark: boolean) => {
         set({ isDark: dark });
-        applyThemeAttributes(dark, get().chatTheme);
+        const preview = get().previewTheme;
+        applyThemeAttributes(dark, preview?.chatTheme ?? get().chatTheme, preview?.artworkUrl ?? get().themeArtworkUrl, preview?.scene ?? get().themeScene);
       },
 
       setChatTheme: (chatTheme: ChatThemeId) => {
-        set({ chatTheme });
-        applyThemeAttributes(get().isDark, chatTheme);
+        set({ chatTheme, activeThemeProductId: null, themeArtworkUrl: "", themeScene: "", previewTheme: null });
+        applyThemeAttributes(get().isDark, chatTheme, "");
       },
+      previewStoreTheme: (chatTheme: ChatThemeId, id: string, name: string, artworkUrl: string, scene: string) => {
+        set({ previewTheme: { id, name, chatTheme, artworkUrl, scene } });
+        applyThemeAttributes(get().isDark, chatTheme, artworkUrl, scene);
+      },
+      exitThemePreview: () => {
+        set({ previewTheme: null });
+        applyThemeAttributes(get().isDark, get().chatTheme, get().themeArtworkUrl, get().themeScene);
+      },
+      applyStoreTheme: (chatTheme: ChatThemeId, activeThemeProductId: string, themeArtworkUrl: string, scene: string) => {
+        set({ chatTheme, activeThemeProductId, themeArtworkUrl, themeScene: scene, previewTheme: null });
+        applyThemeAttributes(get().isDark, chatTheme, themeArtworkUrl, scene);
+      },
+      restoreTheme: () => get().exitThemePreview(),
     }),
     {
       name: "fabae-theme-v2",
+      partialize: (state) => ({
+        isDark: state.isDark,
+        chatTheme: state.chatTheme,
+        activeThemeProductId: state.activeThemeProductId,
+        themeArtworkUrl: state.themeArtworkUrl,
+        themeScene: state.themeScene,
+      }),
     }
   )
 );

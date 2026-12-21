@@ -27,12 +27,28 @@ export interface AuthState {
 
 export type ChatThemeId = "rainbow" | "ocean" | "sunset" | "mint" | "berry" | "sunny" | "lavender" | "coral" | "forest" | "slate";
 
+export interface ThemePreviewState {
+  id: string;
+  name: string;
+  chatTheme: ChatThemeId;
+  artworkUrl: string;
+  scene: string;
+}
+
 export interface ThemeState {
   isDark: boolean;
   chatTheme: ChatThemeId;
+  activeThemeProductId: string | null;
+  themeArtworkUrl: string;
+  themeScene: string;
+  previewTheme: ThemePreviewState | null;
   toggleTheme: () => void;
   setTheme: (dark: boolean) => void;
   setChatTheme: (theme: ChatThemeId) => void;
+  previewStoreTheme: (theme: ChatThemeId, productId: string, name: string, artworkUrl: string, scene: string) => void;
+  exitThemePreview: () => void;
+  applyStoreTheme: (theme: ChatThemeId, productId: string, artworkUrl: string, scene: string) => void;
+  restoreTheme: () => void;
 }
 
 export interface ChatState {

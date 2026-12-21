@@ -4,8 +4,8 @@ import { getDashboardOverview, listAuditLogs, searchAdminUsers, setUserSuspensio
 import { createAdminAccount, deleteAdminAccounts, downloadAdminAccountImportTemplate, exportAdminAccounts, getAdminAccount, importAdminAccounts, previewAdminAccountImport, updateAdminAccount } from "../controllers/adminAccountController.js";
 import { adminOnly } from "../middlewares/authMiddleware.js";
 import multer from "multer";
-import { creatorAdminRoute } from "./creatorRoute.js";
 import { readAISettings, updateAISettings, checkAI, getAIMetrics } from "../controllers/adminAIController.js";
+import { themeStoreAdminRoute } from "./themeStoreRoute.js";
 
 const router = express.Router();
 
@@ -14,7 +14,7 @@ router.get("/ai/settings", readAISettings);
 router.patch("/ai/settings", updateAISettings);
 router.post("/ai/check", checkAI);
 router.get("/ai/metrics", getAIMetrics);
-router.use("/creator", creatorAdminRoute);
+router.use("/themes", themeStoreAdminRoute);
 router.get("/overview", getDashboardOverview);
 router.get("/users", searchAdminUsers);
 router.get("/users/export", exportAdminAccounts);

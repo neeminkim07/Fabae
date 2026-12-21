@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { Link, useNavigate } from "react-router";
-import { Bell, Bookmark, Check, ChevronDown, ClipboardList, FileWarning, House, LayoutDashboard, LogOut, MessageCircle, Palette, UserRoundCog, Users, UsersRound, Store, Layers, Bot } from "lucide-react";
+import { Bell, Bookmark, Bot, Check, ChevronDown, ClipboardList, FileWarning, House, LayoutDashboard, LogOut, MessageCircle, Palette, UserRoundCog, Users, UsersRound } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import UserAvatar from "@/components/chat/UserAvatar";
 import NotificationItem from "@/components/notifications/NotificationItem";
@@ -26,7 +26,7 @@ export default function AppHeader({ children }: { children: ReactNode }) {
   const { friends, getFriends, unreadFriendRequestIds, getAllFriendRequests } = useFriendStore();
   const { conversations, fetchConversations } = useChatStore();
   const { notifications, unreadCount, loadNotifications } = useNotificationStore();
-  const { chatTheme, setChatTheme, isDark, toggleTheme } = useThemeStore();
+  const { chatTheme, setChatTheme, isDark, toggleTheme, previewTheme, exitThemePreview } = useThemeStore();
   const [audience, setAudience] = useState<StoryAudience>("everyone");
   const [privateMode, setPrivateMode] = useState(false);
   const [selected, setSelected] = useState<string[]>([]);
@@ -63,7 +63,7 @@ export default function AppHeader({ children }: { children: ReactNode }) {
       <header className="home-header app-global-header">
         <Link to="/" className="home-brand"><img src="/logo.svg" alt="" />Fabae</Link>
         <div className="home-controls">
-          <Link className="home-control" to="/creator"><Store size={18} /> Creator Store</Link>
+          <Link className="home-control" to="/themes"><Palette size={18} /> Cửa hàng giao diện</Link>
           <div className="home-friend-count" title="Số bạn hiện tại và giới hạn 20"><Users size={20} /><span>{friends.length}/20</span></div>
           <span className="home-divider" />
           <Popover>
@@ -118,7 +118,7 @@ export default function AppHeader({ children }: { children: ReactNode }) {
                   <Link className="home-option" to="/"><House size={16} /> Trang chủ</Link>
                   <Link className="home-option" to="/library"><Bookmark size={16} /> Thư viện ảnh</Link>
                   <Link className="home-option" to="/ai"><Bot size={16} /> Fabae AI</Link>
-                  <Link className="home-option" to="/creator/library"><Layers size={16} /> Tài nguyên của tôi</Link>
+                  <Link className="home-option" to="/themes"><Palette size={16} /> Cửa hàng giao diện</Link>
                   <Link className="home-option" to="/profile"><UserRoundCog size={16} /> Hồ sơ &amp; Cài đặt</Link>
                   <Link className="home-option" to="/notifications?tab=friends"><UsersRound size={16} /> Lời mời kết bạn</Link>
                 </div>
@@ -127,7 +127,7 @@ export default function AppHeader({ children }: { children: ReactNode }) {
                 <p className="home-account-menu-label">QUẢN TRỊ VIÊN</p>
                 <div className="home-account-menu-links">
                   <Link className="home-option" to="/admin"><LayoutDashboard size={16} /> Tổng quan</Link>
-                  <Link className="home-option" to="/admin/creator/products"><Store size={16} /> Quản lý Creator Store</Link>
+                  <Link className="home-option" to="/admin/themes"><Palette size={16} /> Quản lý cửa hàng giao diện</Link>
                   <Link className="home-option" to="/admin/users"><Users size={16} /> Quản lý người dùng</Link>
                   <Link className="home-option" to="/admin/reports"><FileWarning size={16} /> Báo cáo</Link>
                   <Link className="home-option" to="/admin/audit-logs"><ClipboardList size={16} /> Nhật ký hoạt động</Link>
@@ -138,6 +138,12 @@ export default function AppHeader({ children }: { children: ReactNode }) {
           </Popover>
         </div>
       </header>
+      {previewTheme && <aside className="home-theme-preview-strip" role="status">
+        <span className="home-theme-preview-dot" />
+        <span><strong>Đang xem trước {previewTheme.name}</strong><small>Giao diện này đang áp dụng tạm trên Fabae.</small></span>
+        <Link to="/themes">Quay lại cửa hàng</Link>
+        <button type="button" onClick={exitThemePreview}>Thoát xem trước</button>
+      </aside>}
       {children}
     </div>
   </HeaderContext.Provider>;

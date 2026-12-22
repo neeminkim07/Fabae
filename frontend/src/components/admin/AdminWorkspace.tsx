@@ -45,9 +45,14 @@ export function AdminWorkspace({ active, title, subtitle, children, headerRight,
       <main className="aw-main">
         <div className="aw-crumb"><Link to="/admin">Quản lý</Link><span>/</span>{title}</div>
         <div className="aw-heading"><div><h1>{title}</h1><p>{subtitle}</p></div>
-          {(onSearch || active === "users") && <button className="aw-key-toggle" onClick={() => setShowKeys((v) => !v)}><Keyboard size={15} /> Phím tắt</button>}
-          {headerRight}</div>
-        {showKeys && <div className="aw-keys"><strong>Phím tắt</strong><span>Ctrl+K tìm kiếm</span><span>Alt+N thêm mới</span><span>Alt+E sửa</span><span>Alt+D xóa</span><button onClick={() => setShowKeys(false)} aria-label="Đóng"><X size={14} /></button></div>}
+          <div className="aw-heading-actions">{headerRight}<div className="aw-shortcut-wrap">
+            <button className="aw-shortcut-help" type="button" aria-label={showKeys ? "Đóng hướng dẫn phím tắt" : "Xem hướng dẫn phím tắt"} aria-expanded={showKeys} title="Phím tắt" onClick={() => setShowKeys((v) => !v)}>!</button>
+            {showKeys && <div className="aw-keys" role="region" aria-label="Hướng dẫn phím tắt"><div className="aw-keys-title"><Keyboard size={16} /><strong>Phím tắt</strong><button onClick={() => setShowKeys(false)} aria-label="Đóng hướng dẫn"><X size={14} /></button></div>
+          {active === "users" && <><span><kbd>Ctrl+K</kbd> / <kbd>Alt+F</kbd> tìm</span><span><kbd>Alt+N</kbd> thêm</span><span><kbd>Alt+V</kbd> xem</span><span><kbd>Alt+E</kbd> sửa</span><span><kbd>Alt+D</kbd> xóa</span><span><kbd>Alt+C</kbd> sao chép</span><span><kbd>Alt+I</kbd> nhập</span><small>Chọn tài khoản trước khi sửa, xem hoặc xóa.</small></>}
+          {active === "themes" && <><span><kbd>Ctrl+K</kbd> tìm</span><span><kbd>Alt+N</kbd> thêm giao diện</span><span><kbd>Alt+E</kbd> sửa giao diện đã chọn</span><span><kbd>Alt+D</kbd> ẩn giao diện đã chọn</span><span><kbd>Alt+R</kbd> làm mới</span><span><kbd>Alt+Shift+S</kbd> lưu biểu mẫu</span><span><kbd>Esc</kbd> đóng cửa sổ</span><small>Chọn giao diện trước khi sửa hoặc ẩn.</small></>}
+          {!(["users", "themes"] as string[]).includes(active) && <><span>Trang này không có phím tắt thao tác riêng.</span><span>Dùng các nút trên màn hình để thực hiện thao tác.</span></>}
+            </div>}
+          </div></div></div>
         {onSearch && <form className="aw-search" onSubmit={(e) => { e.preventDefault(); onSearch(search); }}>
           <Search size={16} /><input ref={input} value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Tìm kiếm nhanh…" /><kbd>Ctrl + K</kbd>
         </form>}

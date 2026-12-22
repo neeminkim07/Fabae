@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Navigate } from "react-router";
-import { ShieldCheck } from "lucide-react";
+import { Activity, Search, ShieldAlert, ShieldCheck, UsersRound } from "lucide-react";
 import AdminLayout from "@/components/admin/AdminLayout";
 import { useAuthStore } from "@/stores/useAuthStore";
 import { reportService, type ModerationReport, type ReportStatus } from "@/services/reportService";
@@ -39,6 +39,7 @@ const AdminReportsPage = () => {
     | null
   >(null);
   const [actionReason, setActionReason] = useState("");
+  const [query, setQuery] = useState("");
 
   useEffect(() => {
     let active = true;
@@ -54,6 +55,8 @@ const AdminReportsPage = () => {
   }, [status]);
 
   if (user?.role !== "admin") return <Navigate to="/" replace />;
+
+  const filteredReports = reports.filter((report) => !query.trim() || [report._id, report.reporterUsername, report.targetUsername ?? "", report.targetDisplayName ?? "", report.messageSenderUsername ?? "", report.details, report.targetMessageContent ?? ""].join(" ").toLocaleLowerCase("vi").includes(query.trim().toLocaleLowerCase("vi")));
 
   const review = async (
     report: ModerationReport,
@@ -136,20 +139,24 @@ const AdminReportsPage = () => {
         </label>
       }
     >
+      <section className="grid gap-3 sm:grid-cols-3" aria-label="Tổng quan báo cáo">
+        {[{ label: "Tổng trong bộ lọc", value: reports.length, icon: Activity }, { label: "Đang chờ", value: reports.filter((item) => item.status === "open").length, icon: ShieldAlert }, { label: "Đã xử lý hoặc bỏ qua", value: reports.filter((item) => item.status !== "open").length, icon: UsersRound }].map(({ label, value, icon: Icon }) => <div key={label} className="rounded-2xl border border-border bg-card p-4 shadow-soft"><div className="flex items-center gap-3"><span className="grid size-10 place-items-center rounded-xl bg-accent text-primary"><Icon className="size-5" /></span><div><p className="text-xs text-muted-foreground">{label}</p><p className="text-xl font-bold tabular-nums">{loading ? "—" : value.toLocaleString("vi-VN")}</p></div></div></div>)}
+      </section>
+      <label className="flex items-center gap-2 rounded-xl border border-input bg-card px-3 shadow-soft"><Search className="size-4 text-muted-foreground" /><input className="h-10 min-w-0 flex-1 bg-transparent text-sm outline-none" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Tìm mã báo cáo, tài khoản, nội dung…" /></label>
       {loading && <p className="text-sm text-muted-foreground">Đang tải báo cáo…</p>}
-      {!loading && reports.length === 0 && (
+      {!loading && filteredReports.length === 0 && (
         <Card className="rounded-2xl border-border bg-card shadow-soft">
           <CardContent className="flex flex-col items-center justify-center gap-2 py-12 text-center">
             <div className="flex size-12 items-center justify-center rounded-2xl bg-accent text-primary">
               <ShieldCheck className="size-6" />
             </div>
-            <p className="text-sm font-medium text-foreground">Không có báo cáo ở trạng thái này</p>
-            <p className="text-xs text-muted-foreground">Hàng đợi kiểm duyệt hiện đang sạch sẽ.</p>
+            <p className="text-sm font-medium text-foreground">{reports.length ? "Không tìm thấy báo cáo phù hợp" : "Không có báo cáo ở trạng thái này"}</p>
+            <p className="text-xs text-muted-foreground">{reports.length ? "Thử đổi từ khóa tìm kiếm." : "Hàng đợi kiểm duyệt hiện đang sạch sẽ."}</p>
           </CardContent>
         </Card>
       )}
       <div className="grid gap-3">
-          {reports.map((report) => (
+          {filteredReports.map((report) => (
             <Card key={report._id} className="shadow-none">
               <CardHeader className="flex-row items-start justify-between gap-3">
                 <div className="space-y-1">

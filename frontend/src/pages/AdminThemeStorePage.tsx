@@ -57,6 +57,32 @@ export default function AdminThemeStorePage(){
   const hideSelected=async()=>{const batch=items.filter(item=>selected.includes(item.id)&&item.active);if(!batch.length)return;try{await Promise.all(batch.map(item=>themeStoreService.archive(item.id)));toast.success(`Đã ẩn ${batch.length} giao diện.`);setSelected([]);load();}catch(error){toast.error(themeError(error));}};
   const clearFilters=()=>{setQuery("");setCategory("all");setScene("all");setStatus("all");setSort("newest");setPage(1);};
   const closeEditor=()=>{if(!busy){setEditing(null);setDraft(blank);}};
+  useEffect(()=>{
+    const onShortcut=(event:KeyboardEvent)=>{
+      const key=event.key.toLowerCase();
+      const target=event.target as HTMLElement;
+      const editingField=["INPUT","TEXTAREA","SELECT"].includes(target.tagName)||target.isContentEditable;
+      if(event.key==="Escape"){
+        if(draft!==blank){event.preventDefault();closeEditor();}
+        else if(viewing){event.preventDefault();setViewing(null);}
+        return;
+      }
+      if((event.ctrlKey||event.metaKey)&&key==="k"){event.preventDefault();searchRef.current?.focus();return;}
+      if(event.altKey&&event.shiftKey&&!event.ctrlKey&&!event.metaKey&&key==="s"&&draft!==blank){event.preventDefault();if(!busy&&draft.code&&draft.name&&draft.category)void save();return;}
+      if(editingField||event.ctrlKey||event.metaKey||event.shiftKey||!event.altKey)return;
+      if(key==="n"){event.preventDefault();openNew();}
+      if(key==="r"){event.preventDefault();load();}
+      if(key==="e"){
+        const item=viewing??(selected.length===1?items.find(value=>value.id===selected[0]):undefined);
+        if(item){event.preventDefault();openEdit(item);}
+      }
+      if(key==="d"){
+        const targets=items.filter(item=>selected.includes(item.id)&&item.active);
+        if(targets.length){event.preventDefault();void hideSelected();}
+      }
+    };
+    window.addEventListener("keydown",onShortcut);return()=>window.removeEventListener("keydown",onShortcut);
+  });
 
   return <AdminWorkspace active="themes" title="Quản lý cửa hàng" subtitle="Quản lý theme, artwork, danh mục và trạng thái hiển thị trong cửa hàng giao diện Fabae." headerRight={<Button className="ats-add" onClick={openNew}><Plus size={16}/> Thêm giao diện</Button>}>
     <section className="ats-stats" aria-label="Thống kê theme">

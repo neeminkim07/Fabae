@@ -15,40 +15,22 @@ import GiphyPickerDialog from "./GiphyPickerDialog";
 const imageFilterOperations = [
   { value: "grayscale", label: "Ảnh xám" },
   { value: "gaussian_blur", label: "Làm mịn Gaussian" },
-  { value: "bilateral_blur", label: "Làm mịn, giữ biên" },
   { value: "sharpen", label: "Làm nét" },
   { value: "brightness_contrast", label: "Chỉnh sáng, tương phản, màu" },
 ] as const;
 
 const imageAnalysisOperations = [
-  { value: "hsv_value", label: "Kênh V của HSV" },
-  { value: "histogram", label: "Histogram ảnh xám" },
-  { value: "otsu_threshold", label: "Phân ngưỡng Otsu" },
-  { value: "morph_erosion", label: "Hình thái học: co (erosion)" },
-  { value: "morph_dilation", label: "Hình thái học: giãn (dilation)" },
-  { value: "morph_opening", label: "Hình thái học: mở (opening)" },
-  { value: "morph_closing", label: "Hình thái học: đóng (closing)" },
   { value: "canny_edges", label: "Tìm biên Canny" },
-  { value: "contours", label: "Vẽ contour" },
 ] as const;
 
 const imageTransformOperations = [
   { value: "crop", label: "Cắt vùng đã chọn" },
-  { value: "blur_brush", label: "Cọ làm mờ vùng" },
   { value: "text", label: "Thêm chữ" },
-  { value: "emoji", label: "Thêm emoji/sticker" },
-  { value: "draw", label: "Vẽ bằng bút" },
-  { value: "rotate_left", label: "Xoay trái 90°" },
-  { value: "rotate_right", label: "Xoay phải 90°" },
-  { value: "flip_horizontal", label: "Lật ngang" },
-  { value: "flip_vertical", label: "Lật dọc" },
 ] as const;
 
-type ImageOperation =
-  | (typeof imageFilterOperations)[number]["value"]
-  | (typeof imageAnalysisOperations)[number]["value"]
-  | (typeof imageTransformOperations)[number]["value"]
-  | "original";
+type ImageOperation = "original" | "grayscale" | "gaussian_blur" | "bilateral_blur" | "sharpen" | "brightness_contrast"
+  | "hsv_value" | "histogram" | "otsu_threshold" | "morph_erosion" | "morph_dilation" | "morph_opening" | "morph_closing" | "canny_edges" | "contours"
+  | "crop" | "blur_brush" | "text" | "emoji" | "draw" | "rotate_left" | "rotate_right" | "flip_horizontal" | "flip_vertical";
 
 type ImagePoint = { x: number; y: number };
 type ImageStroke = { points: ImagePoint[]; color: string; widthRatio: number; mode: "pen" | "eraser" | "blur" | "blur_eraser" };

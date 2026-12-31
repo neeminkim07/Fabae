@@ -1,0 +1,1212 @@
+
+===== 1 =====
+Bao Cao Web An Toan - fssf
+hệ thống quản lý thông tin (Trường Đại Học Điện Lực)
+Scan to open on Studeersnel
+Studocu is not sponsored or endorsed by any college or university
+Bao Cao Web An Toan - fssf
+hệ thống quản lý thông tin (Trường Đại Học Điện Lực)
+Scan to open on Studeersnel
+Studocu is not sponsored or endorsed by any college or university
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+lOMoARcPSD|35192682
+
+===== 2 =====
+BỘ CÔNG THƯƠNG 
+TRƯỜNG ĐẠI HỌC ĐIỆN LỰC 
+KHOA CÔNG NGHỆ THÔNG TIN 
+ 
+ 
+ 
+BÁO CÁO CHUYÊN ĐỀ HỌC PHẦN 
+PHÁT TRIỂN PHẦN MỀM WEB AN TOÀN 
+ĐỀ TÀI: PHÂN TÍCH VÀ KHAI THÁC JWT BỊ KÝ SAI 
+HOẶC KHÔNG AN TOÀN 
+Giảng viên hướng dẫn  : TS. CẤN ĐỨC ĐIỆP 
+Sinh viên thực hiện   : BÙI HỮU NGHĨA 
+      : LÝ HOÀI NINH 
+Ngành      : CÔNG NGHỆ THÔNG TIN 
+Chuyên ngành    : CÔNG NGHỆ PHẦN MỀM 
+Lớp      : D17CNPM6 
+Khóa      : 2022 – 2027 
+ 
+Hà Nội, ngày 9 tháng 12 năm 2025 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 3 =====
+PHIẾU CHẤM ĐIỂM 
+STT Họ và tên sinh viên Nội dung thực hiện Điểm Chữ 
+ký 
+ 
+1 
+Bùi Hữu Nghĩa 
+22810310246 
+   
+2 
+Lý Hoài Ninh 
+22810310256 
+   
+ 
+ 
+ 
+ 
+Họ và tên giảng viên Chữ ký Ghi chú 
+Giảng viên chấm 1:   
+ 
+ 
+Giảng viên chấm 2:   
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 4 =====
+MỤC LỤC 
+LỜI MỞ ĐẦU ............................................................................................................. 1 
+CHƯƠNG 1: TÌM HIỂU BẢO MẬT WEB AN TOÀN ............................................ 2 
+1.1. Tổng quan về bảo mật web ............................................................................... 2 
+1.1.1. Khái niệm ................................................................................................... 2 
+1.1.2. Tầm quan trọng của bảo mật web ............................................................... 2 
+1.2. Nguyên tắc cơ bản của bảo mật web ................................................................. 3 
+1.2.1. Mô hình CIA (Confidentiality – Integrity - Availability) ........................... 3 
+1.2.2. Nguyên tắc Least Privilege (Đặc quyền tối thiểu) ...................................... 5 
+1.2.3. Nguyên tắc Defense in Depth (Phòng thủ nhiều lớp) ................................. 6 
+1.3. Các loại mối đe dọa chính trên web .................................................................. 6 
+1.3.1. Cross-Site Scripting (XSS) ......................................................................... 7 
+1.3.2. Cross-Site Request Forgery (CSRF) ........................................................... 8 
+1.3.3. SQL Injection / NoSQL Injection ............................................................... 8 
+1.3.4. JWT ký với key yếu ................................................................................... 9 
+1.3.5. Tấn công mạng (Network Attack) ............................................................ 10 
+1.3.6. Ddos và Bot Traffic .................................................................................. 11 
+1.4. Các chuẩn và công cụ bảo mật web ................................................................ 11 
+1.4.1. OWASP Top 10 ........................................................................................ 11 
+1.4.2. HTTPS/TLS .............................................................................................. 12 
+1.4.3. Một số công cụ kiểm thử bảo mật phổ biến .............................................. 12 
+1.5. Thách thức và xu hướng bảo mật web hiện nay .............................................. 13 
+CHƯƠNG 2: TỔNG QUAN VỀ ĐỀ TÀI ................................................................ 14 
+2.1 Bối cảnh ........................................................................................................... 14 
+2.2. Lí do chọn đề tài .............................................................................................. 15 
+2.4. Phạm vi và đối tượng nghiên cứu .................................................................... 18 
+2.5. Ý nghĩa thực tiễn của đề tài ............................................................................. 19 
+CHƯƠNG 3: DEMO LỖ HỔNG JWT VỚI KEY YẾU TRONG HỆ THỐNG BÁN 
+SÁCH ........................................................................................................................ 20 
+3.1 Tận dụng API đăng nhập lấy access token và phân tích JWT ......................... 20 
+3.2 Thực hiện crack secret key với hashcat ........................................................... 22 
+3.3 Đổi role user để truy cập tài nguyên trái phép ................................................. 23 
+3.4 Kiểm tra quá trình crack .................................................................................. 24 
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 5 =====
+CHƯƠNG 4: GIẢI PHÁP PHÒNG TRÁNH LỖ HỔNG JWT KHÔNG AN TOÀN 
+TRONG HỆ THỐNG BÁN SÁCH .......................................................................... 26 
+4.1. Giới thiệu ........................................................................................................ 26 
+4.2. Nguyên tắc phòng tránh JWT bị ký với key yếu ............................................ 27 
+4.2.1. Không tin tưởng bất kỳ dữ liệu nào từ phía client .................................... 27 
+4.2.3. Mã hóa các dữ liệu thô quan trọng trong hệ thống ................................... 28 
+4.2.4. Cấu hình lại cách bảo vệ endpoint ........................................................... 29 
+4.2.5. Sử dụng secret key base64 mạnh kèm thuật toán mạnh hơn HS256 ....... 30 
+4.2.6. Cấu hình thêm security library ................................................................. 30 
+4.2.7. Kiểm tra lại cấu hình mới ......................................................................... 31 
+KẾT LUẬN ............................................................................................................... 33 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 6 =====
+DANH MỤC HÌNH ẢNH 
+Hình 1.1. Bảo mật web ................................................................................................ 2 
+Hình 1.2. Mô hình CIA ............................................................................................... 3 
+Hình 1.3. Nguyên tắc đặc quyền tối thiểu ................................................................... 5 
+Hình 1.4. Phòng thủ sâu............................................................................................... 6 
+Hình 1.5. Tấn công XSS .............................................................................................. 7 
+Hình 1.6. Tấn công CSRF ........................................................................................... 8 
+Hình 1.7. Tấn công SQL Injection ............................................................................... 8 
+Hình 1.8. Tấn công mạng .......................................................................................... 10 
+Hình 2.1. Luồng hoạt động API ................................................................................ 14 
+Hình 2.2. Lỗ hổng Jwt được ký với key yếu ............................................................. 15 
+Hình 3.1. API đăng nhập ........................................................................................... 20 
+Hình 3.2. Phản hồi API đăng nhập ............................................................................ 20 
+Hình 3.3. Phân tích kiểu JWT ................................................................................... 21 
+Hình 3.4. Tùy chỉnh claim từ server ......................................................................... 21 
+Hình 3.5. File raw key random.................................................................................. 22 
+Hình 3.6. Kết quả crack secret key ........................................................................... 23 
+Hình 3.7. Fake quyền user ......................................................................................... 23 
+Hình 3.8. Fake token admin ...................................................................................... 23 
+Hình 3.9. Phân tích fake JWT mới ............................................................................ 24 
+Hình 3.10. Kết quả truy cập của token gốc ............................................................... 24 
+Hình 3.11. Kết quả truy cập của token fake admin ................................................... 25 
+Hình 4.1. File cấu hình .............................................................................................. 28 
+Hình 4.2. Cấu hình whitelist ..................................................................................... 29 
+Hình 4.3. Cấu hình endpoint ..................................................................................... 29 
+Hình 4.4. Secret key random ..................................................................................... 30 
+Hình 4.5. Thuật toán mạnh hơn HS256 .................................................................... 30 
+Hình 4.6. Thư viện tạo và mã hóa token ................................................................... 30 
+Hình 4.7. Thư viện chống token fake sửa đổi ........................................................... 31 
+Hình 4.8. Mã hóa thêm ở frontend ............................................................................ 31 
+Hình 4.9. Kết quả crack thất bại với secret key mạnh .............................................. 31 
+Hình 4.10. Bảo vệ thành công token fake ở frontend ............................................... 32 
+Hình 4.11. Bảo vệ thành công token fake ở backend................................................ 32 
+ 
+ 
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 7 =====
+LỜI CẢM ƠN 
+Trên thực tế, không có sự thành công nào mà không gắn liền với những sự 
+hỗ trợ, sự giúp đỡ dù ít hay nhiều, dù là trực tiếp hay gián tiếp của người khác. 
+Trong suốt thười gian từ khi bắt đầu học tập ở giảng đường Đại học đã đến nay, 
+em đã nhận được rất nhiều sự quan tâm, giúp đỡ của thầy cô, gia đình và bạn bè. 
+Với lòng biết ơn sâu sắc nhất, em xin gửi đến thầy cô ở Khoa Công nghệ thông 
+tin - trường Đại Học Điện Lực đã cùng với tri thức và tâm huyết của mình để 
+truyền đạt vốn kiến thức quý báu cho chúng em trong suốt thời gian học tập tại trường. 
+Nhóm em xin chân thành cảm ơn thầy Cấn Đức Điệp đã hướng dẫn chúng 
+em qua những buổi học trên lớp, thảo luận về môn học. Trong thời gian được học 
+tập và thực hành dưới sự hướng dẫn của thầy, chúng em không những thu được 
+rất nhiều kiến thức bổ ích, mà còn được truyền sự say mê và thích thú đối với bộ 
+môn “Phát triển phần mềm web an toàn”. Nếu không có những lời hướng dẫn, 
+dạy bảo của thầy thì em nghĩ báo cáo này rất khó có thể hoàn thành được. 
+Mặc dù đã rất cố gắng hoàn thiện báo cáo với tất cả sự nỗ lực, tuy nhiên, 
+do bước đầu đi vào thực tế, tìm hiểu và xây dựng báo cáo và dự án trong thời gian 
+có hạn, và kiến thức còn hạn chế, nhiều bỡ ngỡ chắc chắn sẽ không thể tránh khỏi 
+những thiếu sót. Chúng em rất mong nhận được sự quan tâm, thông cảm và những 
+đóng góp quý báu của các thầy cô và các bạn để báo cáo này được hoàn thiện hơn. 
+Một lần nữa, chúng em xin chân thành cảm ơn và luôn mong nhận 
+được sự đóng góp của mọi người. 
+Trân trọng! 
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 8 =====
+1 
+ 
+LỜI MỞ ĐẦU 
+Trong bối cảnh các ứng dụng web hiện đại liên tục mở rộng về quy mô và tính 
+năng, vấn đề bảo mật trở thành yếu tố then chốt để đảm bảo an toàn thông tin và tính 
+toàn vẹn hệ thống. Một trong những lỗ hổng thường bị xem nhẹ nhưng gây hậu quả 
+nghiêm trọng là việc sử dụng JWT (JSON Web Token) với cơ chế ký không an 
+toàn – điển hình như dùng thuật toán HMAC (HS256/HS512) cùng secret key quá 
+yếu, predictable hoặc cấu hình ký sai. Khi JWT được ký bằng secret yếu, kẻ tấn 
+công có thể thực hiện tấn công brute-force, dictionary hoặc phân tích cấu trúc token 
+để dò ra secret key, từ đó tự tạo JWT hợp lệ, chiếm quyền truy cập, giả mạo danh tính 
+và gây mất kiểm soát toàn bộ hệ thống. 
+Đề tài này tập trung trình bày cách khai thác lỗ hổng JWT có cấu hình sai hoặc 
+sử dụng key yếu thông qua một mô phỏng đơn giản: người dùng gửi JWT được ký 
+bằng HS256 nhưng secret quá ngắn hoặc dễ đoán. Tiếp đó, đề tài phân tích nguyên 
+nhân, điều kiện phát sinh, và quan trọng hơn là đưa ra giải pháp khắc phục thông qua 
+việc tăng độ mạnh của secret key, sử dụng thuật toán ký bất đối xứng (RS256), kiểm 
+tra chặt chẽ thuật toán trong header cũng như triển khai các lớp xác thực phía server 
+nhằm ngăn chặn việc giả mạo token. 
+Thông qua việc thực hành phân tích, khai thác và khắc phục, sinh viên có thể 
+hiểu sâu hơn về cách hoạt động của cơ chế tạo – ký – kiểm tra JWT, bản chất của 
+thuật toán HMAC trong môi trường backend và các rủi ro xuất phát từ việc quản lý 
+key không an toàn. Đề tài không chỉ mang tính minh họa mà còn hướng đến mục tiêu 
+giúp người phát triển xây dựng hệ thống xác thực an toàn, hạn chế tối đa khả năng kẻ 
+tấn công lợi dụng JWT để leo thang đặc quyền trên môi trường thực tế. 
+ 
+ 
+ 
+ 
+ 
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 9 =====
+2 
+ 
+CHƯƠNG 1: TÌM HIỂU BẢO MẬT WEB AN TOÀN 
+1.1. Tổng quan về bảo mật web 
+ Bảo mật web (Web Security) là tập hợp các phương pháp, kỹ thuật và biện pháp 
+nhằm bảo vệ các ứng dụng web, dữ liệu và hệ thống liên quan khỏi các mối đe dọa 
+tấn công từ bên ngoài cũng như sai sót từ người dùng nội bộ. 
+ 
+Hình 1.1. Bảo mật web 
+ Trong bối cảnh các dịch vụ trực tuyến phát triển mạnh mẽ—từ thương mại điện 
+tử, thanh toán trực tuyến cho đến hệ thống bán sách, truy xuất nguồn gốc hay các API 
+công cộng—việc đảm bảo an toàn cho ứng dụng web trở thành yêu cầu bắt buộc để 
+duy trì sự tin cậy và tính ổn định của toàn hệ thống. 
+1.1.1. Khái niệm 
+ Bảo mật web là quá trình thiết kế, triển khai và vận hành các cơ chế bảo vệ 
+nhằm: Ngăn chặn truy cập trái phép, bảo vệ dữ liệu nhạy cảm, đảm bảo hệ thống hoạt 
+động đúng chức năng, giảm thiểu và phát hiện kịp thời các hành vi tấn công. 
+ Một hệ thống web an toàn không chỉ dựa vào phần mềm, mà còn bao gồm cấu 
+hình máy chủ, chính sách truy cập, mã nguồn backend, cơ chế xác thực người dùng, 
+giao thức truyền dữ liệu và các lớp bảo vệ theo nhiều tầng. 
+1.1.2. Tầm quan trọng của bảo mật web 
+ Sự quan trọng của bảo mật web thể hiện qua các yếu tố sau: Bảo vệ dữ liệu 
+người dùng: Các ứng dụng hiện nay lưu trữ thông tin cá nhân (PII), dữ liệu tài chính, 
+thông tin đặt hàng, thanh toán. Việc lộ lọt có thể gây thiệt hại lớn cho cả người dùng 
+và doanh nghiệp. 
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 10 =====
+3 
+ 
+ Duy trì uy tín và thương hiệu: Một hệ thống bị hack hoặc rò rỉ dữ liệu có thể 
+đánh mất sự tin tưởng của khách hàng, gây ảnh hưởng nặng nề tới uy tín doanh nghiệp. 
+Đảm bảo tính liên tục của dịch vụ: Các cuộc tấn công từ chối dịch vụ (DDoS) hoặc 
+phá hoại backend có thể khiến hệ thống ngừng hoạt động, gây gián đoạn dịch vụ. 
+ Đảm bảo tuân thủ pháp lý: Nhiều quốc gia yêu cầu hệ thống xử lý dữ liệu cá 
+nhân phải đáp ứng quy định về bảo mật (GDPR, ISO 27001,…). Hệ thống không đáp 
+ứng có thể bị phạt. 
+ Ngăn chặn gian lận và thao túng dữ liệu: Ví dụ trong hệ thống bán sách, hacker 
+có thể thay đổi giá sách, sửa ngày đặt, xóa tài khoản, sửa thông tin,… nếu backend 
+không bảo mật tốt. 
+1.2. Nguyên tắc cơ bản của bảo mật web 
+Để xây dựng và vận hành một hệ thống web an toàn, việc nắm vững các nguyên 
+tắc cốt lõi của bảo mật thông tin là điều bắt buộc. Các nguyên tắc này đóng vai trò 
+nền tảng cho mọi giải pháp, từ thiết kế kiến trúc đến triển khai mã nguồn, cấu hình hệ 
+thống và đánh giá rủi ro. Trong đó, mô hình CIA và hai nguyên tắc Least Privilege 
+và Defense in Depth luôn được xem là trọng tâm trong bảo mật web. 
+Nguyên tắc “Least Privilege” và “Defense in Depth”. 
+1.2.1. Mô hình CIA (Confidentiality – Integrity - Availability) 
+ 
+Hình 1.2. Mô hình CIA 
+ Mô hình CIA là tiêu chuẩn kinh điển dùng để đánh giá và xây dựng các hệ 
+thống bảo mật. Ba thành phần của CIA gồm: 
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 11 =====
+4 
+ 
+a. Confidentiality (Tính bảo mật – Giữ bí mật dữ liệu) 
+ Confidentiality đảm bảo rằng dữ liệu chỉ được truy cập bởi những người hoặc 
+dịch vụ có quyền. 
+ Các biện pháp thường dùng: 
+• Sử dụng HTTPS/TLS để mã hóa dữ liệu khi truyền. 
+• Hash và salt mật khẩu (BCrypt, Argon2). 
+• Áp dụng xác thực mạnh (JWT, OAuth2, MFA). 
+ Phân quyền truy cập tài nguyên (RBAC – Role-Based Access Control). 
+ Ví dụ trong hệ thống bán sách: Dữ liệu quan trọng và nhạy cảm của người dùng 
+phải được lưu trữ và truyền tải an toàn, không để lộ trong log hay response. 
+b. Integrity (Tính toàn vẹn – Không bị sửa đổi trái phép) 
+ Integrity đảm bảo dữ liệu không bị thay đổi, xóa hoặc chèn sửa trái phép bởi 
+hacker hoặc người dùng không được cấp quyền. 
+ Các cơ chế hỗ trợ: 
+• Kiểm tra chữ ký số hoặc hash (SHA-256 / SHA-512). 
+• Tách quyền đọc/ghi trong database. 
+• Ràng buộc dữ liệu phía backend (validation, schema). 
+ Ví dụ trong hệ thống: Booking của khách không thể bị thay đổi giá tiền hoặc 
+ngày khởi tạo trừ khi ngườ được phân quyền thực hiện. 
+c. Availability (Tính sẵn sàng – Hệ thống luôn hoạt động) 
+ Availability đảm bảo hệ thống luôn hoạt động ổn định, không bị gián đoạn dù 
+chịu tấn công hoặc lỗi phần cứng. 
+ Các biện pháp: 
+• Chống tấn công DDoS. 
+• Backup dữ liệu định kỳ. 
+• Hệ thống server có dự phòng (redundancy). 
+ Ví dụ: API thanh toán hoặc API tạo booking không được phép “nghẽn” hoặc 
+sập khi nhiều người dùng truy cập cùng lúc. 
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 12 =====
+5 
+ 
+1.2.2. Nguyên tắc Least Privilege (Đặc quyền tối thiểu) 
+ 
+Hình 1.3. Nguyên tắc đặc quyền tối thiểu 
+ Nguyên tắc đặc quyền tối thiểu yêu cầu mỗi người dùng, dịch vụ hoặc tiến trình 
+chỉ được cấp quyền đủ để thực hiện nhiệm vụ, không hơn. 
+ Cách áp dụng trong phát triển web: 
+• Tài khoản database chỉ có quyền CRUD đúng bảng cần thiết. 
+• Người dung chỉ được chỉnh sửa thông tin cá nhân, không có quyền tác 
+động đến bài đăng của người khác hoặc dữ liệu quản trị. 
+• API public không thể ghi, chỉ có thể đọc. 
+ Refresh token chỉ được lưu ở cookie HttpOnly, không chia sẻ với frontend. Lợi 
+ích: Giảm thiểu thiệt hại khi tài khoản hoặc API key bị lộ. 
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 13 =====
+6 
+ 
+1.2.3. Nguyên tắc Defense in Depth (Phòng thủ nhiều lớp) 
+ 
+Hình 1.4. Phòng thủ sâu 
+ Defense in Depth nghĩa là không dựa vào một lớp bảo mật duy nhất, mà xây 
+dựng nhiều tầng bảo vệ để giảm rủi ro khi một lớp bị xâm nhập. Các lớp phòng thủ 
+thường gặp: 
+• Lớp 1: Bảo mật giao thức — dùng HTTPS, chặn HTTP downgrade 
+• Lớp 2: Bảo mật ứng dụng — validation input, chống XSS, chống CSRF 
+• Lớp 3: Bảo mật API — rate limit, phân quyền, token 
+• Lớp 4: Bảo mật server — firewall, CORS, IP whitelist 
+• Lớp 5: Bảo mật dữ liệu — mã hóa, backup, phân quyền bảng 
+• Lớp 6: Giám sát và cảnh báo — logging, cảnh báo hành vi bất thường 
+1.3. Các loại mối đe dọa chính trên web 
+ Hệ thống web luôn là mục tiêu của nhiều loại tấn công khác nhau, từ những 
+cuộc tấn công kỹ thuật cao cho đến các phương thức lợi dụng yếu tố con người. 
+ Trong thực tế, các mối đe dọa này có thể gây ra hậu quả nghiêm trọng như lộ 
+lọt dữ liệu cá nhân, chiếm quyền tài khoản, truy cập trái phép hệ thống hoặc làm gián 
+đoạn hoạt động kinh doanh. Dưới đây là các nhóm mối đe dọa phổ biến và nguy hiểm 
+nhất đối với các ứng dụng web hiện nay. 
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 14 =====
+7 
+ 
+1.3.1. Cross-Site Scripting (XSS) 
+ 
+Hình 1.5. Tấn công XSS 
+ XSS là kiểu tấn công cho phép hacker chèn mã JavaScript độc hại vào trang 
+web hợp pháp. Khi người dùng truy cập, đoạn script đó sẽ được chạy trong trình duyệt 
+và có thể: 
+• Đánh cắp cookie hoặc token đăng nhập 
+• Chuyển hướng sang trang giả mạo 
+• Gửi yêu cầu thay người dùng 
+• Thay đổi giao diện hoặc chèn nội dung độc hại. 
+Nguyên nhân: 
+• Không lọc hoặc escape dữ liệu đầu vào/đầu ra. 
+• Cho phép render HTML từ dữ liệu người dùng (ví dụ: đánh giá, comment). 
+Hậu quả: 
+• Người dùng bị chiếm tài khoản. 
+• Hệ thống mất uy tín. 
+• Có thể trở thành nền tảng phát tán mã độc. 
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 15 =====
+8 
+ 
+1.3.2. Cross-Site Request Forgery (CSRF) 
+ 
+Hình 1.6. Tấn công CSRF 
+ CSRF là kiểu tấn công trong đó hacker lừa người dùng đã đăng nhập gửi yêu 
+cầu ngoài ý muốn lên ứng dụng web. Tấn công xảy ra khi: 
+• Người dùng đang login 
+• Hệ thống dùng cookie để xác thực 
+• Hacker gửi một request giả mạo từ website khác. 
+Hậu quả: 
+• Thay đổi mật khẩu người dùng 
+• Xóa hoặc tạo booking mới 
+• Thực hiện thanh toán không mong muốn. 
+Nguyên nhân: API nhạy cảm không yêu cầu token CSRF hoặc không dùng xác 
+thực dựa header (Bearer Token). 
+1.3.3. SQL Injection / NoSQL Injection 
+ 
+Hình 1.7. Tấn công SQL Injection 
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 16 =====
+9 
+ 
+SQL Injection (với MySQL/PostgreSQL) và NoSQL Injection (với MongoDB) 
+cho phép hacker chèn câu lệnh truy vấn độc hại để: 
+• Đọc dữ liệu nhạy cảm 
+• Sửa hoặc xóa dữ liệu 
+• Bypass xác thực. 
+Nguyên nhân: 
+• Ghép chuỗi để tạo query (string concatenation), 
+• API không kiểm tra loại dữ liệu đầu vào, 
+• Sử dụng $where, $regex không kiểm soát (đối với MongoDB). 
+Hậu quả: 
+• Lộ toàn bộ thông tin khách hàng, booking, thanh toán, 
+• Hacker chiếm quyền admin, 
+• Xóa toàn bộ database. 
+1.3.4. JWT ký với key yếu 
+JWT ký với key yếu là lỗ hổng xảy ra khi backend cho phép người dùng gửi bất 
+kỳ trường nào lên API, và các trường này được gán trực tiếp vào model/database. 
+Nguy hiểm: 
+• Người dùng tự nâng quyền (role: "ADMIN") 
+• Tự chỉnh sửa trạng thái booking (status: "PAID") 
+• Bypass logic kinh doanh. 
+Hậu quả: 
+• Nâng quyền trái phép: Hacker tự gán role: "ADMIN" hoặc quyền cao hơn. 
+• Thay đổi dữ liệu quan trọng: Tự chỉnh trạng thái booking (PAID, 
+CANCEL) hoặc giá tiền. 
+• Ghi đè trường nhạy cảm: Như isActived, createdBy. 
+• Phá vỡ logic hệ thống: Gây sai lệch dữ liệu, thất thoát doanh thu. 
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 17 =====
+10 
+ 
+1.3.5. Tấn công mạng (Network Attack) 
+ 
+Hình 1.8. Tấn công mạng 
+Bao gồm: 
+• Man-in-the-Middle (MITM): hacker chặn và sửa dữ liệu giữa client và 
+server. 
+• Sniffing: nghe lén dữ liệu không mã hóa. 
+• DNS Spoofing: chuyển hướng người dùng đến trang giả mạo. 
+Nguyên nhân: 
+• Không dùng HTTPS, 
+• Không kiểm soát certificate, 
+• Cấu hình domain sai. 
+Hậu quả: 
+• Đánh cắp thông tin: Cookie, token đăng nhập, dữ liệu cá nhân. 
+• Giả mạo phiên làm việc: Chiếm quyền người dùng. 
+• Sửa đổi dữ liệu khi truyền: Thay đổi số tiền thanh toán, ID booking. 
+• Chuyển hướng đến trang giả mạo: Người dùng bị lừa nhập thông tin. 
+• Phát tán mã độc: Chèn script độc vào response. 
+ 
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 18 =====
+11 
+ 
+1.3.6. Ddos và Bot Traffic 
+Tấn công từ chối dịch vụ bằng cách gửi lượng request khổng lồ vào hệ thống. 
+Hậu quả: 
+• API không phản hồi 
+• Không ai có thể tạo booking hoặc thanh toán 
+• Tổn thất doanh thu. 
+Biện pháp: 
+• Rate limit 
+• WAF (Web Application Firewall) 
+• CDN như Cloudflare. 
+1.4. Các chuẩn và công cụ bảo mật web 
+Trong quá trình phát triển và vận hành hệ thống web, việc tuân thủ các chuẩn 
+bảo mật và sử dụng các công cụ kiểm thử chuyên dụng giúp phát hiện sớm lỗ hổng, 
+giảm thiểu rủi ro và nâng cao độ tin cậy của ứng dụng. Các chuẩn này đóng vai trò 
+định hướng, còn công cụ hỗ trợ đánh giá và mô phỏng các phương thức tấn công phổ biến. 
+1.4.1. OWASP Top 10 
+OWASP Top 10 là bộ tiêu chuẩn quan trọng nhất trong lĩnh vực bảo mật web, 
+được cập nhật định kỳ bởi Open Web Application Security Project. Danh sách này 
+tổng hợp 10 nhóm rủi ro bảo mật phổ biến và nguy hiểm nhất: 
+• A01 – Broken Access Control: Lỗi phân quyền. 
+• A02 – Cryptographic Failures: Lỗi mã hóa. 
+• A03 – Injection: SQL/NoSQL/XSS Injection. 
+• A04 – Insecure Design: Thiết kế bảo mật kém. 
+• A05 – Security Misconfiguration: Cấu hình sai (CORS, server, DB). 
+• A06 – Vulnerable and Outdated Components: Dùng thư viện lỗi thời. 
+• A07 – Identification and Authentication Failures: Lỗi xác thực. 
+• A08 – Software and Data Integrity Failures: Dữ liệu không kiểm soát. 
+• A09 – Security Logging and Monitoring Failures: Thiếu log/giám sát. 
+• A10 – Server-Side Request Forgery (SSRF). 
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 19 =====
+12 
+ 
+OWASP đóng vai trò khung tham chiếu để phát triển web an toàn, giúp đội ngũ 
+dev, QA và security đánh giá toàn diện theo chuẩn quốc tế. 
+1.4.2. HTTPS/TLS 
+HTTPS/TLS là chuẩn mã hóa bắt buộc giúp bảo vệ dữ liệu giữa client và server 
+khỏi bị đánh cắp hoặc sửa đổi. Đây là lớp phòng thủ quan trọng đối với bất kỳ hệ 
+thống nào có đăng nhập, thanh toán hoặc API public. 
+Lợi ích chính: Bảo vệ khỏi tấn công Man-in-the-Middle (MITM), mã hóa dữ 
+liệu nhạy cảm: token, cookie, thông tin người dùng, tăng uy tín website và khả năng 
+SEO, bắt buộc khi tích hợp cổng thanh toán (như VNPay). 
+1.4.3. Một số công cụ kiểm thử bảo mật phổ biến 
+Để đánh giá mức độ an toàn của ứng dụng, nhiều công cụ pentest và scanning 
+được sử dụng rộng rãi: 
+• Burp Suite: Công cụ mạnh nhất cho pentest web, hỗ trợ intercept request, 
+khám phá lỗ hổng, fuzzing API, dùng để kiểm thử XSS, CSRF, injection, 
+SSRF… 
+• OWASP ZAP: Công cụ miễn phí mã nguồn mở, tự động quét lỗ hổng 
+(active/passive scanning), thích hợp cho kiểm thử CI/CD hoặc local, 
+• Postman / Thunder Client: Không chuyên về bảo mật nhưng quan trọng 
+để, test API, kiểm tra phản hồi khi nhập input bất thường, mô phỏng tấn 
+công JWT hoặc NoSQL Injection. 
+• Nikto: Scanner kiểm tra cấu hình server, phát hiện lỗi header bảo mật, file 
+nguy hiểm. 
+• Nmap: Quét cổng, quét dịch vụ đang mở, dùng để phát hiện điểm yếu dịch vụ 
+mạng. 
+• Snyk / npm audit: Kiểm tra thư viện node modules lỗi thời hoặc có lỗ 
+hổng. 
+• Security Headers Analyzez: Kiểm tra các header bảo mật: CSP, X-
+Frame-Options, HSTS,… 
+ 
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 20 =====
+13 
+ 
+1.5. Thách thức và xu hướng bảo mật web hiện nay 
+Các ứng dụng hiện đại thường bao gồm nhiều thành phần phân tán, dẫn đến việc 
+quản lý cơ chế xác thực, ký số, lưu trữ token và bảo mật API trở nên phức tạp hơn. 
+Bên cạnh đó, khối lượng người dùng lớn khiến yêu cầu về quản lý phiên đăng nhập, 
+bảo vệ danh tính số và đảm bảo tính toàn vẹn của dữ liệu trong quá trình truyền tải 
+trở nên nghiêm ngặt hơn, đặc biệt với các hệ thống sử dụng JWT để xác thực, phân 
+quyền hoặc truyền thông tin giữa client – server. Khi số lượng dịch vụ tăng, việc đồng 
+bộ secret key, kiểm soát thuật toán ký và kiểm tra tính hợp lệ của token càng trở nên 
+quan trọng nhằm tránh nguy cơ bị giả mạo hoặc bị chiếm quyền truy cập. 
+Xu hướng tấn công cũng ngày càng tinh vi và tự động hóa hơn. Hacker sử dụng 
+bot, công cụ brute-force, từ điển mật khẩu và thậm chí trí tuệ nhân tạo để dò tìm các 
+JWT được ký bằng thuật toán yếu hoặc sử dụng secret key ngắn, dễ đoán. Các hình 
+thức tấn công như brute-force JWT HS256, thay đổi thuật toán trong header, ký sai 
+(algorithm confusion), giả mạo token, chiếm quyền phiên hay khai thác API xác thực 
+không an toàn đang ngày càng phổ biến. Điều này khiến việc bảo vệ JWT không chỉ 
+dừng lại ở việc sinh token mà còn yêu cầu kiểm soát chặt chẽ từ việc cấu hình thuật 
+toán, lưu trữ key, kiểm tra claim đến giám sát việc sử dụng token trên hệ thống.
+ Trước sự phát triển nhanh của công nghệ, xu hướng bảo mật hiện nay tập trung 
+vào Zero Trust Architecture, Defense in Depth và việc áp dụng cơ chế ký mạnh như 
+RS256, ES256 hoặc secret key có độ dài đủ lớn để chống brute-force. Các doanh 
+nghiệp ưu tiên triển khai HTTPS/TLS toàn diện, áp dụng xác thực mạnh (MFA, 
+OAuth2/OIDC), giám sát liên tục hoạt động xác thực (logging, token monitoring), 
+giới hạn thời gian sống của JWT, xoay vòng secret key (key rotation) và tuân thủ các 
+tiêu chuẩn như OWASP API Security Top 10 nhằm hạn chế tối đa việc attacker có 
+thể khai thác JWT ký sai hoặc không an toàn. 
+ 
+ 
+ 
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 21 =====
+14 
+ 
+CHƯƠNG 2: TỔNG QUAN VỀ ĐỀ TÀI 
+2.1 Bối cảnh 
+ Trong thời đại công nghệ số phát triển mạnh mẽ, các ứng dụng web ngày càng 
+đóng vai trò quan trọng trong nhiều lĩnh vực như thương mại điện tử, du lịch, đặt mua 
+bán sách, quản lý tài khoản, và các hệ thống quản trị doanh nghiệp. Đặc biệt, xu hướng 
+xây dựng ứng dụng dựa trên kiến trúc RESTful API trở nên phổ biến bởi tính linh 
+hoạt, khả năng mở rộng và tính độc lập giữa frontend – backend. 
+ Tuy nhiên, các API này cũng trở thành mục tiêu tấn công của hacker khi dữ liệu 
+trao đổi qua mạng đều dựa trên JSON và phụ thuộc rất nhiều vào việc ánh xạ dữ liệu 
+giữa client và server. Chỉ cần một lớp xác thực hoặc kiểm soát đầu vào có sơ hở, toàn 
+bộ hệ thống có thể gặp rủi ro lớn về bảo mật. 
+ 
+Hình 2.1. Luồng hoạt động API 
+Song song với sự phát triển của các framework như Spring, Node.js/Express, 
+Mongoose, Laravel, Rails, Django, cơ chế “binding dữ liệu tự động” (tự động ánh xạ 
+trường JSON vào model) đã giúp đẩy nhanh tốc độ phát triển phần mềm. Tuy nhiên, 
+chính sự thuận tiện này cũng trở thành lỗ hổng tiềm ẩn. Khi server không giới hạn rõ 
+ràng các trường cho phép cập nhật, hacker có thể chèn thêm trường ngoài ý muốn vào 
+JSON request. 
+Ví dụ điển hình là việc người dùng tự thêm "role": "ADMIN" khi đăng ký tài 
+khoản. Nếu backend không kiểm soát, hệ thống sẽ gán quyền quản trị cho người dùng 
+không hợp lệ – dẫn đến hậu quả đặc biệt nghiêm trọng. 
+ 
+ 
+ 
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 22 =====
+15 
+ 
+Trong bối cảnh các cuộc tấn công web ngày càng tinh vi, lỗ hổng liên quan đến 
+JWT ký sai hoặc sử dụng key yếu trở thành một trong những nguyên nhân phổ biến 
+dẫn đến giả mạo danh tính (Identity Spoofing), chiếm quyền truy cập (Account 
+Takeover), leo thang đặc quyền (Privilege Escalation) hoặc thay đổi dữ liệu nhạy 
+cảm. Mặc dù không nằm trong OWASP Top 10 dưới tên gọi riêng biệt, nhưng các lỗi 
+cấu hình JWT lại xuất hiện thường xuyên trong các dự án thực tế – đặc biệt ở những 
+hệ thống do sinh viên hoặc lập trình viên mới phát triển, nơi vấn đề quản lý key và 
+kiểm tra thuật toán chưa được chú trọng. 
+Chính vì vậy, bối cảnh của đề tài hướng đến việc hiểu rõ nguy cơ của JWT ký 
+sai hoặc không an toàn trong môi trường API hiện đại, mô phỏng các cách thức hacker 
+có thể khai thác thông qua brute-force JWT HS256 với secret yếu, và đề xuất giải 
+pháp phòng chống an toàn nhằm nâng cao chất lượng bảo mật cho các hệ thống web. 
+Khảo sát thực tế cho thấy đây là dạng lỗ hổng xuất hiện nhiều hơn người ta tưởng, và 
+việc nghiên cứu sâu sẽ mang tính thực tiễn cao đối với lập trình viên backend khi xây 
+dựng các hệ thống xác thực an toàn. 
+2.2. Lí do chọn đề tài 
+Lý do đầu tiên khiến đề tài này được lựa chọn xuất phát từ thực trạng phổ biến 
+trong cộng đồng lập trình: rất nhiều người phát triển hệ thống API chỉ tập trung vào 
+việc xây dựng tính năng, đảm bảo API hoạt động đúng chức năng mà bỏ qua yếu tố 
+bảo mật. 
+Trong quá trình phát triển ứng dụng, đặc biệt là khi deadline gấp rút, developer 
+thường để cho server nhận “toàn bộ” JSON request mà không kiểm soát từng field cụ 
+thể – từ đó tạo điều kiện cho hacker lợi dụng sơ hở. 
+ 
+Hình 2.2. Lỗ hổng Jwt được ký với key yếu 
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 23 =====
+16 
+ 
+Lỗ hổng JWT ký sai hoặc dùng key yếu tuy đơn giản nhưng lại khó bị phát hiện, 
+vì trong quá trình sử dụng bình thường, người dùng hợp lệ không bao giờ can thiệp 
+vào nội dung JWT. Tuy nhiên, chỉ cần một hacker hiểu biết kỹ thuật, họ có thể dễ 
+dàng sử dụng các công cụ như jwt.io, BurpSuite hoặc các công cụ brute-force để thử 
+nhiều secret khác nhau nhằm tìm ra key. Chỉ cần key bị dò trúng, attacker có thể tự 
+tạo token giả mạo chứa các claim nhạy cảm như "role": "ADMIN" và hệ thống vẫn 
+chấp nhận như một người dùng hợp lệ. 
+Việc chọn đề tài còn giúp người học tự nhìn lại thói quen lập trình của bản thân. 
+Nhiều sinh viên trong các bài tập lớn, đồ án môn học hoặc đồ án tốt nghiệp thường 
+vô tình cấu hình JWT một cách qua loa: đặt secret ngẫu nhiên chỉ vài ký tự, để lộ key 
+trong file frontend, hoặc không kiểm tra algorithm trong header khi verify token. Tất 
+cả những sai sót nhỏ này đều dẫn đến nguy cơ bảo mật nghiêm trọng nhưng rất ít 
+người nhận ra. 
+Khi thực hiện demo tấn công vào JWT sử dụng secret yếu, sinh viên có thể tận 
+mắt chứng kiến mức độ nguy hiểm của một hệ thống xác thực thiết kế không đúng 
+cách. Điều này không chỉ mang ý nghĩa học thuật mà còn có giá trị rất lớn đối với sự 
+nghiệp phát triển phần mềm chuyên nghiệp, bởi bảo mật JWT là thành phần cốt lõi 
+trong hầu hết hệ thống web hiện đại. 
+Ngoài ra, chủ đề này còn được chọn vì mức độ ứng dụng thực tế rất cao. Hầu 
+hết các hệ thống web ngày nay đều sử dụng JWT để đăng nhập, phân quyền, xác thực 
+API, đăng nhập một lần (SSO), hoặc giao tiếp giữa các microservice. Nếu không được 
+thiết kế cẩn thận, toàn bộ các chức năng này đều có nguy cơ bị khai thác thông qua 
+JWT giả mạo. Thông qua đề tài, sinh viên được rèn luyện tư duy bảo mật từ sớm, 
+hiểu được tầm quan trọng của việc sử dụng secret đủ mạnh, kiểm tra thuật toán ký, 
+giới hạn claim nhạy cảm và áp dụng các biện pháp phòng thủ nhiều lớp (Defense in 
+Depth), từ đó góp phần tạo ra môi trường web an toàn hơn.2.3. Mục tiêu của đề tài 
+Mục tiêu đầu tiên mà đề tài hướng đến là xây dựng một nền tảng lý thuyết vững 
+chắc về lỗ hổng JWT ký với key yếu. Điều này bao gồm việc tìm hiểu khái niệm, cách 
+thức hình thành, nguyên nhân xuất phát từ cơ chế binding trong các framework 
+backend. Đề tài phân tích tại sao việc ánh xạ tự động từ JSON vào object lại dễ bị lợi 
+dụng trong trường hợp các trường nhạy cảm không được kiểm soát đúng cách. 
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 24 =====
+17 
+ 
+Mục tiêu tiếp theo là xây dựng một demo mô phỏng tấn công thực tế. Các bài 
+mô phỏng sẽ mô tả rõ cách hacker gửi JSON độc hại với "role": "ADMIN" hoặc 
+"isActive": true để chiếm quyền điều khiển hệ thống. Việc mô phỏng giúp người học 
+hiểu rõ rằng đây không phải lý thuyết đơn thuần mà là kiểu tấn công có thể xảy ra 
+ngay trên bất kỳ API nào thiếu bảo mật. 
+Mục tiêu thứ ba của đề tài là triển khai giải pháp phòng chống, đặc biệt là cơ chế 
+Whitelist Fields, trong đó server chỉ cho phép cập nhật một số trường được quy định 
+rõ ràng trong danh sách. Ngoài ra, đề tài còn hướng đến việc sử dụng các mô hình 
+kiến trúc an toàn như DTO layer, middleware validate, kết hợp thư viện kiểm tra 
+đầu vào như Joi, giúp đảm bảo mọi trường dữ liệu đều phải đi qua lớp lọc trước khi 
+lưu vào database. 
+Mục tiêu cuối cùng là đánh giá, so sánh và rút ra bài học. Sau khi xây dựng demo 
+tấn công và thử nghiệm các phương pháp phòng chống, đề tài sẽ đánh giá hiệu quả 
+giải pháp, từ đó đưa ra kết luận về mức độ cần thiết của việc áp dụng whitelist và 
+validation trong thực tế. Việc này giúp khẳng định giá trị ứng dụng của đề tài trong 
+các dự án web hiện nay. 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 25 =====
+18 
+ 
+2.4. Phạm vi và đối tượng nghiên cứu 
+Phạm vi của đề tài tập trung vào việc nghiên cứu lỗ hổng JWT ký sai hoặc không 
+an toàn trong môi trường backend API. Đề tài chỉ tập trung vào quy trình tạo và xác 
+thực JWT trong Spring Boot, cách server ký token, cách dữ liệu trong JWT được giải 
+mã và kiểm tra lại ở backend, cũng như các rủi ro phát sinh khi developer sử dụng 
+secret key yếu hoặc cấu hình thuật toán HS256 không đúng chuẩn. Việc giới hạn 
+phạm vi như vậy giúp đề tài tập trung vào các nội dung then chốt, tránh lan man sang 
+những khía cạnh bảo mật không liên quan.  
+Đối tượng nghiên cứu chính bao gồm: 
+• Dữ liệu JSON được gửi từ client 
+• Cơ chế sinh JWT từ Spring Security hoặc thư viện JWT 
+• Secret key được cấu hình trong application.properties 
+• Cấu trúc JWT gồm header, payload, signature 
+• Các claim nhạy cảm như roles, authorities, isAdmin 
+• Quy trình backend verify JWT bằng HS256 trong các API bảo mật 
+Ngoài backend Spring Boot, đề tài cũng đề cập đến một số framework khác như 
+Express hoặc Laravel để minh họa sự tương đồng trong cơ chế ký JWT và mức độ 
+rủi ro nếu dùng secret yếu. Tuy nhiên, các framework này chỉ được nhắc đến để so 
+sánh tổng quan chứ không phải trọng tâm nghiên cứu. 
+Đề tài không phân tích các loại tấn công khác như XSS, SQL Injection, CSRF 
+hay SSRF, cũng không đi sâu vào các cơ chế xác thực nâng cao như OAuth2, JWT 
+refresh rotation, asymmetric key (RS256) hay mô hình SSO. Việc giới hạn rõ ràng 
+phạm vi giúp đảm bảo nội dung đi sâu đúng trọng tâm, phục vụ tốt cho mục tiêu 
+nghiên cứu về JWT HS256 sử dụng secret yếu và quy trình attacker có thể crack để 
+tạo token giả. 
+ 
+ 
+ 
+ 
+ 
+ 
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 26 =====
+19 
+ 
+2.5. Ý nghĩa thực tiễn của đề tài 
+Ý nghĩa lớn nhất của đề tài nằm ở việc nâng cao nhận thức của người lập trình 
+backend về tầm quan trọng của việc cấu hình và bảo vệ cơ chế xác thực dựa trên JWT. 
+Việc ký JWT bằng secret key yếu tuy không “ồn ào” như SQL Injection hay XSS, 
+nhưng mức độ nguy hiểm không hề kém cạnh, thậm chí có thể nghiêm trọng hơn 
+trong nhiều tình huống thực tế. Thông qua việc mô phỏng quá trình brute-force và 
+phân tích cách khắc phục, người lập trình hiểu rõ rằng bất kỳ hệ thống nào sử dụng 
+JWT với key ngắn, dễ đoán hoặc cấu hình thuật toán sai đều có thể trở thành điểm 
+yếu dẫn đến giả mạo quyền, chiếm tài khoản hoặc phá vỡ hoàn toàn cơ chế xác thực. 
+Đề tài còn có ý nghĩa trong việc trang bị cho sinh viên tư duy lập trình an toàn 
+(secure coding mindset). Thay vì chỉ tạo JWT để “đăng nhập được”, người phát triển 
+cần hiểu rõ quy trình sinh – ký – xác thực token, sử dụng secret đủ mạnh, áp dụng 
+thuật toán phù hợp và tuân thủ các chuẩn OWASP API Security. Đây là yếu tố cực 
+kỳ quan trọng khi bước vào môi trường làm việc chuyên nghiệp, nơi an toàn thông 
+tin luôn là ưu tiên hàng đầu và lỗi xác thực thường là mục tiêu tấn công đầu tiên. 
+Về mặt ứng dụng thực tế, kiến thức từ đề tài có thể áp dụng trực tiếp vào các hệ 
+thống phổ biến như nền tảng đặt phòng trọ, hệ thống quản lý người dùng, các cổng 
+thanh toán, website thương mại điện tử hoặc bất kỳ ứng dụng nào sử dụng JWT để 
+phân quyền giữa người dùng và quản trị viên. Chỉ một sai sót nhỏ trong việc cấu hình 
+secret hoặc tin tưởng vào JWT mà không kiểm tra chặt chẽ cũng có thể dẫn đến việc 
+kẻ tấn công tự tạo token admin, truy cập API nhạy cảm, thay đổi dữ liệu hoặc thực 
+hiện hành vi giả mạo giao dịch. 
+Cuối cùng, đề tài giúp người học xây dựng nền tảng vững chắc để nghiên cứu 
+các chủ đề bảo mật nâng cao trong tương lai. Các kỹ thuật phòng tránh như sử dụng 
+secret đủ mạnh, kiểm tra thuật toán ký, giới hạn claim và triển khai Defense in Depth 
+là bước đệm quan trọng để tìm hiểu sâu hơn về kiến trúc RBAC, API Hardening, bảo 
+mật Spring Security và các phương pháp bảo vệ hệ thống backend hiện đại, phục vụ 
+tốt cho việc phát triển các ứng dụng quy mô lớn và an toàn. 
+ 
+ 
+ 
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 27 =====
+20 
+ 
+CHƯƠNG 3: DEMO LỖ HỔNG JWT VỚI KEY YẾU TRONG HỆ 
+THỐNG BÁN SÁCH 
+3.1 Tận dụng API đăng nhập lấy access token và phân tích JWT 
+Giả sử API đăng nhập của bạn:  
+POST /api/v1/auth/login 
+Content-Type: application/json  
+Frontend đăng nhập: 
+  
+Hình 3.1. API đăng nhập 
+Server trả ra access token cho client: 
+ 
+Hình 3.2. Phản hồi API đăng nhập 
+ 
+ 
+ 
+ 
+ 
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 28 =====
+21 
+ 
+Access token được trả ra sẽ được phân tích: 
+ 
+Hình 3.3. Phân tích kiểu JWT 
+Như vậy token trên dùng thuật toán HS256. 
+Phần scope và permission do backend trả về trong jwt: 
+ 
+Hình 3.4. Tùy chỉnh claim từ server  
+Trong hệ thống, mỗi User có roles xác định quyền hạn như:  
+ADMIN, USER.  
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 29 =====
+22 
+ 
+3.2 Thực hiện crack secret key với hashcat  
+Mô tả:  
+Trong quá trình crack, hacker sẽ dùng hashcat (1 trong những công cụ crack 
+JWT dùng thuật toán HMAC (HS256/384/512) với key yếu cực mạnh)   
+Khi hệ thống dùng secret key yếu, hacker sẽ dùng tool generate các secret key 
+raw (vì trong Spring có file application.properties chỉ lưu key dưới dạng base64, 
+không lưu được raw key) 
+ 
+Hình 3.5. File raw key random 
+ 
+ 
+ 
+ 
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 30 =====
+23 
+ 
+Tiếp thep hacker sẽ thực hiện crack JWT để tìm ra secret key raw: 
+ 
+Hình 3.6. Kết quả crack secret key 
+Kết quả crack thành công (Cracked) và trả về kết quả raw key: 
+ofuwrofuwrofuwrofuwrofuwrofuwrof 
+3.3 Đổi role user để truy cập tài nguyên trái phép 
+ Hacker sẽ dùng code đổi quyền user kèm tạo fake 1 token hoàn toàn mới: 
+ Code crack + tạo fake token: 
+ 
+Hình 3.7. Fake quyền user 
+  Kết quả trả ra 1 token fake tạo mới với role ADMIN: 
+ 
+Hình 3.8. Fake token admin 
+ 
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 31 =====
+24 
+ 
+Kiểm chứng lại jwt này: 
+ 
+Hình 3.9. Phân tích fake JWT mới 
+3.4 Kiểm tra quá trình crack  
+Trước khi crack: 
+ 
+Hình 3.10. Kết quả truy cập của token gốc 
+Kết quả: Không thể vào do backend cấu hình whitelist 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 32 =====
+25 
+ 
+Sau khi crack: 
+ 
+Hình 3.11. Kết quả truy cập của token fake admin 
+Kết quả: Token fake admin đã thành công truy cập trái phép vào endpoint của 
+hệ thống  
+Hậu quả bảo mật:  
+• Phá vỡ hoàn toàn cấu hình bảo mật trong hệ thống  
+• Dữ liệu bên trong hệ thống sẽ bị đánh cắp và thay đổi nghiêm trọng  
+• Rò rỉ dữ liệu kinh doanh  
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 33 =====
+26 
+ 
+CHƯƠNG 4: GIẢI PHÁP PHÒNG TRÁNH LỖ HỔNG JWT KHÔNG 
+AN TOÀN TRONG HỆ THỐNG BÁN SÁCH 
+4.1. Giới thiệu 
+Trong các ứng dụng web hiện đại, đặc biệt là những hệ thống sử dụng JWT để 
+xác thực và phân quyền, việc ký token bằng thuật toán đối xứng như HS256 với secret 
+key yếu được xem là một trong những rủi ro bảo mật nguy hiểm nhất. Lỗ hổng này 
+xuất hiện khi backend sử dụng khóa bí mật quá ngắn, dễ đoán, hoặc không được sinh 
+ngẫu nhiên, tạo điều kiện cho kẻ tấn công brute-force hoặc dictionary attack để tìm 
+ra secret key và từ đó giả mạo token hợp lệ. 
+Đối với hệ thống bán sách, việc bảo vệ dữ liệu là vô cùng quan trọng vì hệ thống 
+chứa nhiều thông tin có giá trị cao như: 
+• Thông tin cá nhân của người dùng 
+• Lịch sử giao dịch và thanh toán 
+• Dữ liệu sách và đơn hàng 
+• Giá sách, trạng thái đơn hàng 
+• Quyền quản trị và tài khoản người dùng 
+Nếu không có biện pháp xử lý đúng cách, hacker hoặc người dùng có chủ đích 
+xấu có thể lợi dụng iệc JWT được ký bằng thuật toán HS256 với secret key yếu để: 
+• Tự tạo token với quyền admin bằng cách sửa payload rồi ký lại bằng secret 
+đã brute-force 
+• Giả mạo danh tính người khác thông qua việc thay đổi userId trong token 
+• Tự ý chỉnh sửa trạng thái bài đăng bằng cách gửi yêu cầu API dưới danh 
+nghĩa tài khoản quản trị viên 
+• Tự đánh dấu giao dịch là “đã thanh toán”, thay đổi số dư hoặc trạng thái 
+ví điện tử trong hệ thống 
+• Chiếm quyền sở hữu thôn ting bằng cách thay đổi trường scope trong 
+payload của JWT 
+• Mở khóa, khóa hoặc xóa tài khoản người khác nếu API chỉ dựa vào vai trò 
+trong JWT để xác thực quyền 
+• Tự ý chỉnh sửa trạng thái đơn hàng 
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 34 =====
+27 
+ 
+Các nguy cơ trên có thể dẫn đến sai lệch dữ liệu, mất doanh thu, thất thoát tài 
+chính và nghiêm trọng hơn là mất kiểm soát toàn bộ hệ thống. 
+4.2. Nguyên tắc phòng tránh JWT bị ký với key yếu 
+Để phòng tránh triệt để lỗ hổng JWT bị ký với key yếu, cần tuân thủ các nguyên 
+tắc bảo mật lõi sau: 
+4.2.1. Không tin tưởng bất kỳ dữ liệu nào từ phía client 
+Mọi dữ liệu mà frontend hoặc Postman gửi lên đều có thể bị thay đổi hoặc giả 
+mạo. Backend phải luôn xác thực, kiểm soát và lựa chọn các trường được phép xử lý 
+thay vì tin toàn bộ dữ liệu. 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 35 =====
+28 
+ 
+4.2.3. Mã hóa các dữ liệu thô quan trọng trong hệ thống 
+Mọi data cấu hình cho đến đường dẫn đều phải tạo biến môi trường, tránh 
+hardcode trực tiếp trong project (tránh bị lộ secret key): 
+ 
+Hình 4.1. File cấu hình  
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 36 =====
+29 
+ 
+4.2.4. Cấu hình lại cách bảo vệ endpoint 
+Loại bỏ cấu hình whitelist hardcode của admin: 
+ 
+Hình 4.2. Cấu hình whitelist 
+Thay vào đó trong từng endpoint riêng mới cấu hình role ADMIN: 
+ 
+Hình 4.3. Cấu hình endpoint 
+ 
+ 
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 37 =====
+30 
+ 
+4.2.5. Sử dụng secret key base64 mạnh kèm thuật toán mạnh hơn HS256 
+Sử dụng key mạnh hơn, khuyên dùng random key base64: 
+ 
+Hình 4.4. Secret key random 
+Cấu hình với thuật toán mạnh hơn HS256 (Khuyến nghị): 
+ 
+Hình 4.5. Thuật toán mạnh hơn HS256 
+4.2.6. Cấu hình thêm security library  
+Dùng thêm thư viện Spring tạo và mã hóa token cụ thể, tránh code thủ công tự 
+custom: 
+ 
+Hình 4.6. Thư viện tạo và mã hóa token 
+  
+ 
+ 
+ 
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 38 =====
+31 
+ 
+Tích hợp thêm thư viện chống sửa đổi JWT giả mạo: 
+ 
+Hình 4.7. Thư viện chống token fake sửa đổi 
+Chắc chắn hơn nữa thì cấu hình lấy role ADMIN cụ thể, xác thực user đó thực 
+sự có role hợp lệ trước khi truy cập tài nguyên  
+ 
+Hình 4.8. Mã hóa thêm ở frontend 
+4.2.7. Kiểm tra lại cấu hình mới  
+Thực hiện crack với key mới mạnh hơn HS256 (HS512) 
+ 
+Hình 4.9. Kết quả crack thất bại với secret key mạnh 
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 39 =====
+32 
+ 
+Kết quả: Exhausted (Crack thất bại), thành công trong việc chống crack với 
+key yếu 
+Dùng JWT fake ADMIN cũ crack được ở trên, paste vào access token ở 
+localStorage và truy cập vào endpoint /admin: 
+ 
+Hình 4.10. Bảo vệ thành công token fake ở frontend 
+Kết quả: Thành công bảo vệ endpoint /admin 
+Thử lại ở Postman: 
+ 
+Hình 4.11. Bảo vệ thành công token fake ở backend 
+Kết quả: JWT fake role ADMIN hoàn toàn bị từ chối  
+Lưu ý: Hiện tại hệ thống dùng kiểu thuật toán HMAC nên dù có dùng loại 
+thuật toán nào cũng không được để lộ secret key hay key yếu, vì rất dễ bị crack 
+ 
+ 
+ 
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 40 =====
+33 
+ 
+KẾT LUẬN 
+Qua quá trình demo, chúng em đã chứng minh rằng chỉ với một JWT được ký 
+bằng HS256 và secret key yếu, một attacker hoàn toàn có thể brute-force thành công 
+khóa bí mật, sau đó tự tạo ra các token hợp lệ để leo thang đặc quyền, truy cập vào 
+các API quản trị, chỉnh sửa hoặc xóa các dữ liệu quan trọng như bài đăng phòng trọ, 
+trạng thái duyệt tin, giao dịch nạp tiền hay thông tin tài khoản. Điều này đặc biệt nguy 
+hiểm đối với những backend sử dụng JWT làm cơ chế xác thực chính, nơi lập trình 
+viên thường chủ quan và không kiểm tra độ mạnh của secret key. 
+Từ các thử nghiệm thực tế, nhóm nhận thấy rằng việc sử dụng secret có độ dài 
+ngắn, dạng từ điển, hoặc secret được encode Base64 dễ đoán khiến việc brute-force 
+bằng các công cụ như Hashcat trở nên cực kỳ nhanh chóng. Điều này cho phép 
+attacker tạo token với payload tùy ý, bao gồm cả các trường nhạy cảm như role, 
+isAdmin, balance, ownerId hoặc trạng thái bài đăng (status). Sau khi ký lại token 
+bằng secret đã crack, backend sẽ chấp nhận mà không phát hiện hành vi giả mạo. 
+Bên cạnh đó, nhóm đã triển khai thêm các biện pháp bảo mật như bắt buộc secret 
+có độ dài tối thiểu, dùng JWT với thuật toán an toàn hơn (HS512 hoặc chuyển sang 
+RS256), kiểm tra quyền truy cập (RBAC) ở backend thay vì tin vào trường role bên 
+trong JWT, đồng thời bật log theo dõi tần suất request để phát hiện brute-force. Những 
+biện pháp này giúp giảm thiểu khả năng attacker tạo token độc hại và đảm bảo mỗi 
+thao tác đều tuân thủ đúng quy tắc của hệ thống. 
+Kết quả đạt được từ đề tài không chỉ giúp nhóm hiểu rõ hơn về cơ chế hoạt động 
+của JWT và rủi ro khi sử dụng secret yếu, mà còn củng cố tư duy quan trọng trong 
+phát triển backend: “Không bao giờ tin hoàn toàn vào JWT do client gửi lên”. Kiến 
+thức này có tính ứng dụng rất cao trong các hệ thống thực tế, đặc biệt là các API xác 
+thực người dùng, quản lý giao dịch, phân quyền đa cấp hay các nền tảng thuê phòng 
+trọ. 
+Tóm lại, đề tài góp phần nâng cao nhận thức về bảo mật JWT, chỉ ra nguy cơ 
+của secret yếu và đưa ra giải pháp thiết thực để phòng tránh. Việc đảm bảo chất lượng 
+secret và tuân thủ nguyên tắc bảo mật ngay từ đầu sẽ giúp hệ thống an toàn và giảm 
+thiểu rủi ro. 
+ 
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 41 =====
+ 
+TÀI LIỆU THAM KHẢO 
+[1]. Bài giảng của thầy Cấn Đức Điệp môn học Phát triển phần mềm web an toàn. 
+[2]. Lỗ hổng JWT và cách phòng tránh (https://viblo.asia/p/json-web-tokens-jwt-
+attack-tan-cong-jwt-phan-3-38X4EgzgLN2).    
+[3]. JWT Authentication Spring Security 
+(https://www.geeksforgeeks.org/springboot/spring-boot-3-0-jwt-authentication-
+with-spring-security-using-mysql-data 
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682

@@ -1,0 +1,946 @@
+
+===== 1 =====
+Bảo mật web an toàn
+Web Programming with Python and Javascript (Harvard University)
+Scan to open on Studeersnel
+Studocu is not sponsored or endorsed by any college or university
+Bảo mật web an toàn
+Web Programming with Python and Javascript (Harvard University)
+Scan to open on Studeersnel
+Studocu is not sponsored or endorsed by any college or university
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+lOMoARcPSD|35192682
+
+===== 2 =====
+BỘ CÔNG THƯƠNG
+TRƯỜNG ĐẠI HỌC ĐIỆN LỰC
+KHOA CÔNG NGHỆ THÔNG TIN
+BÁO CÁO CHUYÊN ĐÊ HỌC PHẦN
+PHÁT TRIỂN PHẦN MỀM WEB AN TOÀN
+ĐỀ TÀI: BẢO MẬT HỆ THỐNG WEB BẰNG CONTAINER: TRIỂN
+KHAI HARDENING IMAGE VÀ SECRET MANAGEMENT VỚI
+DOCKER
+Giảng viên hướng dẫn : CẤN ĐỨC ĐIỆP
+Sinh viên thực hiện    :NGUYỄN DAN THÁI ANH
+: NGUYỄN THẾ ANH
+Ngành : CÔNG NGHỆ THÔNG TIN
+Chuyên ngành : CÔNG NGHỆ PHẦN MỀM
+Lớp : D17CNPM6
+Khóa : 2022 - 2027
+Hà Nội, tháng 12 năm 2025
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 3 =====
+PHIẾU CHẤM ĐIỂM
+STT Họ và tên sinh viên Nội dung thực hiện Điểm Chữ ký
+1 Nguyễn Danh Thái Anh
+2 Nguyễn Thế Anh
+Họ  và  tên  giảng
+viên Chữ ký Ghi chú
+Giảng viên chấm 1:
+Giảng viên chấm 2:
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 4 =====
+MỤC LỤC
+LỜI MỞ ĐẦU.......................................................................................................1
+CHƯƠNG 1: TỔNG QUAN VỀ ĐỀ TÀI.............................................................2
+1.1 Lý do chọn đề tài.........................................................................................2
+1.2 Mục tiêu nghiên cứu....................................................................................2
+1.2.1 Mục tiêu chức năng..................................................................................2
+1.2.2. Mục tiêu kỹ thuật.....................................................................................2
+1.2.3. Mục tiêu bảo mật.....................................................................................3
+1.3 Đối tượng và phạm vi nghiên cứu...............................................................3
+1.3.1 Phạm vi chức năng...............................................................................3
+1.3.2 Phạm vi kỹ thuật triển khai...................................................................3
+1.3.3 Phạm vi bảo mật...................................................................................3
+1.3.4 Phạm vi triển khai.................................................................................4
+1.3.5 Kết luận phạm vi..................................................................................4
+1.4 Ý nghĩa thực tiễn của đề tài.........................................................................4
+CHƯƠNG 2: CƠ SỞ LÝ THUYẾT VÀ CÔNG NGHỆ SỬ DỤNG....................6
+2.1 Tổng quan về hệ thống Web........................................................................6
+2.2 Công nghệ Frontend....................................................................................6
+2.2.1. ReactJS................................................................................................6
+2.2.2. Vite......................................................................................................6
+2.2.3. Redux Toolkit......................................................................................6
+2.3 Công nghệ Backend....................................................................................7
+2.3.1. Node.js................................................................................................7
+2.3.2. ExpressJS............................................................................................7
+2.3.3 Xác thực bằng JWT..............................................................................7
+2.4 Công nghệ cơ sở dữ liệu..............................................................................7
+2.4.1. MongoDB............................................................................................7
+2.4.2. Mongoose............................................................................................7
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 5 =====
+2.5 Redis trong hệ thống...................................................................................8
+2.6 MinIO – Lưu trữ đối tượng.........................................................................8
+2.7 Docker và triển khai hệ thống.....................................................................8
+2.8 Bảo mật trong môi trường container............................................................8
+CHƯƠNG 3: PHÂN TÍCH VÀ THIẾT KẾ HỆ THỐNG.....................................9
+3.1. Phân tích chức năng...................................................................................9
+3.2. Các tác nhân trong hệ thống.......................................................................9
+3.3. Sơ đồ Usecase..........................................................................................11
+3.3.1. Usecase tổng quát..................................................................................11
+3.3.2. Usecase Admin..................................................................................12
+3.3.3. Usecase of User.................................................................................13
+3.3.4. Use Case của Viewer.........................................................................14
+2.3.5. Use Case của Salesperson..................................................................15
+3.3.6. Use Case diagram theo chi tiết từng tác nhân....................................16
+3.4. Sơ đồ hoạt động (Activity Diagram)........................................................18
+3.4.1. Sơ đồ hoạt động của Admin..............................................................18
+3.4.2. Sơ đồ hoạt động của User (Thành viên)............................................20
+3.4.3. Sơ đồ hoạt động của Viewer (Khách vãng lai)..................................21
+3.4.4. Sơ đồ hoạt động của Salesperson (Nhân viên bán hàng)...................22
+3.5. Sơ đồ thuật toán........................................................................................23
+3.5.1. Sơ đồ thuật toán đăng nhập...............................................................24
+3.5.2. Sơ đồ thuật toán xóa dữ liệu..............................................................24
+3.5.3. Sơ đồ thuật toán cập nhật dữ liệu.......................................................25
+3.5.4. Sơ đồ thuật toán thêm dữ liệu............................................................25
+3.5.5. Sơ đồ thuật toán giỏ hàng..................................................................26
+3.6. Thiết kế cơ sở dữ liệu...............................................................................27
+3.6.1. Sơ đồ cơ sở dữ liệu (Database Schema)............................................27
+CHƯƠNG 4. BẢO MẬT VÀ HARDENING HỆ THỐNG DOCKER...............28
+4.1 Tổng quan về bảo mật trong môi trường container....................................28
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 6 =====
+4.2 Sử dụng Docker Secrets để bảo vệ thông tin nhạy cảm.............................28
+4.3 Giảm quyền container bằng cap_drop và no-new-privileges.....28
+4.4 Cô lập mạng container bằng Docker Network...........................................29
+4.5 Bảo mật backend bằng xác thực JWT và middleware...............................29
+4.6 Hardening Docker Image bằng Multi-stage Build.....................................29
+4.7 Tổng kết chương.......................................................................................29
+CHƯƠNG 5: KẾT QUẢ THỰC HIỆN VÀ ĐÁNH GIÁ....................................30
+5.1 Kết quả triển khai hệ thống.......................................................................30
+5.2 Đánh giá hiệu năng hệ thống.....................................................................30
+5.3 Đánh giá mức độ bảo mật..........................................................................30
+5.4 Hạn chế của hệ thống................................................................................30
+5.5 Định hướng phát triển...............................................................................31
+5.6 Tổng kết chương.......................................................................................31
+KẾT LUẬN.........................................................................................................32
+TÀI LIỆU THAM KHẢO...................................................................................33
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 7 =====
+DANH MỤC HÌNH ẢNH
+Hình 3.1: Mô hình phân rã chức năng..........................................................9
+Hình 3.2: Sơ đồ usecase tổng quát..............................................................11
+Hình 3.3: Usecase của Admin.....................................................................12
+Hình 3.4: Usecase user...............................................................................13
+Hình 3.5: Use Case của Viewer..................................................................14
+Hình 3.6: Use Case của Salesperson...........................................................15
+Hình 3.7 – Use Case của tác nhân Admin...................................................16
+Hình 3.8 – Use Case của tác nhân Member (Thành viên)...........................17
+Hình 3.9 – Use Case của tác nhân Viewer (Khách vãng lai).......................18
+Hình 3.10 – Use Case của tác nhân Salesperson (Nhân viên bán hàng)......18
+Hình 3.11 – Sơ đồ hoạt động đăng nhập của Admin...................................19
+Hình 3.12 – Sơ đồ hoạt động quản lý người dùng của Admin....................19
+Hình 3.13 – Sơ đồ hoạt động quản lý đơn hàng của Admin.......................19
+Hình 3.14 – Sơ đồ hoạt động quản lý nhập hàng của Admin......................20
+Hình 3.15 – Sơ đồ hoạt động quản lý thông tin cá nhân của thành viên.....20
+Hình 3.16 – Sơ đồ hoạt động quản lý đơn hàng cá nhân.............................20
+Hình 3.17 – Sơ đồ hoạt động thêm sản phẩm vào giỏ hàng........................21
+Hình 3.18 – Sơ đồ hoạt động quản lý khuyến mãi cá nhân.........................21
+Hình 3.19 – Sơ đồ hoạt động đăng ký tài khoản của khách vãng lai...........22
+Hình 3.20 – Sơ đồ hoạt động xem thông tin sản phẩm của khách vãng lai. 22
+Hình 3.21 – Sơ đồ hoạt động xem bài viết tin tức của khách vãng lai........22
+Hình 3.22 – Sơ đồ hoạt động quản lý tin nhắn............................................23
+Hình 3.23 – Sơ đồ hoạt động quản lý nhập hàng........................................23
+Hình 3.24 – Sơ đồ hoạt động quản lý đơn hàng..........................................23
+Hình 3.25 – Sơ đồ luồng đăng nhập............................................................24
+Hình 3.26 – Sơ đồ luồng xóa dữ liệu..........................................................25
+Hình 3.30 – Sơ đồ cơ sở dữ liệu.................................................................27
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 8 =====
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 9 =====
+1
+LỜI MỞ ĐẦU
+Trong bối cảnh công nghệ thông tin phát triển mạnh mẽ, các hệ thống web ngày càng
+đóng vai trò quan trọng trong hoạt động kinh doanh, đặc biệt là trong lĩnh vực thương mại
+điện tử và bán lẻ trực tuyến. Các website bán quần áo thời trang không chỉ là kênh giới thiệu
+và phân phối sản phẩm, mà còn trực tiếp xử lý thông tin người dùng, đơn hàng và các dữ liệu
+quan trọng liên quan đến hoạt động kinh doanh. Do đó, việc xây dựng một hệ thống web hiện
+đại không chỉ yêu cầu đầy đủ chức năng, khả năng mở rộng và dễ triển khai, mà còn phải đảm
+bảo tính bảo mật – một yếu tố mang tính sống còn trong môi trường số hiện nay.
+Nhằm tiếp cận và áp dụng các công nghệ hiện đại vào thực tế, em đã lựa chọn thực hiện 
+đề tài: “Phát triển và bảo mật hệ thống Web bán quần áo thời trang sử dụng Docker và 
+Node.js”.
+Đề tài tập trung vào việc xây dựng một hệ thống web bán quần áo thời trang với các
+chức năng cơ bản như quản lý sản phẩm, hiển thị danh mục, xử lý đơn hàng và tương tác với
+người dùng. Hệ thống được triển khai dưới dạng container thông qua Docker nhằm tạo ra môi
+trường chạy độc lập, thống nhất, giúp việc triển khai và mở rộng ứng dụng trở nên thuận tiện
+và hiệu quả hơn.
+Bên cạnh đó, đề tài đặc biệt chú trọng đến các vấn đề bảo mật trong môi trường
+container. Cụ thể, các kỹ thuật hardening Docker image được áp dụng nhằm giảm thiểu lỗ
+hổng bảo mật, hạn chế quyền truy cập không cần thiết và tối ưu quá trình build image. Đồng
+thời, cơ chế quản lý thông tin nhạy cảm (secret management) như mật khẩu cơ sở dữ liệu và
+các khóa cấu hình được triển khai nhằm tránh việc lưu trữ trực tiếp trong mã nguồn, góp phần
+nâng cao mức độ an toàn cho hệ thống web bán hàng.
+Thông qua quá trình nghiên cứu và triển khai đề tài, em đã có cơ hội tiếp cận sâu hơn
+với các công nghệ và quy trình phát triển ứng dụng web hiện đại, cũng như hiểu rõ hơn tầm
+quan trọng của yếu tố bảo mật trong các hệ thống thương mại điện tử. Những kiến thức và
+kinh nghiệm thu được từ đề tài là nền tảng quan trọng giúp em nâng cao kỹ năng chuyên môn
+và chuẩn bị tốt hơn cho công việc trong tương lai.
+Em hy vọng báo cáo này có thể phản ánh một cách rõ ràng quá trình học tập và nghiên
+cứu của bản thân. Rất mong nhận được sự góp ý và đánh giá từ quý thầy cô để em có thể tiếp
+tục hoàn thiện và phát triển hơn nữa trong thời gian tới.
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 10 =====
+2
+CHƯƠNG 1: TỔNG QUAN VỀ ĐỀ TÀI
+1.1 Lý do chọn đề tài
+Trong thời đại công nghệ thông tin phát triển mạnh mẽ, các hệ thống thương mại
+điện tử ngày càng trở nên phổ biến và đóng vai trò quan trọng trong hoạt động kinh
+doanh của doanh nghiệp. Không chỉ dừng lại ở việc cung cấp giao diện thân thiện với
+người dùng, một hệ thống web hiện đại còn phải đảm bảo các yếu tố như hiệu năng, độ
+ổn định, khả năng mở rộng và đặc biệt là tính bảo mật.
+Song song với sự phát triển đó, công nghệ container – đặc biệt là Docker – trở
+thành giải pháp tối ưu để triển khai ứng dụng một cách nhanh chóng, nhất quán và an
+toàn. Việc container hóa ứng dụng giúp giảm phụ thuộc môi trường, đơn giản hóa quy
+trình triển khai và hỗ trợ kiểm soát cấu hình hiệu quả hơn.
+Xuất phát từ nhu cầu nghiên cứu và ứng dụng các công nghệ hiện đại vào thực tế,
+em quyết định lựa chọn đề tài:
+“Phát triển và bảo mật hệ thống Web Lighting Shop sử dụng Docker, MongoDB,
+Redis, MinIO và Node.js”.
+Đề tài giúp em củng cố kiến thức lập trình web, đồng thời tiếp cận sâu hơn các
+công nghệ triển khai và bảo mật trong môi trường container..
+1.2 Mục tiêu nghiên cứu
+1.2.1 Mục tiêu chức năng
+Xây dựng website bán hàng Lighting Shop với đầy đủ chức năng:
+ Đăng ký, đăng nhập, quản lý tài khoản
+ Xem sản phẩm, chi tiết sản phẩm
+ Giỏ hàng, wishlist
+ Đặt hàng và quản lý đơn hàng
+ Trang quản trị dành cho Admin
+Hệ thống hoạt động ổn định, giao diện thân thiện.
+1.2.2. Mục tiêu kỹ thuật
+ Tách biệt Frontend – Backend – Database – Storage – Cache.
+ Container hóa toàn bộ hệ thống bằng Docker.
+ Sử dụng Docker Compose để tổ chức đa dịch vụ.
+ Tích hợp MinIO để quản lý file giống Amazon S3.
+ Dùng Redis để tăng tốc xử lý và quản lý session/token.
+ Kết nối MongoDB làm cơ sở dữ liệu chính.
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 11 =====
+3
+1.2.3. Mục tiêu bảo mật
+ Loại bỏ hard-code mật khẩu ra khỏi code.
+ Sử dụng Docker Secrets để quản lý thông tin nhạy cảm.
+ Hạn chế quyền container bằng cap_drop ALL và no-new-privileges:true.
+ Tách môi trường DEV và PROD.
+ Giảm kích thước image thông qua Multi-stage Build.
+1.3 Đối tượng và phạm vi nghiên cứu
+Đề tài tập trung vào nghiên cứu, thiết kế và triển khai hệ thống website bán đồ thời
+trang trong môi trường phát triển cục bộ (local environment). Các nội dung chính nằm trong
+phạm vi nghiên cứu bao gồm:
+1.3.1 Phạm vi chức năng
+Xây dựng giao diện và chức năng của website bán đồ thời trang với dữ liệu mô phỏng,
+bao gồm:
+ Danh sách sản phẩm thời trang và chi tiết sản phẩm.
+ Giỏ hàng, danh sách yêu thích (wishlist).
+ Đăng ký, đăng nhập và quản lý tài khoản người dùng.
+ Đặt hàng và quản lý đơn hàng cho người dùng.
+ Trang quản trị dành cho Admin: quản lý sản phẩm, khách hàng và đơn hàng.
+Dữ liệu của hệ thống chủ yếu là dữ liệu thử nghiệm (mock data), phục vụ cho việc kiểm
+thử các chức năng trong quá trình phát triển.
+1.3.2 Phạm vi kỹ thuật triển khai
+Toàn bộ hệ thống web bán đồ thời trang được triển khai bằng Docker thông qua Docker
+Compose, bao gồm các thành phần:
+ Backend (Node.js + Express)
+ Frontend (React + Vite, triển khai thông qua Nginx)
+ MongoDB (cơ sở dữ liệu chính)
+ Redis (cache và quản lý session/token)
+ MinIO (kho lưu trữ hình ảnh sản phẩm và file)
+Hệ thống được xây dựng theo mô hình kiến trúc tách biệt (decoupled architecture) nhằm
+đảm bảo tính linh hoạt, dễ bảo trì và khả năng mở rộng trong tương lai.
+1.3.3 Phạm vi bảo mật
+Đề tài tập trung áp dụng các kỹ thuật bảo mật liên quan đến môi trường container, cụ
+thể:
+ Sử dụng Docker Secrets để quản lý các thông tin nhạy cảm như mật khẩu cơ sở dữ
+liệu, tài khoản MinIO, Redis,…
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 12 =====
+4
+ Giảm quyền của container bằng cách áp dụng:
+o cap_drop: ALL
+o security_opt: no-new-privileges:true
+ Tách biệt rõ ràng giữa môi trường phát triển (DEV) và môi trường triển khai (PROD).
+ Không lưu trữ trực tiếp các thông tin nhạy cảm trong mã nguồn.
+Phạm vi nghiên cứu tập trung vào bảo mật ở mức hệ thống container, không đi sâu vào
+các vấn đề bảo mật mạng diện rộng bên ngoài container.
+1.3.4 Phạm vi triển khai
+Hệ thống web bán đồ thời trang được triển khai và vận hành hoàn toàn trên máy tính cá 
+nhân thông qua Docker.
+Đề tài không triển khai hệ thống lên các nền tảng cloud thực tế như AWS, Azure, Google 
+Cloud hay VPS.
+Tuy nhiên, hệ thống được thiết kế theo định hướng:
+ Dễ dàng triển khai lại trên môi trường cloud trong tương lai.
+ Hỗ trợ mở rộng khi có nhu cầu về hiệu năng hoặc tải lớn.
+ Có khả năng tích hợp CI/CD hoặc Kubernetes trong các giai đoạn phát triển tiếp theo.
+1.3.5 Kết luận phạm vi
+Phạm vi nghiên cứu của đề tài được giới hạn trong việc xây dựng và triển khai một hệ
+thống web bán đồ thời trang theo mô hình chuẩn, có áp dụng các kỹ thuật bảo mật ở mức
+container,  phù  hợp  với  mục  tiêu  học  thuật  và  tính  thực  tiễn  của  môn  học.
+Hệ thống đủ hoàn chỉnh để hoạt động trong môi trường local, đồng thời có tiềm năng mở rộng
+và triển khai trên các nền tảng quy mô lớn hơn trong tương lai.
+1.4 Ý nghĩa thực tiễn của đề tài
+Đề tài mang ý nghĩa thực tiễn rõ rệt trong bối cảnh các hệ thống web thương mại điện tử
+ngày càng phổ biến và yêu cầu cao về tính bảo mật. Việc nghiên cứu và triển khai hệ thống
+web bán đồ thời trang giúp người thực hiện hiểu rõ quy trình xây dựng một website bán
+hàng hoàn chỉnh, từ thiết kế chức năng, xử lý dữ liệu đến triển khai và vận hành trong thực tế.
+Bên cạnh đó, việc ứng dụng Docker và Docker Compose vào quá trình triển khai giúp
+tạo ra môi trường phát triển nhất quán, dễ dàng mở rộng và giảm thiểu các lỗi phát sinh do sự
+khác biệt về nền tảng. Đặc biệt, các giải pháp bảo mật như Docker Secrets, hạn chế quyền
+container và tách biệt môi trường vận hành góp phần nâng cao khả năng bảo vệ hệ thống,
+giảm nguy cơ rò rỉ thông tin và tăng độ an toàn cho dữ liệu người dùng.
+Đề tài không chỉ giúp củng cố kỹ năng lập trình, tư duy hệ thống và kiến thức về triển
+khai ứng dụng hiện đại cho sinh viên, mà còn trang bị những kinh nghiệm thực tế hữu ích,
+phù hợp với yêu cầu của doanh nghiệp và xu hướng công nghệ hiện nay. Từ đó, tạo nền tảng
+vững chắc cho việc nghiên cứu và phát triển các hệ thống web quy mô lớn hơn trong tương
+lai.
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 13 =====
+5
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 14 =====
+6
+CHƯƠNG 2: CƠ SỞ LÝ THUYẾT VÀ CÔNG NGHỆ SỬ DỤNG
+2.1 Tổng quan về hệ thống Web
+Một hệ thống web hiện đại thông thường được xây dựng dựa trên mô hình
+Client–Server, trong đó phía client đóng vai trò là giao diện tương tác trực tiếp với
+người dùng thông qua trình duyệt, còn phía server chịu trách nhiệm xử lý logic nghiệp
+vụ, truy xuất cơ sở dữ liệu và phản hồi thông tin dưới dạng API. Mô hình này giúp
+việc phát triển hệ thống trở nên rõ ràng, dễ quản lý, dễ bảo trì và mở rộng. Trong đề tài
+Lighting  Shop,  hệ  thống  được  phát  triển  theo  mô  hình  phân  lớp  với  Frontend,
+Backend, cơ sở dữ liệu và bộ nhớ đệm hoạt động độc lập nhưng phối hợp nhịp nhàng
+với nhau trong cùng một môi trường triển khai.
+2.2 Công nghệ Frontend
+2.2.1. ReactJS
+ReactJS là thư viện JavaScript phổ biến dùng để xây dựng giao diện người dùng
+theo hướng component. React hoạt động dựa trên Virtual DOM giúp tối ưu tốc độ hiển
+thị, tăng hiệu suất xử lý và mang lại trải nghiệm mượt mà cho người dùng. Các thành
+phần giao diện được xây dựng độc lập và có khả năng tái sử dụng cao, giúp việc phát
+triển và mở rộng giao diện trở nên linh hoạt. Trong hệ thống Lighting Shop, ReactJS
+được dùng để xây dựng toàn bộ giao diện trang người dùng và trang quản trị, tạo ra
+một SPA (Single Page Application) với khả năng chuyển trang nhanh chóng, không
+cần tải lại toàn bộ trang.
+2.2.2. Vite
+Vite đóng vai trò là công cụ build chính của frontend. So với Webpack truyền
+thống, Vite có tốc độ khởi động dự án nhanh hơn nhiều nhờ cơ chế build theo mô-đun
+và hỗ trợ HMR (Hot Module Replacement). Khi đưa vào môi trường production, Vite
+giúp tối ưu mã nguồn, giảm dung lượng file và cải thiện tốc độ tải trang. Điều này đặc
+biệt quan trọng đối với các ứng dụng thương mại điện tử vốn có nhiều hình ảnh và dữ
+liệu động.
+2.2.3. Redux Toolkit
+Để quản lý trạng thái của ứng dụng, Redux Toolkit được sử dụng giúp điều phối
+dữ liệu giữa các component một cách nhất quán. Redux giúp tránh tình trạng truyền
+props lồng nhau, đồng thời hỗ trợ quản lý các thông tin quan trọng như giỏ hàng,
+thông tin người dùng đăng nhập và danh sách sản phẩm. Việc sử dụng Redux đã góp
+phần làm cho hệ thống frontend của Lighting Shop ổn định, dễ bảo trì và mở rộng.
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 15 =====
+7
+2.3 Công nghệ Backend
+2.3.1. Node.js
+Node.js là môi trường chạy JavaScript phía server, sử dụng mô hình bất đồng bộ
+và non-blocking I/O, rất phù hợp với các ứng dụng web cần xử lý lượng lớn request
+cùng lúc. Trong đề tài, Node.js đảm nhiệm vai trò xử lý toàn bộ logic phía server như
+xác thực người dùng, xử lý đơn hàng, quản lý sản phẩm và giao tiếp với các dịch vụ
+khác như Redis, MongoDB và MinIO.
+2.3.2. ExpressJS
+ExpressJS là framework backend được lựa chọn vì tính đơn giản nhưng mạnh
+mẽ, cung cấp đầy đủ công cụ để xây dựng API RESTful. Express cho phép định nghĩa
+các tuyến đường rõ ràng, tích hợp middleware linh hoạt như kiểm tra token, ghi log,
+xử lý lỗi hoặc tối ưu hiệu suất. Nhờ vậy, backend của Lighting Shop có cấu trúc rõ
+ràng, dễ mở rộng và đảm bảo tính bảo mật cần thiết.
+2.3.3 Xác thực bằng JWT
+Trong quá trình đăng nhập, hệ thống sử dụng JWT (JSON Web Token) để xác
+thực người dùng. JWT bao gồm ba phần: Header, Payload và Signature, được mã hóa
+để đảm bảo an toàn. Người dùng sau khi đăng nhập sẽ nhận được Access Token phục
+vụ cho các yêu cầu đến API, và Refresh Token dùng để cấp lại Access Token khi hết
+hạn. Cơ chế này giúp giảm tải cho backend, đồng thời tăng tính bảo mật so với cách
+lưu session truyền thống.
+2.4 Công nghệ cơ sở dữ liệu
+2.4.1. MongoDB
+MongoDB là hệ quản trị cơ sở dữ liệu NoSQL dạng document, lưu trữ dữ liệu
+dưới dạng JSON linh hoạt, giúp thích ứng tốt với các hệ thống thương mại điện tử có
+cấu trúc dữ liệu thay đổi liên tục. Trong đề tài, MongoDB giữ vai trò chính trong việc
+lưu trữ thông tin người dùng, sản phẩm, đơn hàng và các dữ liệu nghiệp vụ khác. Đặc
+điểm không cần schema cố định của MongoDB giúp việc phát triển trở nên nhanh
+chóng và dễ dàng.
+2.4.2. Mongoose 
+Để tương tác với MongoDB hiệu quả hơn, Mongoose được sử dụng như một
+ORM giúp định nghĩa schema, hỗ trợ kiểm tra cấu trúc dữ liệu và cung cấp API truy
+vấn trực quan. Điều này đảm bảo dữ liệu lưu trữ có tính nhất quán và giảm thiểu lỗi
+trong quá trình tương tác với cơ sở dữ liệu.
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 16 =====
+8
+2.5 Redis trong hệ thống
+Redis hoạt động như bộ nhớ đệm tốc độ cao, thích hợp cho các tác vụ yêu cầu xử
+lý nhanh. Trong hệ thống Lighting Shop, Redis được sử dụng để lưu cache dữ liệu sản
+phẩm, tiết kiệm thời gian truy vấn cho backend, đồng thời lưu các token đã bị thu hồi
+để đảm bảo cơ chế đăng xuất an toàn. Nhờ Redis, hiệu suất toàn hệ thống được cải
+thiện đáng kể, đặc biệt trong các tình huống có lượng truy cập lớn.
+2.6 MinIO – Lưu trữ đối tượng
+MinIO là hệ thống object storage mã nguồn mở, có giao diện tương thích với
+chuẩn Amazon S3. MinIO được sử dụng để lưu ảnh sản phẩm và các file liên quan từ
+phía backend. So với việc lưu trực tiếp ảnh trong server hoặc cơ sở dữ liệu, sử dụng
+MinIO giúp dữ liệu được quản lý tách biệt, dễ mở rộng và phù hợp khi triển khai trên
+môi trường container.
+2.7 Docker và triển khai hệ thống
+Docker giữ vai trò trung tâm trong việc triển khai toàn bộ hệ thống. Mỗi thành
+phần của hệ thống như frontend, backend, MongoDB, Redis hay MinIO đều được
+đóng gói thành container độc lập. Điều này giúp đảm bảo các thành phần hoạt động ổn
+định, không phụ thuộc vào môi trường máy tính của người sử dụng. Docker Compose
+đóng vai trò điều phối, cho phép khởi chạy nhiều container cùng lúc, thiết lập mạng
+nội bộ, volumes và các biến môi trường chỉ bằng một tệp cấu hình duy nhất.
+Multi-stage build được áp dụng cho frontend nhằm giảm dung lượng container,
+trong đó một stage dùng để build mã nguồn React và stage còn lại dùng nginx để phục
+vụ file tĩnh. Cách tiếp cận này giúp container nhẹ hơn, bảo mật tốt hơn và dễ triển khai
+hơn.
+2.8 Bảo mật trong môi trường container
+Trong đề tài, nhiều kỹ thuật bảo mật được áp dụng nhằm đảm bảo an toàn cho hệ
+thống ở mức container. Docker Secrets được sử dụng để lưu trữ các thông tin nhạy
+cảm như mật khẩu cơ sở dữ liệu, mật khẩu Redis hoặc thông tin truy cập MinIO, thay
+vì lưu trực tiếp vào mã nguồn. Bên cạnh đó, việc giảm quyền của container bằng cách
+loại bỏ toàn bộ capabilities không cần thiết và sử dụng tùy chọn no-new-privileges
+giúp ngăn chặn việc container leo thang đặc quyền trong trường hợp bị tấn công.
+Những kỹ thuật này góp phần làm cho môi trường triển khai của hệ thống trở nên an
+toàn và đáng tin cậy hơn.
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 17 =====
+9
+CHƯƠNG 3: PHÂN TÍCH VÀ THIẾT KẾ HỆ THỐNG
+3.1. Phân tích chức năng
+Chức năng là công việc mà hệ thống hoặc tổ chức cần thực hiện, được phân loại theo
+nhiều cấp độ từ tổng quát đến chi tiết. Mỗi chức năng cần có một tên duy nhất, và các chức
+năng khác nhau phải được đặt tên khác nhau. Để xác định tên chức năng một cách chính xác
+và cụ thể, có thể thảo luận và thống nhất với người sử dụng hoặc chủ sở hữu hệ thống.
+Mỗi chức năng có thể được phân tách thành các chức năng con. Các chức năng con này
+có mối quan hệ cấp bậc với chức năng cha, giúp thể hiện rõ ràng cấu trúc hoạt động của hệ
+thống. Mối quan hệ cấp bậc giữa các chức năng được biểu diễn dưới dạng sơ đồ phân rã chức
+năng, cho phép người phát triển và người quản lý dễ dàng hình dung toàn bộ các nhiệm vụ và
+mối liên kết giữa các chức năng trong hệ thống.
+Ví dụ, một chức năng chính như Quản lý sản phẩm có thể được phân rã thành các chức
+năng con như Thêm sản phẩm, Sửa thông tin sản phẩm, Xóa sản phẩm, và Xem danh
+sách sản phẩm. Các chức năng con này đều nằm dưới chức năng cha và thực hiện các nhiệm
+vụ chi tiết hơn, đảm bảo hệ thống vận hành đầy đủ và chính xác. 
+Hình 3.1: Mô hình phân rã chức năng
+3.2. Các tác nhân trong hệ thống
+Quản trị viên (Administrator - Admin): là người có quyền hạn cao nhất đối với hệ
+thống, sở hữu toàn bộ các quyền quản lý bao gồm: quản lý tài khoản, quản lý danh mục, quản
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 18 =====
+10
+lý sản phẩm, quản lý đơn hàng, quản lý thương hiệu, quản lý bài viết, quản lý banner, quản lý
+khuyến mãi, quản lý tin nhắn, quản lý loại vận chuyển, quản lý phân trang, quản lý thống kê,
+v.v.
+Thành viên (Member - User): là người dùng thường, đã đăng ký tài khoản với hệ
+thống và có quyền xem sản phẩm, xem bài viết, quản lý giỏ hàng và quản lý thông tin cá
+nhân. Thành viên còn có thể xem lịch sử đơn hàng, thêm sản phẩm vào giỏ, quản lý địa chỉ cá
+nhân, bình luận bài viết, đánh giá sản phẩm, đặt hàng và thanh toán.
+Nhân viên bán hàng (Salesperson - Saler): là nhân viên đã được đăng ký tài khoản và
+chịu trách nhiệm bán hàng, theo dõi thông tin đơn hàng và nhập hàng vào kho. Nhân viên bán
+hàng có quyền quản lý đơn hàng, quản lý tin nhắn, quản lý nhà cung cấp và quản lý nhập
+hàng.
+Khách vãng lai (Visitor - Viewer): là người dùng chưa đăng ký hoặc chưa đăng nhập
+vào website. Họ chỉ có quyền xem thông tin sản phẩm, xem bài viết và đăng ký tài khoản mới
+nếu muốn.
+Bảng 3.1 Các tác nhân hệ thống
+STT Tác nhân Mô tả
+1 Admin
+Người có quyền cao nhất trong hệ thống, sở hữu tất cả
+các quyền quản lý như: quản lý người dùng, danh mục,
+tin nhắn, banner, thương hiệu, chủ đề, bài viết, sản phẩm,
+khuyến mãi, loại khuyến mãi, loại vận chuyển, đơn hàng,
+thống kê, nhà cung cấp, tồn kho.
+2 User
+Người dùng đã đăng ký tài khoản, có quyền xem lịch sử
+đơn hàng, quản lý thông tin cá nhân, thêm sản phẩm vào
+giỏ, quản lý địa chỉ, bình luận bài viết, đánh giá sản
+phẩm, đăng ký tài khoản mới, quản lý khuyến mãi, đặt
+hàng và thanh toán, xem danh sách sản phẩm và bài viết.
+3 Viewer
+Người dùng chưa đăng ký hoặc chưa đăng nhập, chỉ có
+quyền xem thông tin sản phẩm, bài viết và đăng ký tài
+khoản.
+4 Sales agent
+Nhân viên bán hàng có tài khoản do admin tạo, đăng
+nhập vào trang quản trị, có quyền quản lý đơn hàng, tin
+nhắn, nhà cung cấp và nhập hàng.
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 19 =====
+11
+3.3. Sơ đồ Usecase
+3.3.1. Usecase tổng quát
+Hình 3.2: Sơ đồ usecase tổng quát
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 20 =====
+12
+3.3.2. Usecase Admin
+Hình 3.3: Usecase của Admin
+Admin (Quản trị viên) là người có quyền cao nhất trong hệ thống, chịu trách nhiệm
+quản lý toàn bộ các hoạt động. Các chức năng chính của Admin bao gồm:
+ Quản lý người dùng: Cho phép Admin thêm, sửa, tìm kiếm, xóa tài khoản người
+dùng, xem thông tin chi tiết của người dùng và xuất dữ liệu ra file Excel.
+ Quản lý sản phẩm: Cho phép Admin thêm, sửa, tìm kiếm, xóa sản phẩm, xem thông
+tin chi tiết về sản phẩm, loại sản phẩm và xuất dữ liệu ra Excel.
+ Quản lý danh mục sản phẩm: Cho phép Admin thêm, sửa, tìm kiếm, xóa các danh
+mục sản phẩm, xem thông tin chi tiết và xuất ra Excel.
+ Quản lý thương hiệu: Cho phép Admin thêm, sửa, tìm kiếm, xóa thương hiệu sản
+phẩm, xem thông tin chi tiết và xuất dữ liệu ra Excel.
+ Quản lý bài viết: Cho phép Admin thêm, sửa, tìm kiếm, xóa các bài viết tin tức, xem
+thông tin chi tiết và xuất ra Excel.
+ Quản lý khuyến mãi: Cho phép Admin thêm, sửa, tìm kiếm, xóa mã khuyến mãi,
+xem thông tin chi tiết và xuất ra Excel.
+ Quản lý loại vận chuyển: Cho phép Admin thêm, sửa, tìm kiếm, xóa các loại vận
+chuyển, xem thông tin chi tiết và xuất ra Excel.
+ Quản lý đơn hàng: Cho phép Admin tìm kiếm, xem chi tiết đơn hàng, cập nhật trạng
+thái đơn hàng và xuất dữ liệu ra Excel.
+ Quản lý chủ đề bài viết: Cho phép Admin thêm, sửa, tìm kiếm, xóa các chủ đề bài
+viết, xem chi tiết và xuất ra Excel.
+ Quản lý banner quảng cáo: Cho phép Admin thêm, sửa, tìm kiếm, xóa các banner
+quảng cáo, xem chi tiết và xuất ra Excel.
+ Quản lý tin nhắn: Cho phép Admin nhắn tin và trao đổi với người dùng đã đăng ký
+tài khoản.
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 21 =====
+13
+ Quản lý nhà cung cấp: Cho phép Admin thêm, sửa, tìm kiếm, xóa nhà cung cấp, xem
+chi tiết thông tin và xuất dữ liệu ra Excel.
+ Quản lý nhập hàng: Cho phép Admin thêm, sửa, tìm kiếm, xóa các đơn nhập hàng,
+xem chi tiết và xuất dữ liệu ra Excel.
+ Quản lý thống kê: Cho phép Admin theo dõi và quản lý các thống kê như:
+o Tổng số đơn hàng, sản phẩm, đánh giá và người dùng.
+o Biểu đồ tỷ lệ trạng thái đơn hàng.
+o Biểu đồ doanh thu theo tháng trong năm.
+o Biểu đồ doanh thu theo ngày trong tháng.
+o Danh sách lợi nhuận theo ngày, tháng, năm.
+3.3.3. Usecase of User
+Hình 3.4: Usecase user
+User (Thành viên) là người dùng đã đăng ký tài khoản trong hệ thống, có quyền truy
+cập và tương tác với các chức năng để mua sắm và quản lý thông tin cá nhân. Các chức năng
+chính của User bao gồm:
+ Quản lý thông tin cá nhân: Cho phép thành viên xem và chỉnh sửa thông tin cá nhân
+chi tiết.
+ Quản lý đơn hàng cá nhân: Cho phép thành viên xem thông tin về các đơn hàng đã
+đặt trong hệ thống và theo dõi trạng thái đơn hàng.
+ Quản lý địa chỉ cá nhân: Cho phép thành viên thêm, sửa hoặc xóa các địa chỉ nhận
+hàng.
+ Quản lý khuyến mãi cá nhân: Cho phép thành viên xem các mã khuyến mãi đã lưu
+trong hệ thống.
+ Thêm sản phẩm vào giỏ hàng: Cho phép thành viên chọn sản phẩm và thêm vào giỏ
+hàng để chuẩn bị thanh toán.
+ Đăng ký tài khoản: Cho phép thành viên tạo tài khoản trên hệ thống để đăng nhập và
+đặt hàng.
+ Đặt hàng và thanh toán: Cho phép thành viên tạo đơn hàng và chọn phương thức
+thanh toán trực tuyến hoặc thanh toán khi nhận hàng (COD).
+ Bình luận và đánh giá: Cho phép thành viên bình luận bài viết và đánh giá sản phẩm.
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 22 =====
+14
+ Xem sản phẩm: Cho phép thành viên xem đầy đủ thông tin về tất cả các sản phẩm có
+trong hệ thống.
+ Xem bài viết tin tức: Cho phép thành viên xem tất cả thông tin về các bài viết tin tức
+liên quan đến thời trang trong hệ thống.
+3.3.4. Use Case của Viewer
+Hình 3.5: Use Case của Viewer
+Viewer (Khách vãng lai) là người dùng chưa đăng ký hoặc chưa đăng nhập vào hệ
+thống. Họ chỉ có quyền truy cập hạn chế, chủ yếu để tham khảo thông tin và tạo tài khoản nếu
+muốn. Các chức năng chính của Viewer bao gồm:
+ Xem sản phẩm: Cho phép khách vãng lai xem đầy đủ thông tin về tất cả các sản
+phẩm có trong hệ thống.
+ Xem bài viết tin tức: Cho phép khách vãng lai xem tất cả thông tin về các bài viết tin
+tức liên quan đến thời trang trong hệ thống.
+ Đăng ký tài khoản: Cho phép khách vãng lai tạo tài khoản trên hệ thống để đăng
+nhập, từ đó có thể đặt hàng và sử dụng các chức năng dành cho thành viên.
+2.3.5. Use Case của Salesperson
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 23 =====
+15
+Hình 3.6: Use Case của Salesperson
+Salesperson (Nhân viên bán hàng) là nhân viên đã được tạo tài khoản bởi Admin và có
+quyền truy cập vào trang quản trị để thực hiện các công việc liên quan đến bán hàng và quản
+lý hàng hóa. Các chức năng chính của Salesperson bao gồm:
+ Đăng nhập tài khoản: Cho phép nhân viên bán hàng đăng nhập vào trang quản trị
+(Admin page) để thực hiện các nhiệm vụ được phân quyền.
+ Quản lý đơn hàng: Cho phép nhân viên tìm kiếm, xem chi tiết thông tin các đơn
+hàng, cập nhật trạng thái đơn hàng và xuất dữ liệu ra Excel.
+ Quản lý nhà cung cấp: Cho phép nhân viên thêm, sửa, tìm kiếm, xóa nhà cung cấp,
+xem thông tin chi tiết và xuất dữ liệu ra Excel.
+ Quản lý nhập hàng: Cho phép nhân viên thêm, sửa, tìm kiếm, xóa các đơn nhập
+hàng, xem chi tiết thông tin và xuất dữ liệu ra Excel.
+ Quản lý tin nhắn: Cho phép nhân viên gửi tin nhắn và trao đổi với người dùng đã
+đăng  ký  tà
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 24 =====
+16
+3.3.6. Use Case diagram theo chi tiết từng tác nhân
+Hình 3.7 – Use Case của tác nhân Admin
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 25 =====
+17
+Hình 3.8 – Use Case của tác nhân Member (Thành viên)
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 26 =====
+18
+Hình 3.9 – Use Case của tác nhân Viewer (Khách vãng lai)
+Hình 3.10 – Use Case của tác nhân Salesperson (Nhân viên bán hàng)
+3.4. Sơ đồ hoạt động (Activity Diagram)
+3.4.1. Sơ đồ hoạt động của Admin
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 27 =====
+19
+Hình 3.11 – Sơ đồ hoạt động đăng nhập của Admin
+Hình 3.12 – Sơ đồ hoạt động quản lý người dùng của Admin
+Hình 3.13 – Sơ đồ hoạt động quản lý đơn hàng của Admin
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 28 =====
+20
+Hình 3.14 – Sơ đồ hoạt động quản lý nhập hàng của Admin
+3.4.2. Sơ đồ hoạt động của User (Thành viên)
+Hình 3.15 – Sơ đồ hoạt động quản lý thông tin cá nhân của thành viên
+Hình 3.16 – Sơ đồ hoạt động quản lý đơn hàng cá nhân
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 29 =====
+21
+Hình 3.17 – Sơ đồ hoạt động thêm sản phẩm vào giỏ hàng
+Hình 3.18 – Sơ đồ hoạt động quản lý khuyến mãi cá nhân
+3.4.3. Sơ đồ hoạt động của Viewer (Khách vãng lai)
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 30 =====
+22
+Hình 3.19 – Sơ đồ hoạt động đăng ký tài khoản của khách vãng lai
+Hình 3.20 – Sơ đồ hoạt động xem thông tin sản phẩm của khách vãng lai
+Hình 3.21 – Sơ đồ hoạt động xem bài viết tin tức của khách vãng lai
+3.4.4. Sơ đồ hoạt động của Salesperson (Nhân viên bán hàng)
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 31 =====
+23
+Hình 3.22 – Sơ đồ hoạt động quản lý tin nhắn
+Hình 3.23 – Sơ đồ hoạt động quản lý nhập hàng
+Hình 3.24 – Sơ đồ hoạt động quản lý đơn hàng
+3.5. Sơ đồ thuật toán
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 32 =====
+24
+3.5.1. Sơ đồ thuật toán đăng nhập
+Hình 3.25 – Sơ đồ luồng đăng nhập
+3.5.2. Sơ đồ thuật toán xóa dữ liệu
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 33 =====
+25
+Hình 3.26 – Sơ đồ luồng xóa dữ liệu
+3.5.3. Sơ đồ thuật toán cập nhật dữ liệu
+Hình 3.27 – Sơ đồ luồng cập nhật dữ liệu
+3.5.4. Sơ đồ thuật toán thêm dữ liệu
+Hình 3.28 – Sơ đồ luồng thêm dữ liệu
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 34 =====
+26
+3.5.5. Sơ đồ thuật toán giỏ hàng
+Hình 3.29 – Sơ đồ luồng thêm sản phẩm vào giỏ hàng
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 35 =====
+27
+3.6. Thiết kế cơ sở dữ liệu
+3.6.1. Sơ đồ cơ sở dữ liệu (Database Schema)
+Hình 3.30 – Sơ đồ cơ sở dữ liệu
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 36 =====
+28
+CHƯƠNG 4. BẢO MẬT VÀ HARDENING HỆ THỐNG DOCKER
+4.1 Tổng quan về bảo mật trong môi trường container
+Việc triển khai hệ thống bằng Docker mang lại nhiều lợi ích như tính nhất quán môi
+trường, khả năng mở rộng và dễ dàng triển khai. Tuy nhiên, môi trường container cũng tiềm
+ẩn nhiều nguy cơ bảo mật, đặc biệt khi các thông tin nhạy cảm như mật khẩu, khóa truy cập
+hoặc cấu hình hệ thống được lưu trữ trực tiếp trong mã nguồn hoặc file cấu hình.
+Do đó, trong đề tài  web bán đồ thời trang, các biện pháp hardening được áp dụng
+nhằm đảm bảo hệ thống an toàn ở mức container. Các kỹ thuật chính bao gồm sử dụng
+Docker Secrets để quản lý thông tin nhạy cảm, giảm đặc quyền của container, cô lập mạng nội
+bộ và xây dựng Docker image theo mô hình multi-stage build nhằm giảm bề mặt tấn công cho
+hệ thống.
+4.2 Sử dụng Docker Secrets để bảo vệ thông tin nhạy cảm
+Docker Secrets là cơ chế quản lý các thông tin nhạy cảm như mật khẩu, token hay
+access key dưới dạng file, giúp hạn chế tối đa nguy cơ lộ thông tin trong mã nguồn hoặc
+Dockerfile. Trong hệ thống web bán đồ thời trang, toàn bộ các thông tin quan trọng như tài
+khoản kết nối MongoDB, mật khẩu Redis, access key và secret key của MinIO đều được tách
+khỏi file môi trường và quản lý thông qua Docker Secrets.
+Các container khi khởi động chỉ được cấp quyền đọc các secrets mà chúng thực sự cần
+sử dụng. Cách tiếp cận này đảm bảo rằng ngay cả khi một container bị tấn công, kẻ xấu cũng
+không thể dễ dàng truy cập toàn bộ thông tin nhạy cảm của hệ thống. Việc sử dụng Docker
+Secrets giúp nâng cao mức độ bảo mật đáng kể so với phương pháp lưu trữ thông tin trong
+file .env.
+4.3 Giảm quyền container bằng cap_drop và no-new-privileges
+Một trong những nguyên tắc quan trọng trong bảo mật container là nguyên tắc  giảm
+thiểu đặc quyền (least privilege). Việc giảm quyền giúp hạn chế khả năng kẻ tấn công lợi
+dụng container để leo thang đặc quyền và tác động đến hệ thống bên ngoài.
+Trong file docker-compose.yml, hệ thống đã áp dụng các biện pháp sau:
+ cap_drop: ALL nhằm  loại  bỏ  toàn  bộ  capabilities  không  cần  thiết,  tránh  việc
+container thực hiện các thao tác nguy hiểm ở mức hệ điều hành.
+ security_opt: no-new-privileges:true đảm bảo container không thể được cấp
+thêm quyền mới ngay cả khi bị khai thác lỗ hổng hoặc chèn mã độc.
+Những biện pháp này giúp tăng cường khả năng cô lập container và ngăn chặn các cuộc
+tấn công leo thang đặc quyền trong môi trường Docker.
+4.4 Cô lập mạng container bằng Docker Network
+Hệ thống sử dụng một mạng nội bộ riêng (mynetwork) để các container giao tiếp với
+nhau. Frontend và backend chỉ mở các cổng cần thiết ra bên ngoài, trong khi các dịch vụ nhạy
+cảm như MongoDB, Redis và MinIO chỉ được phép giao tiếp nội bộ trong mạng Docker.
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 37 =====
+29
+Cách tổ chức mạng này giúp giảm đáng kể nguy cơ bị tấn công từ bên ngoài, đặc biệt là
+với Redis – một dịch vụ không được thiết kế để phơi bày trực tiếp ra Internet. Việc cô lập
+mạng đảm bảo chỉ các container được phép mới có thể kết nối với nhau, từ đó thu hẹp bề mặt
+tấn công của hệ thống web bán đồ thời trang.
+4.5 Bảo mật backend bằng xác thực JWT và middleware
+Bên cạnh bảo mật ở mức container, backend của hệ thống cũng được tăng cường bảo
+mật thông qua cơ chế xác thực JWT (JSON Web Token). Tất cả các API nhạy cảm đều được
+bảo vệ bởi middleware, yêu cầu người dùng phải cung cấp token hợp lệ trước khi truy cập.
+Đối với các API dành cho quản trị viên, hệ thống thực hiện kiểm tra quyền admin nhằm
+đảm bảo chỉ những tài khoản được phân quyền mới có thể truy cập vào các chức năng quản lý
+sản phẩm, khách hàng và đơn hàng. Ngoài ra, hệ thống sử dụng Redis để lưu trữ danh sách
+token đã bị thu hồi (blacklist), giúp đảm bảo token sau khi đăng xuất không thể bị sử dụng lại,
+từ đó giảm nguy cơ tấn công bằng token cũ.
+4.6 Hardening Docker Image bằng Multi-stage Build
+Các Dockerfile của hệ thống, đặc biệt là frontend và backend, được xây dựng theo mô
+hình multi-stage build. Mô hình này cho phép tách riêng giai đoạn build và giai đoạn chạy
+thực tế, từ đó loại bỏ các công cụ không cần thiết khỏi image cuối cùng.
+Việc giảm kích thước Docker image không chỉ giúp tối ưu tài nguyên mà còn góp phần
+nâng cao bảo mật, do kẻ tấn công sẽ có ít công cụ hơn để khai thác khi xâm nhập vào
+container. Đây là một trong những kỹ thuật hardening quan trọng được áp dụng trong hệ
+thống web bán đồ thời trang.
+4.7 Tổng kết chương
+Chương này đã trình bày các giải pháp bảo mật và hardening được áp dụng cho hệ
+thống web bán đồ thời trang, bao gồm bảo mật container và bảo mật backend. Việc sử dụng
+Docker Secrets, giảm đặc quyền container, cô lập mạng nội bộ và áp dụng xác thực JWT đã
+góp phần xây dựng một môi trường triển khai an toàn và đáng tin cậy.
+Những kỹ thuật được trình bày trong chương này là các biện pháp bảo mật thiết yếu đối
+với các hệ thống web hiện đại khi triển khai bằng Docker, đồng thời phù hợp với yêu cầu thực
+tiễn và mục tiêu học thuật của đề tài.
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 38 =====
+30
+CHƯƠNG 5: KẾT QUẢ THỰC HIỆN VÀ ĐÁNH GIÁ
+5.1 Kết quả triển khai hệ thống
+Hệ thống  web bán đồ thời trang đã được triển khai thành công trong môi trường
+Docker, bao gồm các thành phần frontend, backend, MongoDB, Redis và MinIO. Tất cả các
+container hoạt động ổn định, giao tiếp với nhau thông qua mạng nội bộ và truy xuất dữ liệu
+một cách mượt mà. Frontend được build bằng Vite và triển khai trên Nginx, giúp cải thiện
+đáng kể tốc độ tải trang. Backend hoạt động ổn định trên nền tảng Node.js, đảm nhận vai trò
+xử lý logic nghiệp vụ và tương tác với các dịch vụ khác trong hệ thống.
+Người dùng có thể thực hiện các chức năng như đăng ký, đăng nhập, xem danh sách sản
+phẩm thời trang, thêm sản phẩm vào giỏ hàng và tiến hành đặt hàng. Quản trị viên có thể truy
+cập vào trang quản trị để quản lý sản phẩm, khách hàng và đơn hàng. Dịch vụ MinIO được sử
+dụng để lưu trữ hình ảnh sản phẩm hoạt động chính xác, đảm bảo việc tải lên và truy xuất
+hình ảnh diễn ra nhanh chóng và ổn định.
+5.2 Đánh giá hiệu năng hệ thống
+Trong quá trình kiểm thử, hệ thống web bán đồ thời trang xử lý các yêu cầu cơ bản
+một cách nhanh chóng với thời gian phản hồi thấp. Việc sử dụng Redis cache giúp giảm đáng
+kể thời gian truy xuất dữ liệu sản phẩm, đặc biệt trong các trường hợp tải danh sách sản phẩm
+với số lượng lớn. Bên cạnh đó, việc container hóa toàn bộ hệ thống giúp quá trình khởi động,
+dừng và tái triển khai diễn ra nhanh hơn so với mô hình triển khai truyền thống.
+Tuy nhiên, do hệ thống hiện tại được triển khai trong môi trường local nên chưa được
+kiểm thử trong điều kiện tải lớn hoặc với số lượng người dùng truy cập đồng thời cao. Trong
+môi trường triển khai thực tế, hệ thống cần được bổ sung cơ chế cân bằng tải và tối ưu hiệu
+năng backend để đáp ứng tốt hơn nhu cầu sử dụng.
+5.3 Đánh giá mức độ bảo mật
+Các biện pháp bảo mật được áp dụng trong hệ thống mang lại hiệu quả tích cực. Việc sử
+dụng  Docker  Secrets  giúp  bảo  vệ  các  thông  tin  nhạy  cảm,  trong  khi  các  thiết  lập  như
+cap_drop và no-new-privileges đảm bảo container hoạt động với quyền tối thiểu cần thiết.
+Cơ chế xác thực JWT giúp kiểm soát quyền truy cập vào các API một cách hiệu quả, đồng
+thời hạn chế nguy cơ giả mạo danh tính người dùng.
+Nhìn chung, hệ thống web bán đồ thời trang đáp ứng tốt các yêu cầu bảo mật ở mức
+triển khai nội bộ. Tuy nhiên, hệ thống hiện chưa áp dụng HTTPS trong môi trường local và
+chưa triển khai các biện pháp bảo mật nâng cao như quét lỗ hổng Docker image hoặc phân
+tích log để phát hiện hành vi bất thường. Đây là những hướng cần được xem xét khi triển khai
+hệ thống trong môi trường thực tế.
+5.4 Hạn chế của hệ thống
+Mặc dù đạt được các mục tiêu đề ra, hệ thống vẫn còn một số hạn chế. Cụ thể, hệ thống
+chưa tích hợp chức năng thanh toán trực tuyến, chưa được triển khai trên môi trường cloud và
+chưa có cơ chế giám sát container theo thời gian thực. Việc tối ưu hiệu năng mới chỉ dừng lại
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 39 =====
+31
+ở mức triển khai local, chưa được kiểm thử với số lượng người dùng lớn. Ngoài ra, giao diện
+quản trị còn đơn giản và chưa hỗ trợ đầy đủ các chức năng phân tích dữ liệu nâng cao.
+5.5 Định hướng phát triển
+Trong tương lai, hệ thống web bán đồ thời trang có thể được triển khai trên các nền
+tảng cloud như AWS hoặc Google Cloud Platform, đồng thời sử dụng Kubernetes thay cho
+Docker Compose để tăng khả năng mở rộng và quản lý hệ thống hiệu quả hơn. Bên cạnh đó,
+hệ thống có thể tích hợp các cổng thanh toán trực tuyến, cải thiện giao diện quản trị và bổ
+sung các biểu đồ thống kê, phân tích dữ liệu thông minh.
+Ngoài ra, các biện pháp bảo mật nâng cao như triển khai HTTPS, SSL termination, tích
+hợp CI/CD kèm theo các công cụ quét bảo mật (security scanning) cũng là những hướng phát
+triển quan trọng nhằm nâng cao độ an toàn cho hệ thống trong môi trường thực tế.
+5.6 Tổng kết chương
+Chương này đã trình bày các kết quả đạt được sau khi triển khai hệ thống web bán đồ
+thời trang, đồng thời đánh giá hiệu năng, mức độ bảo mật và chỉ ra những hạn chế còn tồn
+tại. Các kết quả cho thấy hệ thống đã đáp ứng tốt các mục tiêu đề ra, hoạt động ổn định trong
+môi trường Docker và có tiềm năng phát triển, mở rộng trong tương lai.
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 40 =====
+32
+KẾT LUẬN
+Trong quá trình thực hiện đề tài “Xây dựng hệ thống website bán hàng và triển khai
+bảo mật ở mức container”, em đã có cơ hội vận dụng tổng hợp các kiến thức đã học về lập
+trình web, quản lý cơ sở dữ liệu, công nghệ Docker và các cơ chế bảo mật hiện đại. Hệ thống
+được xây dựng tương đối hoàn chỉnh với đầy đủ các chức năng cơ bản của một website
+thương mại điện tử, đồng thời được đóng gói, triển khai và bảo vệ thông qua nhiều lớp kiểm
+soát như hardening Dockerfile, cấu hình bảo mật Docker Compose, quản lý thông tin nhạy
+cảm bằng Docker Secrets, phân quyền tài nguyên và cô lập container.
+Kết quả đạt được cho thấy việc áp dụng công nghệ container trong triển khai ứng dụng
+không chỉ giúp hệ thống dễ dàng mở rộng, thuận tiện di chuyển giữa các môi trường mà còn
+đảm bảo tính nhất quán, độ ổn định và mức độ an toàn cao hơn so với phương pháp triển khai
+truyền thống. Bên cạnh đó, quá trình nghiên cứu và áp dụng các kỹ thuật bảo mật container đã
+giúp em hiểu rõ hơn về những rủi ro tiềm ẩn trong quá trình triển khai hệ thống, cũng như các
+biện pháp giảm thiểu tấn công và nâng cao khả năng phòng vệ trong môi trường thực tế.
+Tuy nhiên, đề tài vẫn còn một số hạn chế nhất định như chưa tích hợp chức năng thanh
+toán trực tuyến, chưa triển khai hệ thống trên môi trường cloud thực tế và các giải pháp bảo
+mật mới dừng lại ở mức cơ bản. Những kỹ thuật nâng cao như giám sát container theo thời
+gian thực, phân tích log, tích hợp CI/CD kèm theo các công cụ quét bảo mật tự động vẫn chưa
+được áp dụng. Đây là những hướng phát triển tiềm năng có thể tiếp tục nghiên cứu và triển
+khai trong thời gian tới.
+Tổng kết lại, đề tài đã giúp em củng cố kiến thức chuyên môn, nâng cao tư duy hệ
+thống, khả năng phân tích vấn đề và kỹ năng triển khai ứng dụng trong môi trường thực tế.
+Đặc biệt, những kiến thức và kinh nghiệm thu được về bảo mật container là nền tảng quan
+trọng để em tiếp tục học tập, nghiên cứu và phát triển trong lĩnh vực công nghệ thông tin
+trong tương lai.
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 41 =====
+33
+TÀI LIỆU THAM KHẢO
+[1] Nguyễn Hữu Hưng (2021), Giáo trình Phát triển ứng dụng Web, Nhà xuất bản Đại
+học Quốc gia Hà Nội.
+[2] Trần Minh Quang (2022), An toàn và bảo mật thông tin trong hệ thống Web, Nhà
+xuất bản Khoa học và Kỹ thuật.
+[3] FPT Software Academy (2023),  Tổng quan Docker và triển khai ứng dụng Web
+bằng Docker, tài liệu đào tạo nội bộ, FPT.
+[4] Viblo Asia (2022), Docker là gì? Container và ứng dụng trong triển khai hệ thống
+Web, Viblo.vn.
+[5] Viblo Asia (2023),  Bảo mật Docker: Docker Secrets, phân quyền container và
+hardening image, Viblo.vn.
+[6] Nguyễn Đức Dũng (2021), JWT là gì? Ứng dụng JWT trong xác thực và bảo mật
+API, HowKteam.com.
+[7] Lê Thanh Sơn (2022), Redis và ứng dụng trong hệ thống Web, Nhà xuất bản Thông
+tin và Truyền thông.
+[8] VnExpress Khoa học – Công nghệ (2023), Các rủi ro bảo mật phổ biến trong ứng
+dụng Web và cách phòng tránh, VnExpress.net.
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682

@@ -1,0 +1,608 @@
+
+===== 1 =====
+Bảo mật Container
+Nhập môn An toàn và bảo mật thông tin (Đại học Điện lực)
+Scan to open on Studeersnel
+Studocu is not sponsored or endorsed by any college or university
+Bảo mật Container
+Nhập môn An toàn và bảo mật thông tin (Đại học Điện lực)
+Scan to open on Studeersnel
+Studocu is not sponsored or endorsed by any college or university
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+lOMoARcPSD|35192682
+
+===== 2 =====
+BỘ CÔNG THƯƠNG
+TRƯỜNG ĐẠI HỌC ĐIỆN LỰC
+KHOA CÔNG NGHỆ THÔNG TIN
+BÁO CÁO CHUYÊN ĐỀ HỌC PHẦN MÔN
+ HỌC PHÁT TRIỂN PHẦN MỀM WEB AN TOÀN
+BẢO MẬT CONTAINER WEB
+(DOCKER/KUBERNETETS) – DEMO
+HARDENING IMAGE VÀ SECRET
+MANAGEMENT.
+Hà Nội, tháng 2 năm 2025
+Giảng viên hướng dẫn : ThS. CẤN ĐỨC ĐIỆP
+Sinh viên thực hiện : NGUYỄN MINH HIẾU
+PHAN ĐÌNH ANH DƯƠNG
+NGUYỄN THẾ HIỂN
+Ngành : CÔNG NGHỆ THÔNG TIN
+Chuyên ngành : CÔNG NGHỆ PHẦN MỀM
+Lớp học phần : D17CNPM3
+Khóa : 2022-2027
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 3 =====
+PHIẾU CHẤM ĐIỂM
+STT Họ tên sinh viên Nội dung thực hiện Điểm Chữ ký
+1 Nguyễn Minh Hiếu
+22810310184
+  
+2 Phan Đình Anh Dương
+22810310173
+  
+3 Nguyễn Thế Hiển
+22810310187
+ 
+Họ tên giảng viên Chữ ký Ghi chú
+Giảng viên 1
+  
+Giảng viên 2
+  
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 4 =====
+LỜI CẢM ƠN  
+Trước tiên, chúng em xin gửi lời cảm ơn chân thành và sâu sắc nhất đến giảng
+viên hướng dẫn, Thầy Điệp, người đã tận tình chỉ dạy, định hướng và góp ý để chúng
+em có thể hoàn thành đề tài này một cách tốt nhất. Môn học Phát triển Phần mềm Web
+An toàn là một môn học mang tính thực tiễn cao, và những lời hướng dẫn quý báu của
+thầy đã giúp chúng em hiểu sâu hơn về tầm quan trọng của an toàn bảo mật trong phát
+triển ứng dụng web, đặc biệt là nền tảng ảo Docker và hệ thống mã nguồn mở
+Kubernets. Sự hướng dẫn của thầy không chỉ giúp chúng em về mặt kỹ thuật mà còn
+cả về tư duy logic, cách tiếp cận và giải quyết một vấn đề bảo mật phức tạp trong thực
+tế.
+Bên cạnh đó, chúng em cũng xin bày tỏ lòng biết ơn đến các thầy cô trong Khoa
+Công nghệ Thông tin, Trường Đại học Điện lực, những người đã cung cấp nền tảng
+kiến thức quan trọng trong suốt quá trình học tập, giúp chúng em có đủ hành trang để
+thực hiện đề tài này .
+Cuối cùng, chúng em xin cảm ơn các thành viên trong nhóm đã nỗ lực hết mình,
+đoàn kết, hỗ trợ lẫn nhau trong suốt quá trình nghiên cứu, phân tích, thiết kế và triển
+khai kỹ thuật cho đề tài.
+Mặc dù đã nỗ lực hết mình, nhưng do giới hạn về thời gian và kiến thức, chắc
+chắn đề tài vẫn còn nhiều thiếu sót. Chúng em rất mong nhận được sự góp ý từ thầy cô
+và mọi người để có thể cải thiện và phát triển hệ thống hoàn thiện hơn trong tương lai.
+Xin chân thành cảm ơn!
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 5 =====
+MỤC LỤC
+DANH MỤC KÝ HIỆU VIẾT TẮT
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 6 =====
+DANH MỤC HÌNH ẢNH
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 7 =====
+LỜI MỞ ĐẦU
+Trong thời đại công nghệ 4.0, mô hình phát triển và triển khai ứng dụng bằng
+container đã trở thành xu hướng chủ đạo nhờ khả năng tự động hóa, tính linh hoạt và
+hiệu quả trong vận hành. Các nền tảng như Docker và Kubernetes đang được sử dụng
+rộng rãi trong nhiều doanh nghiệp nhằm tối ưu hóa việc đóng gói, triển khai và mở
+rộng hệ thống. Tuy nhiên, song song với sự phổ biến đó, vấn đề an toàn thông tin trong
+môi trường container hóa trở thành thách thức cấp thiết. Việc cấu hình sai, hình ảnh
+container không an toàn, lộ lọt thông tin mật (secrets) hay lỗi trong quy trình triển khai
+có thể dẫn đến rủi ro nghiêm trọng đối với toàn bộ hệ thống.
+Xuất phát từ nhu cầu đảm bảo tính an toàn – ổn định trong các ứng dụng web
+hiện  đại,  nhóm  chúng  em  thực  hiện  đề  tài  “Bảo  mật  container  web
+(Docker/Kubernetes) – Demo hardening image và secret management”. Mục tiêu
+của đề tài là nghiên cứu các nguyên tắc bảo mật trong môi trường container, từ đó áp
+dụng vào thực tế thông qua việc tối ưu và “cứng hóa” (hardening) image Docker, đồng
+thời triển khai cơ chế quản lý secret an toàn trong Kubernetes.
+Báo cáo sẽ trình bày các khái niệm nền tảng về bảo mật container, phân tích
+những rủi ro phổ biến, giới thiệu các thực hành tốt (best practices) và mô hình bảo mật
+theo chuẩn công nghiệp. Tiếp theo, nhóm tiến hành xây dựng mô hình demo minh họa
+quá  trình  hardening  một  Docker  image  và  triển  khai  secret  management  trong
+Kubernetes một cách thực tế và có hệ thống.
+Nhóm hy vọng rằng đề tài sẽ mang lại cái nhìn toàn diện về bảo mật container,
+đồng thời giúp các lập trình viên và quản trị hệ thống có thêm công cụ và giải pháp
+hiệu quả nhằm nâng cao mức độ an toàn cho các ứng dụng web trong môi trường triển
+khai hiện đại.
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 8 =====
+CHƯƠNG 1: TỔNG QUAN LÝ THUYẾT VỀ CONTAINER,
+DOCKER VÀ KUBERNETES
+1. Container
+1.1. Khái niệm
+Container là giải pháp để giải quyết vấn đề làm sao để chuyển giao phần mềm
+một cách đáng tin cậy giữa các môi trường máy tính khác nhau. Chẳng hạn như giữa
+máy tính của lập trình viên với máy của tester, giữa môi trường staging (hay còn gọi là
+môi trường tiền thực tế) với môi trường thực tế hay thậm chí giữa máy chủ riêng đặt
+tại trung tâm dữ liệu với máy ảo trên Cloud. 
+Container giải quyết vấn đề trên bằng cách tạo ra một môi trường bị cô lập chứa
+mọi thứ mà phần mềm cần để có thể chạy được bao gồm mã nguồn, các thư viện
+runtime, các thư viện hệ thống, các công cụ hệ thống mà không bị các yếu tố liên quan
+đến môi trường hệ thống làm ảnh hưởng tới cũng như không làm ảnh hưởng tới các
+phần còn lại của hệ thống.
+1.2. Đặc điểm kỹ thuật
+Mô hình kiến trúc của container bao gồm các thành phần chính là Server (máy
+chủ vật lí hoặc máy ảo) , host OS ( hệ điều hành cài đặt trên server) và các container.
+Mỗi một ứng dụng (App A và App B) sẽ có những sự phụ thuộc riêng của nó bao gồm
+cả về phần mềm lẫn cả phần cứng. Các ứng dụng này sẽ được Container Engine, một
+công cụ ảo hóa tinh gọn, được cài đặt trên host OS, nó sẽ cô lập sự phụ thuộc của các
+ứng dụng khác nhau bằng cách đóng gói chúng thành các container. Các tiến trình
+trong 1 container bị cô lập với các tiến trình của các container khác trong cùng hệ
+thống, tuy nhiên tất cả các container này đều chia sẻ kernel của host OS.
+Với mô hình trên, sự phụ thuộc của ứng dụng vào tầng OS cũng như cơ sở hạ
+tầng được loại bỏ giúp việc triển khai phương pháp “ deploy anywhere “ của container
+được hiệu quả hơn. Thêm vào đó, do chia sẻ host OS nên container có thể được tạo
+gần như một cách tức thì, giúp việc scale-up và scale-down theo nhu cầu được thực
+hiện một cách nhanh chóng.
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 9 =====
+Hình 1.1. Mô hình kiến trúc container
+1.3. Ưu và nhược điểm
+Ưu điểm:
+ Có kích thước nhỏ và nhẹ: Các container chia sẻ kernel của máy chủ lưu
+trữ, chúng chỉ chứa các thành phần thực sự cần thiết với hệ điều hành và
+thư viện. Đồng thời các container thường cũng chỉ giới hạn ở một chức
+năng duy nhất, nên có kích thước rất nhỏ. Nhờ vậy, việc xây dựng, triển
+khai cực kỳ nhanh chóng.
+ Triển khai nhanh: Do kích thước nhỏ, các container có thể chỉ cần vài giây
+để khởi động, thậm chí là ít hơn, nên rất thích hợp cho các ứng dụng cần
+được đẩy lên và xuống liên tục, chẳng hạn như các ứng dụng “serverless”.
+ Đảm bảo tính nhất quán: Giải pháp đóng gói ứng dụng bao gồm source
+code và các library, framework,... một lần duy nhất và đem chạy ở bất kỳ
+đâu.
+Nhược điểm: 
+ Có thể yêu cầu kết nối mạng phức tạp: Thường thường các chức năng sẽ
+được chia thành nhiều container và cần phải giao tiếp với nhau. Việc số
+lượng rất nhiều các container phải giao tiếp với nhau có thể phức tạp. Một
+số hệ thống điều phối như Kubernetes có các multi-container pods giúp
+việc trao đổi dễ dàng hơn một chút, nhưng được cho là vẫn phức tạp hơn
+so với sử dụng máy ảo. Thực tế thì mô hình mạng L3 trong Kubernetes
+đơn giản hơn nhiều so với mô hình L2 trong hạ tầng máy ảo OpenStack.
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 10 =====
+Vì vậy, vấn đề nằm ở chỗ cần xác định được việc giao tiếp xảy ra giữa các
+chức năng hay giữa các máy ảo.
+ Bảo mật kém: Container vẫn là một công nghệ tương đối non trẻ và chưa
+đạt được mức độ bảo mật như VM, vậy nên nếu yêu cầu bảo mật cao là tối
+quan trọng thì đây là 1 trong những yếu tố cần cân nhắc có nên hay không
+sử dụng container.
+ Cần nhiều thao tác so với máy ảo: Nếu sử dụng container, bạn sẽ phân
+tách ứng dụng thành các dịch vụ thành phần khác nhau, mặc dù việc này
+có ích lợi nhưng lại không cần thiết khi sử dụng VM.
+2. Docker
+2.1. Khái niệm
+Docker là một phần mềm tự động hóa công việc triển khai ứng dụng đóng gói
+trong các container. Chúng ta cần phải hiểu rằng Docker không “ tạo “ ra container, mà
+nó là một nền tảng mà thông qua nó việc tương tác với máy ảo container ( khởi tạo,
+xóa bỏ, quản lí, …) trở nên dễ dàng và thân thiện hơn rất nhiều.
+Các containers cho phép lập trình viên đóng gói một ứng dụng với tất cả các
+phần cần thiết, chẳng hạn như thư viện và các phụ thuộc khác, và gói tất cả ra dưới
+dạng một package.
+Hình 1.2. Mô hình tổng quan về Docker
+Các khái niệm thường được sử dụng trong ảo hóa “container”:
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 11 =====
+ Images: là một bản mẫu (blueprint) của máy ảo container, Images tương 
+tự như file ISO mà chúng ta hay bắt gặp khi cài hệ điều hành, nó chứa 
+toàn bộ thông tin cũng như ứng dụng mà chúng ta triển khai trong đấy.
+ Container: là phiên bản thực thi sinh ra từ file image, việc tạo ra 
+container từ file image cũng tương tự như việc chúng ta sử dụng file ISO 
+để cài ra hệ điều hành để sử dụng.
+ Docker Hub: là kho chứa các Images đã được xây dựng sẵn tại địa chủ 
+dockerhub.io, DockerHub tương tự như AppStore trong IOS hay 
+PlayStore trong IOS hay PlayStore trong Android vậy, chúng ta có thể vào
+đấy, tìm kiếm Image chứa ứng dụng thích hợp, tải xuống rồi dung nó để 
+tạo ra container.
+ Docker Engine: là thành phần chính của Docker, như một công cụ để 
+đóng gói ứng dụng.
+ Docker Client: là một công cụ giúp người dùng giao tiếp với Docker 
+host.
+ Docker Daemon: lắng nghe các yêu cầu từ Docker Client để quản lí các 
+đối tượng như Container, Image, Network và Volumes thông qua REST 
+API. Các Docker Daemon cũng giao tiếp với nhau để quản lí các Docker 
+Service.
+ Dockerfile: là một tập tin bao gồm các chỉ dẫn để build một image.
+ Volumes: là phần dữ liệu được tạo ra khi container được khởi tạo.
+2.2. Lợi ích của sử dụng Docker
+Tính dễ ứng dụng: Docker rất dễ cho mọi người sử dụng từ lập trình viên, sys 
+admin… nó tận dụng lợi thế của container để build, test nhanh chóng. Có thể đóng gói 
+ứng dụng trên laptop của họ và chạy trên public cloud, private cloud… Câu thần chú là
+“Build once, run anywhere”. 
+Tốc độ: Docker container rất nhẹ và nhanh, chúng ta có thể tạo và chạy docker 
+container trong vài giây.
+Môi trường chạy và khả năng mở rộng: Ta có thể chia nhỏ những chức năng 
+của ứng dụng thành các container riêng lẻ. Ví dụng Database chạy trên một container 
+và Redis cache có thể chạy trên một container khác trong khi ứng dụng Node.js lại 
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 12 =====
+chạy trên một cái khác nữa. Với Docker, rất dễ để liên kết các container với nhau để 
+tạo thành một ứng dụng, làm cho nó dễ dàng scale, update các thành phần độc lập với 
+nhau.
+2.3. Khi nào thì nên sử dụng Docker
+Chúng ta nên sử dụng Docker khi: 
+ Triển khai kiến trúc Microservices. 
+ Khi xây dựng ứng dụng và cần scale một cách linh hoạt. 
+ Khi muốn không tốn khá nhiều thời gian để config máy local và server
+cùng một môi trường để chạy được ứng dụng. Chỉ cần build 1 lần chạy ở
+nhiều nơi mà thôi.
+ Sản phẩm cần một cách tiếp cận mới về xây dựng, đẩy lên server, thực thi
+ứng dụng một cách nhanh chóng dễ dàng.
+3. Kubernetes
+3.1. Khái niệm
+Kubernetes hay còn gọi là k8s, là một nền tảng mã nguồn mở tự động hóa việc
+quản lý, scaling và triển khai ứng dụng dưới dạng container. Nó loại bỏ rất nhiều quy
+trình thủ công liên quan đến việc triển khai và mở rộng các containerized applications. 
+Kubernetes orchestration cho phép chúng ta xây dựng các dịch vụ ứng dụng mở
+rộng nhiều containers. Nó lên lịch các containers đó trên một cụm, mở rộng các
+containers và quản lí tình trạng của các containers theo thời gian. Các ứng dụng
+production thực tế mở rộng nhiều containers. Các containers đó phải được triển khai
+trên nhiều server hosts. Kubernetes cung cấp khả năng phối hợp và quản lí cần thiết để
+triển khai các containers theo quy mô cho các workloads đó.
+Kubernetes ban đầu được phát triển và thiết kế bởi các kĩ sư tại Google, đây cũng
+là công nghệ đằng sau các dịch vụ đám mây của Google. Google đã và đang tạo ra hơn
+2 tỉ container deployments mỗi tuần và tất cả đều được hỗ trợ bởi nền tảng nội bộ.
+3.2. Lợi tích của việc sử dụng Kubernetes
+Kubernetes cung cấp:
+ Service  discovery  và  cân  bằng  tải: Kurbernetes  có  thể  expose  một
+container sử dụng DNS hoặc địa chỉ IP của riêng nó. Nếu lượng traffic
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 13 =====
+truy cập đến một container cao, Kubernetes có thể cân bằng tải và phân
+phối lưu lượng mang (network traffic ) để việc triển khai được ổn định.
+ Điều phối bộ nhớ: Kubernets cho phép ta tự động mount một hệ thống
+lưu trữ mà bạn chọn, như local storage, public cloud provide, v.v.
+ Tự động rollout và rollbacks: Chúng ta có thể mô tả trạng thái mong
+muốn cho các containere được triển khai dùng Kubernetes và nó có thể
+thay đổi trạng thái thực tế sang trạng thái mong muốn với tần suất được
+kiểm soát. Ví dụ, bạn có thể tự động hóa Kubernetes để tạo mới các
+container echo việc triển khai của bạn, xóa các container hiện có và áp
+dụng tất cả các resoủce của chúng vào containere mới.
+ Đóng gói tự động: Chúng ta cung cấp cho Kubernetes một cluster gồm
+các  node  mà  nó  có  thể  sử  dụng  để  chạy  các  tác  vụ  được  đóng  gói
+(containerized task), cho Kubernetes biết mỗi containere cần bao nhiêu
+CPU và bộ nhớ RAM Kubernetes có thể điều phối các containere đến các
+node để tận dụng tốt nhất các resource của mình.
+ Tự phục hồi: Kubernetes khởi động lại các container bị lỗi, thay thế các
+container, xóa các container không phản hồi lại cấu hình health check do
+người dùng xác định và không cho các client biết đến chúng cho đến khi
+chúng sẵn sàng hoạt động.
+ Quản lý cấu hình và bảo mật: Kubernetes cho phép ta lưu trữ và quản lí
+các thông tin nhạy cảm như: password, OAuth token và SSH key. Ngoài
+ra chúng ta có thể triển khai và cập nhật lại secret và cấu hình ứng dụng
+mà không cần build lại các container image và không để lộ secret trong
+cấu hình stack.
+3.3. Ưu điểm nổi bật của Kubernetes
+Một trong những ưu điểm chính của việc sử dụng K8S chính là mang đến 1 nền
+tảng vững chắc để lên lịch và chạy các Containers. Đặc biệt Kubernetes cực kỳ cần
+thiết nếu ta đang tối ưu App Dev cho Clous. Bởi vì nền tảng này sẽ cho phép người
+dùng lên lịch và chạy các Containers trên các Clusters của máy vật lý hoặc máy ảo.
+Công nghệ Kubernetes sẽ giúp người dùng dễ dàng triển khai và hoạt động trên
+cơ sở hạ tầng Container – Based trong môi trường Sản xuất. Việc Kubernetes có khả
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 14 =====
+năng tự động hóa các hoạt động vận hành sẽ giúp người dùng có thể thực hiện nhiều
+tác vụ đối với Container. Ưu điểm này không chỉ hỗ trợ người dùng hoạt động hữu ích
+đối với container mà còn có thể làm việc trên nhiều nền tảng ứng dụng khác hoắc các
+hệ quản lý khác. Vì vậy với Kubernetes ta hoàn toàn có thể thực hiện các nhiệm vụ
+sau:
+ Điều hành, phân bố Container trên nhiều máy chủ
+ Tận dụng phần cứ nhiều hơn để tối đa hóa tài nguyên cần thiết cho việc
+chạy các ứng dụng doanh nghiệp. 
+ Kiểm soát, tự động triển khai ứng dụng.
+ Cập nhật ứng dụng.
+ Gắn, bổ sung thêm bộ nhớ để chạy mướt các ứng dụng Stateful.
+ Mở rộng các ứng dụng chứa trong các Container.
+ Mở rộng tài nguyên của Container một cách nhanh chóng.
+ Health – Check và Self – Heal các ứng dụng bằng tính năng tự động phát
+hiện, sửa lỗi, dò tìm và mở rộng.
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 15 =====
+CHƯƠNG 2: PHÂN TÍCH THIẾT KẾ HỆ THỐNG 
+1. Phân tích yêu cầu hệ thống
+Thành phần Yêu cầu Kỹ thuật Yêu cầu Bảo mật
+Ứng dụng 
+(Backend)
+Ứng dụng Node.js phải 
+khởi động và lắng nghe 
+trên cổng 8080 nội bộ.
+Ứng dụng phải được cấu hình để 
+đọc mật khẩu từ Biến Môi 
+trường (DB_PASSWORD) thay 
+vì hardcode.
+Container 
+Image
+Image phải chứa tất cả 
+dependency và mã 
+nguồn (server.js) để 
+chạy ứng dụng Node.js.
+Image phải Hardening (giảm bề 
+mặt tấn công) và không chứa bất
+kỳ bí mật nào trong các layer.
+Triển khai 
+(Deployment)
+Hệ thống phải triển khai 
+ứng dụng bằng đối 
+tượng Deployment của 
+K8s.
+Phải đảm bảo nguyên tắc Đặc 
+quyền Tối thiểu (chạy bằng User 
+non-root).
+Phơi bày 
+(Exposure)
+Ứng dụng phải có thể 
+truy cập được từ bên 
+ngoài Cluster qua cổng 
+8088.
+Cổng truy cập cần được ánh xạ 
+qua Service K8s để quản lý lưu 
+lượng.
+2. Thiết kế kiến trúc hệ thống
+Kiến trúc hệ thống được thiết kế theo mô hình Microservice chạy trên nền tảng
+Kubernetes.
+Mô tả kiến trúc:
+ Kubernetes  Cluster (Docker  Desktop): Đóng  vai  trò  là  môi  trường
+Production/Staging cục bộ.
+ Worker Node: Chạy các Container.
+ Pod: Chứa một Container duy nhất chạy Image my-app-secure:latest.
+ Deployment (secure-app-deployment): Đảm bảo duy trì số lượng bản
+sao (Replica) và quản lý vòng đời của các Pod.
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 16 =====
+ Service  (secure-app-service): Là  loại  LoadBalancer,  cho  phép  lưu
+lượng truy cập từ bên ngoài truy cập vào Pod qua cổng 8088.
+3. Phân tích và thiết kế bảo mật
+3.1. Thiết kế Hardening Container Images
+Vấn đề
+Bảo mật
+Kỹ thuật Giải quyết (Trong
+Dockerfile.secure) Tác động
+Lỗ hổng 
+OS
+Multi-Stage Build (sử dụng 
+node:20 cho build, node:20-
+slim cho runtime).
+Loại bỏ các thư viện và công cụ 
+build thừa (ví dụ: make, gcc), 
+giảm đáng kể số lượng lỗ hổng 
+(Đã chứng minh bằng Trivy).
+Đặc 
+quyền 
+Cao
+Chạy lệnh USER appuser và 
+thiết lập quyền sở hữu thư mục 
+(chown).
+Container chạy bằng user có 
+UID/GID thấp (non-root), giới 
+hạn quyền truy cập hệ thống của 
+kẻ tấn công nếu bị khai thác.
+Kích 
+thước 
+Image
+Chỉ sao chép các file cần thiết 
+(server.js, node_modules) vào 
+Image cuối cùng.
+Tăng tốc độ triển khai và giảm 
+thiểu rủi ro từ các gói không 
+mong muốn.
+3.2. Thiết kế quản lý bí mật (Secret Management)
+Yếu tố Thiết kế Mục đích Bảo mật
+Nơi lưu 
+trữ Bí 
+mật
+Đối tượng Kubernetes 
+Secret (app-secrets).
+Tách biệt bí mật khỏi mã nguồn và 
+Image Docker. Được lưu trữ an toàn 
+trong K8s.
+Cách 
+truyền 
+Bí mật
+Sử dụng trường 
+valueFrom: 
+secretKeyRef trong 
+deployment.yaml.
+Truyền mật khẩu (DB_PASSWORD) 
+dưới dạng biến môi trường chỉ vào thời 
+điểm Container khởi động, tránh rò rỉ 
+trong file hệ thống hoặc lịch sử build.
+Xác 
+minh
+Endpoint /db-status trong 
+server.js.
+Cung cấp bằng chứng chức năng rằng 
+Secret đã được đọc thành công từ môi 
+trường K8s.
+4. Đánh giá khả năng mở rộng và độ tin cậy
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 17 =====
+Mở rộng (Scalability): Đối tượng Deployment cho phép dễ dàng tăng số lượng
+bản sao (replicas) của Pod để xử lý tải cao bằng lệnh kubectl scale.
+Độ tin cậy (Reliability): Kubernetes tự động  tự phục hồi (self-healing) bằng
+cách khởi động lại Pod nếu Container bị crash hoặc nếu Node bị lỗi, đảm bảo ứng
+dụng luôn khả dụng.
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 18 =====
+CHƯƠNG 3: TRIỂN KHAI, DEMO HARDENING IMAGES VÀ
+SECRET MANAGEMENT
+1. Môi trường triển khai
+Thành phần Phiên bản/Cấu hình Vai trò
+Cluster Docker Desktop (Kubernetes Enabled) Cung cấp nền tảng Orchestration.
+Công cụ 
+CI/CD Docker Engine, kubectl Build Image và quản lý Cluster.
+Công cụ Bảo
+mật Trivy Quét và phân tích lỗ hổng Image.
+Service 
+Access Port 8088 Cổng công khai cho ứng dụng (khắc phục xung đột Apache).
+2. Demo Hardening Container Images (Giảm thiểu bề mặt tấn công)
+2.1. Kỹ thuật Hardening
+Dockerfile.secure: Sử dụng Multi-Stage Build để tách biệt môi trường build và
+runtime, đảm bảo Image cuối cùng chỉ chứa các file cần thiết.
+Base Image Slim: Chuyển từ Image Node.js đầy đủ sang node:20-slim (Debian
+cơ bản) để loại bỏ các gói hệ điều hành không cần thiết.
+Nguyên tắc Đặc quyền Tối thiểu: Thiết lập Image chạy bằng user  appuser
+(non-root) để ngăn chặn kẻ tấn công giành quyền root Node.
+2.2. Kết quả quét lỗ hổng (Trivy)
+Dưới đây là so sánh kết quả quét lỗ hổng giữa hai phiên bản Image:
+Image Mô tả
+Số lượng Lỗ hổng Cấp
+cao
+(HIGH/CRITICAL)
+Tác động
+my-app-
+bad:latest
+Được build từ 
+Dockerfile.bad 
+(Image lớn, chạy 
+Root).
+~300+ (Chủ yếu từ các 
+gói OS như openssl, 
+apt).
+Rủi ro tấn
+công hệ 
+thống 
+cao.
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 19 =====
+Image Mô tả
+Số lượng Lỗ hổng Cấp
+cao
+(HIGH/CRITICAL)
+Tác động
+my-app-
+secure:latest
+Được build từ 
+Dockerfile.secure 
+(Image Slim, Non-
+root).
+< 5 (Chủ yếu là lỗi ứng 
+dụng/thư viện cơ bản).
+Giảm bề 
+mặt tấn 
+công đến 
+mức tối 
+thiểu.
+Hình 1.3. Một ví dụ về kết quả quét lỗ hổng của Image “Xấu” 
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 20 =====
+Hình 1.4. Một số ví dụ về kết quả quét lỗ hổng sau khi đã Hardening
+3. Demo Secret Management trên Kubernetes
+3.1. Quy trình triển khai Secret
+Tạo Bí mật: Mật khẩu database (minhhieuz2004) được lưu trữ trong file  db-
+password.txt và được tạo thành đối tượng Kubernetes Secret (app-secrets).
+kubectl create secret generic app-secrets --from-file=DB_PASSWORD=db-password.txt
+Ánh xạ Biến Môi trường: Trong file deployment.yaml, Deployment được cấu
+hình để ánh xạ giá trị từ  app-secrets vào biến môi trường  DB_PASSWORD của
+Container.
+Khởi động Deployment: K8s tạo Pod và tiêm Secret vào runtime môi trường
+của Container.
+3.2. Bằng chứng chức năng
+Ứng dụng được triển khai qua Service LoadBalancer trên cổng 8088. Truy cập
+endpoint  /db-status chứng minh ứng dụng đang đọc thành công biến môi trường do
+K8s cung cấp:
+Truy cập URL: http://localhost:8088/db-status
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 21 =====
+Hình 1.5. Đọc thành công biến môi trường K8s
+KẾT LUẬN
+Qua quá trình nghiên cứu và triển khai, nhóm đã hiểu rõ hơn về các rủi ro bảo
+mật phổ biến trong môi trường container cũng như tầm quan trọng của việc xây dựng
+một quy trình triển khai an toàn và tuân thủ chuẩn. Docker và Kubernetes mang lại
+nhiều lợi ích về khả năng đóng gói, mở rộng và tự động hóa, tuy nhiên nếu thiếu các
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 22 =====
+biện pháp bảo vệ phù hợp thì hệ thống rất dễ bị khai thác thông qua image kém an
+toàn, cấu hình sai hoặc lộ lọt thông tin nhạy cảm.
+Trong đề tài này, nhóm đã thực hiện demo hardening Docker image, bao gồm
+giảm kích thước image, loại bỏ thành phần dư thừa, bật cơ chế non-root user, quét lỗ
+hổng và áp dụng best practices để hạn chế bề mặt tấn công. Đồng thời, nhóm triển khai
+secret management trong Kubernetes, giúp quản lý thông tin nhạy cảm như mật
+khẩu, token, khóa API một cách an toàn, hạn chế tối đa việc lưu trữ cứng trong mã
+nguồn hoặc file cấu hình.
+Kết quả đạt được cho thấy mô hình bảo mật container khi được áp dụng đúng có
+thể nâng cao đáng kể mức độ an toàn của ứng dụng web, giảm thiểu nguy cơ xâm nhập
+và giúp hệ thống vận hành ổn định hơn. Các kỹ thuật được trình bày trong báo cáo
+không chỉ phù hợp với môi trường demo mà còn có thể mở rộng áp dụng vào thực tế
+trong môi trường doanh nghiệp.
+Việc nghiên cứu và thực hành hardening image kết hợp với quản lý secret đã
+mang lại cái nhìn rõ ràng và toàn diện hơn về bảo mật container. Đây là nền tảng quan
+trọng để nhóm tiếp tục phát triển các giải pháp nâng cao hơn trong tương lai như
+scanning toàn chuỗi CI/CD, áp dụng policy engine (OPA/Kyverno) hay triển khai
+zero-trust trong Kubernetes.
+Đề tài vì vậy không chỉ giúp nhóm củng cố kiến thức về containerization mà còn
+góp phần định hướng xây dựng một mô hình triển khai web hiện đại, an toàn và bền
+vững.
+TÀI LIỆU THAM KHẢO
+[1] What is cyber security ?. Cloud Security, from 
+https://www.checkpoint.com/cyber-hub/cloud-security/what-is-container-security
+[2] What is Container Security and Why It Matters. Docker. (2023, August 9),  
+from https://www.docker.com/blog/container-security-and-why-it-matters
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 23 =====
+[3] Gene Kim, P.D, J.W, J.H (2016). The DevOps Handbook: How to Create
+World-Class Agility, Reliability, and Security in Technology Organizations.
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682

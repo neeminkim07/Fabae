@@ -8,9 +8,8 @@ const cleanupTimer = setInterval(() => {
 }, 60_000);
 cleanupTimer.unref?.();
 
-export const createRateLimit = ({ limit, windowMs }) => (req, res, next) => {
+export const consumeRateLimit = (key, { limit, windowMs }) => {
   const now = Date.now();
-  const key = `${req.baseUrl}${req.path}:${req.ip || req.socket.remoteAddress || "unknown"}`;
   let window = windows.get(key);
 
   if (!window || window.resetAt <= now) {
@@ -19,16 +18,25 @@ export const createRateLimit = ({ limit, windowMs }) => (req, res, next) => {
     windows.set(key, window);
   }
 
-  window.count += 1;
-  const remaining = Math.max(0, limit - window.count);
-  const retryAfter = Math.max(1, Math.ceil((window.resetAt - now) / 1000));
+  const allowed = window.count < limit;
+  if (allowed) window.count += 1;
+  return {
+    allowed,
+    remaining: Math.max(0, limit - window.count),
+    retryAfter: Math.max(1, Math.ceil((window.resetAt - now) / 1000)),
+  };
+};
+
+export const createRateLimit = ({ limit, windowMs }) => (req, res, next) => {
+  const key = `http:${req.baseUrl}${req.path}:${req.ip || req.socket.remoteAddress || "unknown"}`;
+  const { allowed, remaining, retryAfter } = consumeRateLimit(key, { limit, windowMs });
   res.set({
     "RateLimit-Limit": String(limit),
     "RateLimit-Remaining": String(remaining),
     "RateLimit-Reset": String(retryAfter),
   });
 
-  if (window.count > limit) {
+  if (!allowed) {
     res.set("Retry-After", String(retryAfter));
     return res.status(429).json({ message: "Bạn gửi quá nhiều yêu cầu. Hãy thử lại sau ít phút." });
   }

@@ -1,0 +1,1072 @@
+
+===== 1 =====
+Webantoan - hryujukku
+d15 công nghệ phần mềm (Đại học Điện lực)
+Scan to open on Studeersnel
+Studocu is not sponsored or endorsed by any college or university
+Webantoan - hryujukku
+d15 công nghệ phần mềm (Đại học Điện lực)
+Scan to open on Studeersnel
+Studocu is not sponsored or endorsed by any college or university
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+lOMoARcPSD|35192682
+
+===== 2 =====
+BỘ CÔNG THƯƠNG
+TRƯỜNG ĐẠI HỌC ĐIỆN LỰC
+KHOA CÔNG NGHỆ THÔNG TIN
+       BÁO CÁO CHUYÊN ĐỀ PHÁT TRIỂN PHẦN MỀM
+WEB AN TOÀN
+ĐỀ TÀI: XÂY DỰNG HỆ THỐNG WEBSITE VỚI CƠ CHẾ
+XÁC THỰC VÀ PHÂN QUYỀN NGƯỜI DÙNG AN TOÀN
+      Giảng viên hướng
+dẫn  
+: THS.PHƯƠNG VĂN CẢNH
+Sinh  viên thực
+hiện
+: LÊ VĂN SƠN
+:NGUYỄN XUÂN HẢI YÊN
+Ngành : CÔNG NGHỆ THÔNG TIN
+Chuyên ngành : CÔNG NGHỆ PHẦN MỀM
+Lớp : CNPM1
+     Khóa học : 2022 – 2027
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 3 =====
+PHIẾU CHẤM ĐIỂM
+ 
+ 
+STT Họ và tên sinh
+viên
+Nội dung thực hiện Điểm Chữ
+ký 
+1 Lê Văn Sơn
+22810350198
+   
+2 Nguyễn Xuân Hải
+Yên
+22810310434
+   
+ 
+ Giảng viên chấm thi: 
+Họ và tên giảng viên Chữ ký Ghi chú 
+Giảng viên chấm 1:   
+Giảng viên chấm 2:   
+ 
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 4 =====
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 5 =====
+MỤC LỤC
+MỤC LỤC..........................................................................................................................i
+DANH MỤC TỪ VIẾT TẮT............................................................................................iv
+DANH MỤC BẢNG BIỂU................................................................................................v
+DANH MỤC HÌNH VẼ....................................................................................................vi
+PHẦN MỞ ĐẦU................................................................................................................1
+1. Lý do chọn đề tài........................................................................................................1
+2. Mục tiêu của đề tài.....................................................................................................1
+3. Đối tượng và phạm vi nghiên cứu..............................................................................2
+4. Phương pháp nghiên cứu............................................................................................2
+5. Bố cục của báo cáo.....................................................................................................2
+CHƯƠNG 1: TỔNG QUAN VỀ AN TOÀN ỨNG DỤNG WEB......................................3
+1.1. Khái niệm ứng dụng web........................................................................................3
+1.2. An toàn thông tin trong ứng dụng web....................................................................3
+1.3. Các lỗ hổng bảo mật web phổ biến..........................................................................3
+1.3.1. SQL Injection...................................................................................................3
+1.3.2. Cross-Site Scripting (XSS)...............................................................................3
+1.3.3. Cross-Site Request Forgery (CSRF).................................................................4
+1.4. Xác thực và phân quyền người dùng.......................................................................4
+1.5. Các biện pháp bảo mật ứng dụng web.....................................................................4
+CHƯƠNG 2. PHÂN TÍCH THIẾT KẾ..............................................................................5
+2.1. Phân tích yêu cầu....................................................................................................5
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 6 =====
+2.1.1. Giới thiệu bài toán............................................................................................5
+2.1.2. Phân tích các chức năng...................................................................................6
+2.1.3. Đặc tả yêu cầu phi chức năng...........................................................................7
+2.2. Phân tích biểu đồ ca sử dụng...................................................................................9
+2.2.1. Biểu đồ ca sử dụng tổng quát...........................................................................9
+2.2.2. Phân tích các ca sử dụng chính.........................................................................9
+2.2.3. Sơ đồ trình tự chức năng chính.......................................................................14
+2.3. Thiết kế cơ sở dữ liệu............................................................................................23
+2.3.1. Sơ đồ quan hệ CSDL......................................................................................23
+2.3.2. Thông tin bảng CSDL....................................................................................23
+2.4. Thiết kế kiến trúc Microservice.............................................................................31
+2.4.1. Tổng quan kiến trúc thư mục..........................................................................32
+2.4.2. Cấu trúc thư mục của một dịch vụ..................................................................33
+2.4.3. API Gateway..................................................................................................34
+2.4.3. Giao tiếp giữa các dịch vụ..............................................................................34
+CHƯƠNG 3. TRIỂN KHAI HỆ THỐNG........................................................................36
+3.1. Môi trường phát triển............................................................................................36
+3.1.1. Phần cứng.......................................................................................................36
+3.1.2. Phần mềm và công cụ phát triển.....................................................................36
+3.1.3. Hạ tầng mạng và môi trường triển khai..........................................................37
+3.2. Giao diện chức năng cho “Quản trị viên”..............................................................38
+3.3. Giao diện chức năng cho “Quản lý cửa hàng / Nhân viên”...................................38
+KẾT LUẬN......................................................................................................................39
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 7 =====
+TÀI LIỆU THAM KHẢO................................................................................................41
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 8 =====
+DANH MỤC TỪ VIẾT TẮT
+API (Application Programming Interface) – Giao diện lập trình ứng dụng, cho phép
+các phần mềm giao tiếp và tương tác với nhau.
+CRM (Customer Relationship Management) – Hệ thống quản lý quan hệ khách hàng,
+hỗ trợ doanh nghiệp chăm sóc và duy trì mối quan hệ với khách hàng.
+CSDL (Cơ sở dữ liệu) – Nơi lưu trữ thông tin có tổ chức của hệ thống, cho phép truy
+xuất, cập nhật và quản lý dữ liệu dễ dàng.
+DOM (Document Object Model) – Mô hình đối tượng tài liệu, đại diện cấu trúc của một
+trang web dưới dạng cây để JavaScript có thể thao tác.
+JSON (JavaScript Object Notation) – Định dạng dữ liệu nhẹ dùng để trao đổi thông tin
+giữa server và client, thường dùng trong API.
+JS (JavaScript) – Ngôn ngữ lập trình phổ biến dùng để tạo các tương tác động cho
+website trên trình duyệt.
+KPI (Key Performance Indicator) – Chỉ số đo lường hiệu suất, dùng để đánh giá mức
+độ hoàn thành mục tiêu trong doanh nghiệp.
+MySQL (My Structured Query Language) – Hệ quản trị cơ sở dữ liệu mã nguồn mở,
+sử dụng phổ biến trong các hệ thống web.
+NPM (Node Package Manager) – Công cụ quản lý thư viện và gói phần mềm trong hệ
+sinh thái Node.js.
+REST (Representational State Transfer) – Kiến trúc dùng để xây dựng API web, giúp
+truyền tải dữ liệu qua giao thức HTTP theo cách đơn giản.
+SERN (SQL, Express, React, Node.js) – Tên viết tắt cho stack công nghệ dùng để xây
+dựng ứng dụng web full-stack.
+URL (Uniform Resource Locator) – Địa chỉ định danh tài nguyên trên internet, dùng để
+truy cập website, file hoặc API.
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 9 =====
+DANH MỤC BẢNG BIỂU
+Bảng 2. 1: Mô tả thông tin bảng branches........................................................................36
+Bảng 2. 2: Mô tả thông tin bảng categories......................................................................37
+Bảng 2. 3: Mô tả thông tin bảng employees.....................................................................38
+Bảng 2. 4: Mô tả thông tin bảng employees.....................................................................38
+Bảng 2. 5: Mô tả thông tin bảng inventory.......................................................................39
+Bảng 2. 6: Mô tả thông tin bảng orders............................................................................39
+Bảng 2. 7: Mô tả thông tin bảng order_items...................................................................40
+Bảng 2. 8: Mô tả thông tin bảng payments.......................................................................41
+Bảng 2. 9: Mô tả thông tin bảng products........................................................................41
+Bảng 2. 10: Mô tả thông tin bảng users............................................................................42
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 10 =====
+DANH MỤC HÌNH VẼ
+Hình 2. 1: Sơ đồ use case tổng quát.................................................................................22
+Hình 2. 2: Phân rã use case quản lý sản phẩm..................................................................23
+Hình 2. 3: Phân rã use case quản lý chuyên mục..............................................................23
+Hình 2. 4: Phân rã use case quản lý kho hàng..................................................................24
+Hình 2. 5: Phân rã use case quản lý đơn hàng..................................................................24
+Hình 2. 6: Phân rã use case thống kê................................................................................25
+Hình 2. 7: Phân rã use case quản lý khách hàng...............................................................25
+Hình 2. 8: Phân rã use case quản lý người dùng...............................................................26
+Hình 2. 9: Phân rã use case quản lý chi nhánh.................................................................27
+Hình 2. 10: Phân rã use case đăng nhập...........................................................................27
+Hình 2. 11: Sơ đồ trình tự chức năng thêm sản phẩm.......................................................28
+Hình 2. 12: Sơ đồ trình tự chức năng nhập kho hàng.......................................................29
+Hình 2. 13: Sơ đồ trình tự chức năng thêm chuyên mục..................................................30
+Hình 2. 14: Sơ đồ trình tự chức năng tạo hóa đơn............................................................31
+Hình 2. 15: Sơ đồ trình tự chức năng xử lý hóa đơn.........................................................32
+Hình 2. 16: Sơ đồ trình tự chức năng thống kê.................................................................33
+Hình 2. 17: Sơ đồ trình tự chức năng thêm người dùng...................................................34
+Hình 2. 18: Sơ đồ trình tự chức năng đăng nhập..............................................................35
+Hình 2. 19: Sơ đồ quan hệ CSDL.....................................................................................36
+Hình 2. 20: Thiết kế kiến trúc Microservice cho hệ thống................................................44
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 11 =====
+1
+PHẦN MỞ ĐẦU
+1. Lý do chọn đề tài
+Trong bối cảnh công nghệ thông tin phát triển mạnh mẽ, các ứng dụng web ngày càng
+được sử dụng rộng rãi trong nhiều lĩnh vực như giáo dục, thương mại điện tử, tài chính và
+quản lý doanh nghiệp. Tuy nhiên, cùng với sự phát triển đó là nguy cơ mất an toàn thông
+tin ngày càng gia tăng. Các cuộc tấn công như  SQL Injection, Cross-Site Scripting
+(XSS), Cross-Site Request Forgery (CSRF) hay đánh cắp tài khoản người dùng diễn ra
+phổ biến, gây thiệt hại nghiêm trọng về dữ liệu và uy tín của hệ thống.
+Đặc biệt, chức năng đăng nhập và quản lý người dùng là mục tiêu tấn công hàng đầu
+của các hacker. Việc xây dựng một hệ thống web có cơ chế xác thực, phân quyền và bảo
+mật chặt chẽ là yêu cầu cấp thiết đối với mọi ứng dụng web hiện nay.
+Xuất phát từ thực tế đó, nhóm/em lựa chọn đề tài “Xây dựng hệ thống website với cơ
+chế xác thực và phân quyền người dùng an toàn” nhằm nghiên cứu, áp dụng các kỹ
+thuật bảo mật phổ biến để nâng cao mức độ an toàn cho ứng dụng web.
+2. Mục tiêu của đề tài
+Đề tài hướng tới các mục tiêu chính sau:
+ Nghiên cứu các lỗ hổng bảo mật phổ biến trong ứng dụng web
+ Xây dựng hệ thống đăng ký, đăng nhập người dùng an toàn
+ Áp dụng các biện pháp mã hóa và xác thực hiện đại
+ Thiết kế cơ chế phân quyền người dùng
+ Đảm bảo hệ thống chống lại các hình thức tấn công cơ bản
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 12 =====
+2
+3. Đối tượng và phạm vi nghiên cứu
+ Đốitượngnghiêncứu:
+Các cơ chế bảo mật trong ứng dụng web, đặc biệt là xác thực và phân quyền người
+dùng.
+ Phạmvinghiêncứu:
+Đề tài tập trung vào việc xây dựng một website mẫu, áp dụng các kỹ thuật bảo mật
+phổ biến như mã hóa mật khẩu, xác thực bằng token, kiểm soát truy cập và phòng
+chống tấn công web cơ bản.
+4. Phương pháp nghiên cứu
+ Nghiên cứu tài liệu về an toàn web và bảo mật ứng dụng
+ Phân tích các mô hình xác thực người dùng
+ Thiết kế và xây dựng hệ thống web
+ Thử nghiệm, đánh giá mức độ an toàn của hệ thống
+5. Bố cục của báo cáo
+Báo cáo được chia thành các chương như sau:
+ Phần mở đầu
+ Chương 1: Tổng quan về an toàn ứng dụng web
+ Chương 2: Phân tích và thiết kế hệ thống
+ Chương 3: Xây dựng và triển khai hệ thống
+ Chương 4: Đánh giá, kết luận và hướng phát triển
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 13 =====
+3
+CHƯƠNG 1: TỔNG QUAN VỀ AN TOÀN ỨNG DỤNG WEB
+1.1. Khái niệm ứng dụng web
+Ứng dụng web là các phần mềm chạy trên môi trường trình duyệt và được truy cập thông
+qua mạng Internet hoặc mạng nội bộ. Ứng dụng web cho phép người dùng tương tác với
+hệ thống mà không cần cài đặt phần mềm trực tiếp trên thiết bị.
+1.2. An toàn thông tin trong ứng dụng web
+An toàn thông tin trong ứng dụng web là tập hợp các biện pháp nhằm bảo vệ:
+ Tính bảo mật (Confidentiality): Dữ liệu chỉ được truy cập bởi người có quyền
+ Tính toàn vẹn (Integrity): Dữ liệu không bị thay đổi trái phép
+ Tính sẵn sàng (Availability): Hệ thống luôn sẵn sàng phục vụ người dùng
+1.3. Các lỗ hổng bảo mật web phổ biến
+1.3.1. SQL Injection
+SQL Injection là hình thức tấn công thông qua việc chèn các câu lệnh SQL độc hại vào
+dữ liệu đầu vào, nhằm truy cập hoặc thay đổi dữ liệu trong cơ sở dữ liệu.
+1.3.2. Cross-Site Scripting (XSS)
+XSS cho phép kẻ tấn công chèn mã JavaScript độc hại vào website, từ đó đánh cắp thông
+tin người dùng hoặc chiếm quyền điều khiển phiên làm việc.
+1.3.3. Cross-Site Request Forgery (CSRF)
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 14 =====
+4
+CSRF là hình thức tấn công lợi dụng phiên đăng nhập hợp lệ của người dùng để thực hiện
+các hành động trái phép.
+1.4. Xác thực và phân quyền người dùng
+ Xác thực (Authentication): Quá trình kiểm tra danh tính người dùng
+ Phân quyền (Authorization): Xác định quyền truy cập của người dùng đối với
+tài nguyên hệ thống
+Việc kết hợp xác thực và phân quyền giúp hệ thống kiểm soát chặt chẽ hoạt động của
+người dùng, giảm thiểu nguy cơ bị tấn công.
+1.5. Các biện pháp bảo mật ứng dụng web
+ Mã hóa mật khẩu bằng các thuật toán an toàn (BCrypt, Argon2)
+ Sử dụng HTTPS
+ Kiểm tra và lọc dữ liệu đầu vào
+ Sử dụng Token xác thực (JWT)
+ Ghi log và giám sát hệ thống
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 15 =====
+5
+CHƯƠNG 2. PHÂN TÍCH THIẾT KẾ
+2.1. Phân tích yêu cầu
+2.1.1. Giới thiệu bài toán
+Trong thời đại công nghệ số phát triển mạnh mẽ, việc số hóa các quy trình quản lý
+và vận hành đang trở thành nhu cầu thiết yếu đối với các cửa hàng bán lẻ. Đặc biệt với
+các mô hình chuỗi cửa hàng, bài toán đặt ra là làm sao để quản lý tập trung, đồng bộ dữ
+liệu giữa các chi nhánh, đồng thời vẫn đảm bảo tính linh hoạt và khả năng mở rộng hệ
+thống trong tương lai.
+Thực tế cho thấy, nhiều cửa hàng hiện vẫn đang sử dụng phương pháp quản lý thủ công
+hoặc các phần mềm rời rạc không có khả năng kết nối, gây khó khăn trong việc theo dõi
+hàng hóa, doanh thu, công nợ và hiệu suất bán hàng tại từng chi nhánh. Việc này không
+chỉ làm giảm hiệu quả hoạt động mà còn gây ra nhiều sai sót, chậm trễ trong việc ra quyết
+định.
+Với mục tiêu phát triển một hệ thống quản lý chuỗi cửa hàng hiện đại, đề tài hướng đến
+việc xây dựng một ứng dụng quản lý tích hợp dựa trên kiến trúc microservice. Kiến trúc
+này giúp chia nhỏ hệ thống thành các dịch vụ độc lập, dễ bảo trì, triển khai linh hoạt và
+dễ dàng mở rộng theo quy mô chuỗi cửa hàng trong tương lai.
+Hệ thống được thiết kế với các vai trò người dùng chính như sau:
+ Quản lý hệ thống (admin): Có quyền cao nhất trong hệ thống, quản lý danh sách
+cửa hàng, phân quyền người dùng, theo dõi tổng thể các hoạt động kinh doanh của
+hệ thống.
+ Quản lý chi nhánh: Chịu trách nhiệm điều hành hoạt động tại một chi nhánh cụ
+thể, bao gồm kiểm soát hàng hóa, hóa đơn, phiếu nhập kho, thông tin khách hàng
+và nhà cung cấp tại chi nhánh đó.
+ Nhân viên: Là người trực tiếp thực hiện các tác vụ hàng ngày như bán hàng, nhập
+kho, tạo hóa đơn và chăm sóc khách hàng theo phân quyền được cấp.
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 16 =====
+6
+Hệ thống không chỉ hỗ trợ vận hành hiệu quả cho từng chi nhánh mà còn cung cấp công
+cụ báo cáo, thống kê tập trung, giúp ban quản lý đưa ra quyết định kịp thời và chính xác.
+Đây là bước đệm quan trọng để hiện thực hóa mô hình chuỗi cửa hàng thông minh, hiện
+đại và linh hoạt trong thời đại số.
+2.1.2. Phân tích các chức năng
+a) Các chức năng chính
+Hệ thống quản lý chuỗi cửa hàng gồm các chức năng chính như sau:
+ Quản lý sản phẩm
+o Thêm, sửa, xoá thông tin sản phẩm.
+o Phân loại theo danh mục tùy chỉnh (thực phẩm, đồ gia dụng, mỹ phẩm,
+v.v.).
+o Quản lý tồn kho theo từng chi nhánh.
+o Quản lý giá nhập, giá bán, trạng thái sản phẩm và đơn vị tính.
+ Quản lý hóa đơn bán hàng
+o Tạo hóa đơn bán hàng tại từng chi nhánh.
+o Tự động tính tổng tiền, chiết khấu, thuế (nếu có).
+o Lưu thông tin khách hàng và phương thức thanh toán.
+o Cho phép in hoặc xuất hóa đơn dạng PDF.
+ Quản lý phiếu nhập kho
+o Ghi nhận phiếu nhập từ nhà cung cấp theo chi nhánh.
+o Quản lý mã phiếu nhập, ngày nhập, chi tiết hàng hóa và nhà cung cấp.
+o Tính toán công nợ nếu chưa thanh toán ngay.
+ Quản lý khách hàng
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 17 =====
+7
+o Lưu thông tin khách hàng: họ tên, số điện thoại, địa chỉ, loại khách.
+o Theo dõi lịch sử giao dịch và tổng chi tiêu.
+o Phân nhóm khách hàng để áp dụng khuyến mãi linh hoạt.
+ Báo cáo – thống kê
+o Thống kê doanh thu theo chi nhánh và thời gian.
+o Báo cáo hàng tồn kho, hàng bán chạy, hàng sắp hết hàng.
+o Báo cáo lãi lỗ, công nợ tổng hợp.
+o Cho phép xuất báo cáo ra Excel hoặc PDF.
+b) Các chức năng bổ sung
+ Tìm kiếm và lọc dữ liệu
+o Tìm kiếm theo mã sản phẩm, tên khách hàng, mã hóa đơn, v.v.
+o Lọc theo chi nhánh, danh mục, trạng thái thanh toán hoặc thời gian.
+ Phân quyền người dùng
+o Phân chia vai trò rõ ràng: quản trị viên, quản lý chi nhánh, nhân viên.
+o Kiểm soát quyền truy cập và thao tác phù hợp với từng vai trò.
+ Thông báo hệ thống
+o Cảnh báo hàng tồn kho thấp, công nợ đến hạn, hóa đơn chưa thanh toán.
+o Nhắc nhở phiếu nhập quá hạn hoặc sai lệch số liệu.
+2.1.3. Đặc tả yêu cầu phi chức năng
+ Hiệu năng: Hệ thống cần đảm bảo tốc độ phản hồi nhanh, hoạt động ổn định ngay
+cả khi nhiều chi nhánh hoặc người dùng cùng thao tác.
+ Tính bảo mật: Phân quyền rõ ràng, dữ liệu được mã hóa, hạn chế truy cập trái
+phép. Có cơ chế đăng nhập bảo mật và xác thực người dùng.
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 18 =====
+8
+ Khả năng mở rộng: Thiết kế kiến trúc microservice cho phép mở rộng dễ dàng
+khi tăng số lượng chi nhánh hoặc bổ sung tính năng như tích hợp bán hàng online,
+chatbot tư vấn, thanh toán điện tử.
+ Sao lưu và phục hồi: Tự động sao lưu định kỳ và hỗ trợ phục hồi dữ liệu khi xảy
+ra lỗi hệ thống.
+ Tương thích đa nền tảng: Giao diện tương thích với cả máy tính và thiết bị di
+động. Hỗ trợ các trình duyệt phổ biến như Chrome, Firefox, Safari, Edge.
+ Giao diện thân thiện: Thiết kế đơn giản, trực quan, dễ sử dụng cho cả nhân viên
+không chuyên về công nghệ.
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 19 =====
+9
+2.2. Phân tích biểu đồ ca sử dụng
+2.2.1. Biểu đồ ca sử dụng tổng quát
+Hình 2. 1: Sơ đồ use case tổng quát
+2.2.2. Phân tích các ca sử dụng chính
+- Phân rã use case quản lý sản phẩm
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 20 =====
+10
+Hình 2. 2: Phân rã use case quản lý sản phẩm
+- Phân rã use case quản lý chuyên mục
+Hình 2. 3: Phân rã use case quản lý chuyên mục
+- Phân rã use case quản lý kho hàng
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 21 =====
+11
+Hình 2. 4: Phân rã use case quản lý kho hàng
+- Phân rã use case quản lý đơn hàng
+Hình 2. 5: Phân rã use case quản lý đơn hàng
+- Phân rã use case thống kê
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 22 =====
+12
+Hình 2. 6: Phân rã use case thống kê
+- Phân rã use case quản lý khách hàng
+Hình 2. 7: Phân rã use case quản lý khách hàng
+- Phân rã use case quản lý người dùng
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 23 =====
+13
+Hình 2. 8: Phân rã use case quản lý người dùng
+- Phân rã use case quản lý nhân viên
+- Phân rã use case quản lý chi nhánh
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 24 =====
+14
+Hình 2. 9: Phân rã use case quản lý chi nhánh
+- Phân rã use case đăng nhập
+Hình 2. 10: Phân rã use case đăng nhập
+2.2.3. Sơ đồ trình tự chức năng chính
+- Sơ đồ trình tự chức năng thêm sản phẩm
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 25 =====
+15
+Hình 2. 11: Sơ đồ trình tự chức năng thêm sản phẩm
+- Sơ đồ trình tự chức năng nhập kho hàng
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 26 =====
+16
+Hình 2. 12: Sơ đồ trình tự chức năng nhập kho hàng
+- Sơ đồ trình tự chức năng thêm chuyên mục
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 27 =====
+17
+Hình 2. 13: Sơ đồ trình tự chức năng thêm chuyên mục
+- Sơ đồ trình tự chức năng tạo hóa đơn
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 28 =====
+18
+Hình 2. 14: Sơ đồ trình tự chức năng tạo hóa đơn
+- Sơ đồ trình tự chức năng xử lý hóa đơn
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 29 =====
+19
+Hình 2. 15: Sơ đồ trình tự chức năng xử lý hóa đơn
+- Sơ đồ trình tự chức năng thống kê
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 30 =====
+20
+Hình 2. 16: Sơ đồ trình tự chức năng thống kê
+- Sơ đồ trình tự chức năng thêm người dùng
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 31 =====
+21
+Hình 2. 17: Sơ đồ trình tự chức năng thêm người dùng
+- Sơ đồ trình tự chức năng đăng nhập
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 32 =====
+22
+Hình 2. 18: Sơ đồ trình tự chức năng đăng nhập
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 33 =====
+23
+2.3. Thiết kế cơ sở dữ liệu
+2.3.1. Sơ đồ quan hệ CSDL
+Hình 2. 19: Sơ đồ quan hệ CSDL
+2.3.2. Thông tin bảng CSDL
+Bảng 2. 1: Mô tả thông tin bảng branches
+Tên Cột Kiểu Dữ Liệu Mô Tả Ghi Chú
+id int(11) Khóa chính Tự tăng
+(AUTO_INCREMENT)
+name varchar(100) Tên chi nhánh Có thể để trống
+(NULL)
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 34 =====
+24
+address text Địa chỉ chi nhánh Có thể để trống
+(NULL)
+phone varchar(20) Số điện thoại chi
+nhánh
+Có thể để trống
+(NULL)
+email varchar(100) Email chi nhánh Có thể để trống
+(NULL)
+manager_name varchar(100) Tên người quản
+lý
+Có thể để trống
+(NULL)
+open_time time Thời gian mở cửa Có thể để trống
+(NULL)
+close_time time Thời gian đóng
+cửa
+Có thể để trống
+(NULL)
+createdAt datetime Thời điểm tạo
+bản ghi
+Mặc định:
+current_timestamp()
+updatedAt datetime Thời điểm cập
+nhật cuối cùng
+Mặc định:
+current_timestamp()
+Bảng 2. 2: Mô tả thông tin bảng categories
+Tên Cột Kiểu Dữ Liệu Mô Tả Ghi Chú
+id int(11) Khóa chính Tự tăng
+(AUTO_INCREMENT)
+name varchar(100) Tên danh mục
+sản phẩm
+Không được để trống
+(NOT NULL)
+description text Mô tả chi tiết
+danh mục
+Có thể để trống
+(NULL)
+createdAt datetime Thời điểm tạo Mặc định:
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 35 =====
+25
+bản ghi current_timestamp()
+updatedAt datetime Thời điểm cập
+nhật cuối cùng
+Mặc định:
+current_timestamp()
+Bảng 2. 3: Mô tả thông tin bảng employees
+Tên Cột Kiểu Dữ Liệu Mô Tả Ghi Chú
+id int(11) Khóa chính Tự tăng
+(AUTO_INCREMENT)
+user_id int(11) Mã người dùng
+tương ứng
+Liên kết với bảng users
+(Index)
+position varchar(50) Vị trí/chức vụ
+nhân viên
+Có thể để trống
+(NULL)
+branch_id int(11) Mã chi nhánh
+nơi làm việc
+Liên kết với bảng
+branch (Index)
+createdAt datetime Thời điểm tạo
+bản ghi
+Mặc định:
+current_timestamp()
+updatedAt datetime Thời điểm cập
+nhật cuối cùng
+Mặc định:
+current_timestamp()
+Bảng 2. 4: Mô tả thông tin bảng employees
+Tên Cột Kiểu Dữ Liệu Mô Tả Ghi Chú
+id int(11) Khóa chính Tự tăng
+(AUTO_INCREMENT)
+user_id int(11) Mã người dùng
+tương ứng
+Liên kết với bảng users
+(Index)
+position varchar(50) Vị trí/chức vụ Có thể để trống
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 36 =====
+26
+nhân viên (NULL)
+branch_id int(11) Mã chi nhánh
+nơi làm việc
+Liên kết với bảng
+branch (Index)
+createdAt datetime Thời điểm tạo
+bản ghi
+Mặc định:
+current_timestamp()
+updatedAt datetime Thời điểm cập
+nhật cuối cùng
+Mặc định:
+current_timestamp()
+Bảng 2. 5: Mô tả thông tin bảng inventory
+Tên Cột Kiểu Dữ Liệu Mô Tả Ghi Chú
+id int(11) Khóa chính Tự tăng
+(AUTO_INCREMENT)
+product_id int(11) Mã sản phẩm Khóa ngoại liên kết với
+bảng products (Index)
+quantity int(11) Số lượng trong
+kho
+Bắt buộc nhập
+createdAt datetime Thời điểm tạo
+bản ghi
+Mặc định:
+current_timestamp()
+updatedAt datetime Thời điểm cập
+nhật cuối cùng
+Mặc định:
+current_timestamp()
+Bảng 2. 6: Mô tả thông tin bảng orders
+Tên Cột Kiểu Dữ Liệu Mô Tả Ghi Chú
+id int(11) Khóa chính Tự tăng
+(AUTO_INCREMENT)
+customer_name varchar(100) Tên khách Có thể để trống
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 37 =====
+27
+hàng (NULL)
+customer_phone varchar(20) Số điện thoại
+khách hàng
+Có thể để trống
+(NULL)
+order_date datetime Ngày đặt hàng Mặc định:
+current_timestamp()
+status enum('pending',
+'shipping',
+'delivered',
+'cancelled')
+Trạng thái đơn
+hàng
+Mặc định: 'pending'
+total int(11) Tổng tiền đơn
+hàng
+Mặc định: 0
+branch_id int(11) Mã chi nhánh
+xử lý đơn hàng
+Liên kết với bảng
+branch (Index)
+createdAt datetime Thời điểm tạo
+bản ghi
+Mặc định:
+current_timestamp()
+updatedAt datetime Thời điểm cập
+nhật cuối cùng
+Mặc định:
+current_timestamp()
+Bảng 2. 7: Mô tả thông tin bảng order_items
+Tên Cột Kiểu Dữ Liệu Mô Tả Ghi Chú
+id int(11) Khóa chính Tự tăng
+(AUTO_INCREMENT)
+order_id int(11) Mã đơn hàng Khóa ngoại liên kết với
+bảng orders (Index)
+product_id int(11) Mã sản phẩm Khóa ngoại liên kết với
+bảng products (Index)
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 38 =====
+28
+quantity int(11) Số lượng sản
+phẩm trong đơn
+hàng
+Có thể để trống
+(NULL)
+createdAt datetime Thời điểm tạo
+bản ghi
+Mặc định:
+current_timestamp()
+updatedAt datetime Thời điểm cập
+nhật gần nhất
+Mặc định:
+current_timestamp()
+Bảng 2. 8: Mô tả thông tin bảng payments
+Tên Cột Kiểu Dữ Liệu Mô Tả Ghi Chú
+id int(11) Khóa chính Tự tăng
+(AUTO_INCREMENT)
+order_id int(11) Mã đơn hàng Khóa ngoại liên kết với
+bảng orders (Index)
+payment_date datetime Ngày thực hiện
+thanh toán
+Mặc định:
+current_timestamp()
+status enum('paid',
+'failed',
+'refunded')
+Trạng thái
+thanh toán
+Mặc định: 'failed'
+createdAt datetime Thời điểm tạo
+bản ghi
+Mặc định:
+current_timestamp()
+updatedAt datetime Thời điểm cập
+nhật cuối
+Mặc định:
+current_timestamp()
+Bảng 2. 9: Mô tả thông tin bảng products
+Tên Cột Kiểu Dữ Liệu Mô Tả Ghi Chú
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 39 =====
+29
+id int(11) Khóa chính Tự tăng
+(AUTO_INCREMENT)
+name varchar(150) Tên sản phẩm Bắt buộc, không được
+để trống
+description text Mô tả chi tiết
+về sản phẩm
+Có thể để trống
+(NULL)
+price int(11) Giá sản phẩm
+(đơn vị: VNĐ)
+Bắt buộc
+stock int(11) Số lượng tồn
+kho hiện có
+Mặc định: 0
+category_id int(11) Mã danh mục
+sản phẩm
+Khóa ngoại liên kết với
+bảng categories (Index)
+branch_id int(11) Mã chi nhánh
+quản lý sản
+phẩm
+Khóa ngoại liên kết với
+bảng branch (Index)
+image text Đường dẫn
+hoặc dữ liệu
+ảnh sản phẩm
+Bắt buộc
+createdAt datetime Ngày tạo bản
+ghi
+Mặc định:
+current_timestamp()
+updatedAt datetime Ngày cập nhật
+gần nhất
+Mặc định:
+current_timestamp()
+Bảng 2. 10: Mô tả thông tin bảng users
+Tên Cột Kiểu Dữ Liệu Mô Tả Ghi Chú
+id int(11) Khóa chính Tự tăng
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 40 =====
+30
+(AUTO_INCREMENT)
+fullname varchar(255) Họ và tên
+người dùng
+Có thể để trống
+(NULL)
+username varchar(50) Tên đăng nhập Không được trùng –
+Đánh chỉ mục (Index)
+password_hash varchar(255) Mật khẩu đã
+mã hóa
+Bắt buộc
+phone varchar(11) Số điện thoại Có thể để trống
+(NULL)
+email varchar(100) Địa chỉ email Có thể để trống
+(NULL)
+role enum('admin',
+'manager',
+'employee')
+Vai trò người
+dùng trong hệ
+thống
+Mặc định: admin
+createdAt datetime Ngày tạo bản
+ghi
+Mặc định:
+current_timestamp()
+updatedAt datetime Ngày cập nhật
+bản ghi gần
+nhất
+Mặc định:
+current_timestamp() và
+tự động cập nhật khi có
+thay đổi
+2.4. Thiết kế kiến trúc Microservice
+Trong hệ thống quản lý chuỗi cửa hàng theo kiến trúc Microservice, mỗi chức
+năng nghiệp vụ chính được tách thành một dịch vụ riêng biệt (service) nhằm tăng tính
+độc lập, khả năng mở rộng và dễ bảo trì hệ thống. Mỗi service có thể được phát triển,
+triển khai và mở rộng một cách riêng biệt mà không ảnh hưởng tới các phần còn lại của
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 41 =====
+31
+hệ thống. Giao tiếp giữa các dịch vụ được điều phối thông qua API Gateway, đảm bảo
+hiệu suất và an toàn.
+Hình 2. 20: Thiết kế kiến trúc Microservice cho hệ thống
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 42 =====
+32
+2.4.1. Tổng quan kiến trúc thư mục
+Hệ  thống  được  tổ  chức  thành  các  thành  phần  chính  trong  thư  mục
+microservice_store, bao gồm:
+ Thư mục services/: Chứa toàn bộ các dịch vụ con, mỗi dịch vụ tương ứng với một
+chức năng riêng biệt trong hệ thống.
+ Thư mục api-gateway/: Đóng vai trò trung gian điều phối yêu cầu từ client tới
+các service tương ứng.
+Dưới đây là danh sách các dịch vụ trong hệ thống thuộc thư mục services/:
+ branch-service: quản lý thông tin chi nhánh.
+ category-service: quản lý danh mục sản phẩm.
+ employee-service: quản lý nhân viên.
+ inventory-service: quản lý kho hàng.
+ order-service: quản lý đơn hàng.
+ payment-service: xử lý thanh toán.
+ product-service: quản lý sản phẩm.
+ user-service: quản lý tài khoản người dùng.
+Mỗi service đều tuân theo cấu trúc tổ chức thư mục chuẩn để đảm bảo tính thống nhất
+trong phát triển.
+2.4.2. Cấu trúc thư mục của một dịch vụ
+Ví dụ với 1 thư mục service bất kỳ, cấu trúc bao gồm:
+ controllers/: chứa các hàm xử lý logic nghiệp vụ và phản hồi HTTP.
+ routes/: định nghĩa các route (API endpoint) cho dịch vụ.
+ models/: định nghĩa các schema hoặc model để thao tác với cơ sở dữ liệu.
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 43 =====
+33
+ middlewares/: chứa các middleware như xác thực, kiểm tra quyền truy cập.
+ database/: kết nối và cấu hình cơ sở dữ liệu.
+ index.js: điểm khởi động chính của service.
+ package.json: định nghĩa các dependency và thông tin service.
+Cấu trúc thống nhất này giúp dễ dàng triển khai CI/CD, kiểm thử và bảo trì dịch vụ.
+2.4.3. API Gateway
+api-gateway/ là thành phần trung tâm tiếp nhận tất cả yêu cầu từ phía client. Nó
+định tuyến các request đến service tương ứng nhờ cấu hình trong thư mục routes/.
+Các tệp chính của API Gateway gồm:
+ routes/: định nghĩa route tương ứng cho từng microservice.
+ index.js: cấu hình server và định tuyến chính.
+ package.json: quản lý dependency, framework sử dụng (ví dụ: ExpressJS).
+ node_modules/: thư viện cài đặt đi kèm.
+Ưu điểm của việc sử dụng API Gateway:
+ Tăng cường bảo mật nhờ kiểm soát truy cập tại một điểm duy nhất.
+ Giảm số lượng kết nối trực tiếp đến từng service.
+ Cho phép xử lý logic chung như logging, authentication, rate-limiting.
+2.4.3. Giao tiếp giữa các dịch vụ
+Các dịch vụ giao tiếp với nhau thông qua HTTP REST API. Một số đặc điểm:
+ Giao tiếp sử dụng JSON.
+ API Gateway nhận yêu cầu, phân tích URL và chuyển tới đúng service.
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 44 =====
+34
+ Các service có thể gọi chéo nhau qua địa chỉ mạng nội bộ trong container hoặc
+dịch vụ nội bộ (nếu triển khai bằng Docker, Kubernetes).
+Ví dụ: khi tạo đơn hàng, order-service sẽ gọi tới inventory-service để cập nhật số lượng
+tồn kho và payment-service để xử lý thanh toán.
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 45 =====
+35
+CHƯƠNG 3. TRIỂN KHAI HỆ THỐNG
+3.1. Môi trường phát triển
+Môi trường thực hiện là tập hợp các điều kiện kỹ thuật và công cụ cần thiết để
+phát triển, kiểm thử, và triển khai hệ thống một cách hiệu quả. Việc xây dựng môi trường
+thực hiện phù hợp sẽ đảm bảo tính ổn định, độ tin cậy và năng suất trong suốt quá trình
+phát triển phần mềm. Môi trường này bao gồm nhiều thành phần quan trọng, có thể được
+chia nhỏ thành các phần cụ thể như sau:
+3.1.1. Phần cứng
+Phần cứng cung cấp nền tảng vật lý để chạy các ứng dụng, bao gồm các thiết bị
+máy chủ, máy tính cá nhân và các thiết bị ngoại vi. Các yếu tố phần cứng cần thiết bao
+gồm:
+ Máy chủ có cấu hình đủ mạnh để chạy môi trường phát triển và thử nghiệm (CPU
+đa nhân, RAM từ 16GB trở lên, ổ cứng SSD dung lượng lớn).
+ Máy tính cá nhân hoặc laptop của các lập trình viên với cấu hình phù hợp (CPU
+tối thiểu 4 nhân, RAM 8GB, ổ cứng SSD).
+ Các thiết bị đầu cuối như điện thoại, tablet để kiểm tra tính tương thích của ứng
+dụng.
+ Thiết bị mạng như router, switch để đảm bảo kết nối mạng ổn định.
+ Thiết bị lưu trữ dự phòng (backup) để đảm bảo an toàn dữ liệu trong quá trình phát
+triển.
+3.1.2. Phần mềm và công cụ phát triển
+Phần mềm và các công cụ phát triển là thành phần không thể thiếu giúp lập trình
+viên xây dựng và vận hành hệ thống một cách hiệu quả. Các thành phần phần mềm
+thường sử dụng trong môi trường phát triển bao gồm:
+ Hệ điều hành phổ biến: Windows 10/11, Ubuntu 20.04+, macOS.
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 46 =====
+36
+ Trình biên dịch và môi trường chạy Node.js phiên bản ổn định.
+ Công cụ quản lý gói npm hoặc yarn để cài đặt các thư viện cần thiết.
+ Các  IDE  và  trình  soạn  thảo  mã  nguồn  như  Visual  Studio  Code,  WebStorm,
+Sublime Text.
+ Công cụ quản lý mã nguồn Git cùng với các nền tảng lưu trữ như GitHub, GitLab,
+Bitbucket.
+ Trình duyệt web hiện đại (Chrome, Firefox, Edge) để kiểm thử giao diện.
+ Cơ  sở  dữ  liệu  MySQL  và  các  công  cụ  quản  lý  như  MySQL  Workbench,
+phpMyAdmin.
+ Công cụ hỗ trợ kiểm thử tự động: Jest, Mocha, Chai.
+ Công cụ theo dõi lỗi và giám sát hiệu năng: Sentry, New Relic.
+3.1.3. Hạ tầng mạng và môi trường triển khai
+Hạ tầng mạng và môi trường triển khai đảm bảo ứng dụng hoạt động mượt mà và
+an toàn trên các môi trường khác nhau, từ phát triển đến sản xuất. Các yếu tố cần lưu ý
+bao gồm:
+ Kết nối Internet ổn định và tốc độ cao để hỗ trợ tải lên, tải xuống dữ liệu nhanh
+chóng.
+ Mạng nội bộ (LAN) bảo mật và cấu hình hợp lý giúp trao đổi dữ liệu giữa các thiết
+bị trong quá trình phát triển.
+ Máy chủ thử nghiệm (staging server) mô phỏng gần sát môi trường sản xuất.
+ Các nền tảng điện toán đám mây như AWS, Azure, Google Cloud hỗ trợ khả năng
+mở rộng và triển khai nhanh chóng.
+ Hệ thống sao lưu dữ liệu định kỳ để tránh mất mát trong trường hợp sự cố.
+ Công cụ tự động hóa triển khai (CI/CD) giúp đẩy nhanh quá trình phát hành phần
+mềm.
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 47 =====
+37
+ Biện pháp bảo mật mạng như firewall, VPN, mã hóa dữ liệu trong quá trình truyền
+tải.
+3.2. Giao diện chức năng cho “Quản trị viên”
+(Đăng nhập admin và chụp những chức năng chính)
+3.2.1. Chức năng quản lý cửa hàng
+….
+3.3. Giao diện chức năng cho “Quản lý cửa hàng / Nhân
+viên”
+(Đăng nhập quản lý cửa hàng  và chụp những chức năng chính)
+3.3.1. Chức năng thống kê
+….
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 48 =====
+38
+KẾT LUẬN
+1. Kết quả đạt được
+Sau quá trình tìm hiểu, phân tích và xây dựng hệ thống, đồ án đã đạt được một số kết quả
+cụ thể như sau:
+ Xây dựng hoàn chỉnh hệ thống quản lý bán hàng theo mô hình Microservice: Hệ
+thống được thiết kế phân tách rõ ràng các chức năng như quản lý người dùng, sản
+phẩm, đơn hàng, thanh toán,… giúp dễ dàng mở rộng và bảo trì.
+ Thiết kế cơ sở dữ liệu hợp lý, tối ưu: Dữ liệu được tổ chức theo các thực thể rõ ràng,
+có mối liên hệ chặt chẽ giữa các bảng, đảm bảo tính toàn vẹn và hiệu quả khi truy
+xuất.
+ Ứng dụng các công nghệ hiện đại: Sử dụng các công nghệ phổ biến như Node.js,
+Express, ReactJS và MySQL giúp đảm bảo hiệu năng, tính tương thích và khả năng
+mở rộng của hệ thống.
+ Triển khai và kiểm thử thành công: Hệ thống đã được triển khai thử nghiệm với các
+chức năng chính hoạt động ổn định, giao diện thân thiện, dễ sử dụng.
+ Tăng cường kỹ năng cá nhân: Thông qua quá trình thực hiện, người thực hiện đã
+nâng cao khả năng lập trình backend và frontend, hiểu sâu hơn về kiến trúc phần mềm
+hiện đại và kỹ năng làm việc nhóm.
+2. Hạn chế và hướng phát triển
+Bên cạnh những kết quả đạt được, hệ thống vẫn tồn tại một số hạn chế và có tiềm năng để
+tiếp tục phát triển trong tương lai:
+ Hạn chế:
+o Chưa tích hợp chức năng thống kê, báo cáo doanh thu trực quan.
+o Hệ thống chưa triển khai cơ chế phân quyền chi tiết theo từng API.
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 49 =====
+39
+o Khả năng bảo mật ở mức cơ bản, chưa áp dụng các chuẩn xác thực nâng cao
+như JWT hoặc OAuth.
+o Chưa tối ưu hiệu năng cho dữ liệu lớn hoặc hệ thống đa chi nhánh thực tế.
+ Hướng phát triển:
+o Tích hợp hệ thống gợi ý sản phẩm bằng AI dựa trên lịch sử mua hàng của
+người dùng, giúp nâng cao trải nghiệm khách hàng và doanh thu.
+o Bổ sung chức năng báo cáo thống kê theo thời gian thực, hỗ trợ nhà quản lý
+đưa ra quyết định nhanh chóng và chính xác.
+o Triển khai hệ thống phân quyền theo vai trò người dùng chi tiết hơn, đảm
+bảo an toàn và minh bạch trong vận hành.
+o Đưa hệ thống lên môi trường cloud (AWS, GCP hoặc Azure) để dễ dàng mở
+rộng, tối ưu chi phí và đảm bảo tính sẵn sàng cao.
+o Tối ưu UI/UX trên thiết bị di động nhằm phù hợp với xu hướng thương mại
+điện tử đa nền tảng hiện nay.
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 50 =====
+40
+TÀI LIỆU THAM KHẢO
+1. Smith, John. Distributed Systems: Concepts and Design. Pearson Education, 2020.
+2. Martinez,  Laura  &  Brown,  Peter.  Microservices  Architecture  Patterns.  O'Reilly
+Media, 2019.
+3. Kim, Min-Soo. Modern Web Development with Node.js and React. Packt Publishing,
+2021.
+4. Tran, Huy & Pham, Linh. Phát Triển Ứng Dụng Web Với Node.js và ReactJS. Nhà
+xuất bản Khoa Học và Kỹ Thuật, 2022.
+5. Wilson, Amanda. Database Management Systems. McGraw-Hill Education, 2018.
+6. Le, Minh & Dao, Quang. Thiết Kế Hệ Thống Quản Lý Cơ Sở Dữ Liệu. Nhà xuất bản
+Đại học Bách Khoa, 2021.
+7. Patel, Rajesh. Enterprise Application Integration with Microservices. Wiley, 2020.
+8. Hoang, Thu. Kiến Trúc Microservice và Ứng Dụng Trong Phát Triển Phần Mềm. Nhà
+xuất bản Tổng hợp Thành phố Hồ Chí Minh, 2023.
+9. Anderson, Mark & Davis, Emily. Node.js in Action. Manning Publications, 2022.
+10. Bui, Lan. Xây Dựng Hệ Thống Phần Mềm Với Express và React. Nhà xuất bản Công
+Nghệ Thông Tin, 2022.
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682

@@ -1,0 +1,80 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: fabae
+      POSTGRES_USER: fabae
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run node scripts/setup-docker.mjs first}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fabae -d fabae"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  image-service:
+    build: ./image_service
+    environment:
+      IMAGE_PROCESSOR_HOST: 0.0.0.0
+      IMAGE_PROCESSOR_PORT: 8001
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8001/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  backend:
+    build: ./backend
+    environment:
+      NODE_ENV: development
+      PORT: 5001
+      TRUST_PROXY_HOPS: "1"
+      DATABASE_URL: postgresql://fabae:${POSTGRES_PASSWORD:?Run node scripts/setup-docker.mjs first}@db:5432/fabae
+      CLIENT_URL: http://localhost:${FABAE_PORT:-5173}
+      IMAGE_PROCESSOR_URL: http://image-service:8001/process
+      ACCESS_TOKEN_SECRET: ${ACCESS_TOKEN_SECRET:?Run node scripts/setup-docker.mjs first}
+      ADMIN_USERNAMES: ${ADMIN_USERNAMES:-}
+      CLOUDINARY_CLOUD_NAME: ${CLOUDINARY_CLOUD_NAME:-}
+      CLOUDINARY_API_KEY: ${CLOUDINARY_API_KEY:-}
+      CLOUDINARY_API_SECRET: ${CLOUDINARY_API_SECRET:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_IMAGE_MODEL: ${OPENAI_IMAGE_MODEL:-gpt-image-2}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.8-flash}
+      VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
+      VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
+      VAPID_SUBJECT: ${VAPID_SUBJECT:-mailto:dev@example.com}
+    volumes:
+      - uploads_data:/app/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+      image-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "const s=require('net').connect(5001,'127.0.0.1'); s.on('connect',()=>{s.end();process.exit(0)}); s.on('error',()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_URL: /api
+        VITE_SOCKET_URL: /
+        VITE_GIPHY_API_KEY: ${VITE_GIPHY_API_KEY:-}
+    ports:
+      - "127.0.0.1:${FABAE_PORT:-5173}:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  uploads_data:

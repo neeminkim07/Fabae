@@ -11,7 +11,7 @@ const DUMMY_PASSWORD_HASH = bcrypt.hash("fabae-invalid-user-timing-value", 10);
 const cookieBaseOptions = {
   httpOnly: true,
   secure: process.env.NODE_ENV === "production",
-  sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+  sameSite: process.env.AUTH_COOKIE_CROSS_SITE === "true" && process.env.NODE_ENV === "production" ? "none" : "lax",
 };
 const cookieOptions = {
   ...cookieBaseOptions,

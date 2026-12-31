@@ -27,9 +27,13 @@ import aiRoute from "./routes/aiRoute.js";
 
 dotenv.config();
 
-// const app = express();
 const PORT = process.env.PORT || 5001;
 app.disable("x-powered-by");
+const trustedProxyHops = process.env.TRUST_PROXY_HOPS;
+if (trustedProxyHops && !/^[01]$/.test(trustedProxyHops)) {
+  throw new Error("TRUST_PROXY_HOPS phải là 0 hoặc 1.");
+}
+app.set("trust proxy", trustedProxyHops === "1" ? 1 : false);
 app.use(cors({ origin: process.env.CLIENT_URL, credentials: true }));
 
 // middlewares
@@ -72,7 +76,12 @@ app.use((_req, res, next) => {
   }
   next();
 });
-// public routes
+// Keep session data and private API responses out of shared caches.
+app.use("/api", (_req, res, next) => {
+  res.set("Cache-Control", "private, no-store");
+  next();
+});
+app.get("/health", (_req, res) => res.json({ status: "ok" }));
 app.use("/api/auth", authRoute);
 
 // private routes

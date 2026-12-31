@@ -1,0 +1,743 @@
+
+===== 1 =====
+WAT Brute Force - lálkdjlasjkd
+Quy hoạch và phát triển hệ thống điện trong môi trường điện lực thị trường hoá hoàn
+toàn (Đại học Điện lực)
+Scan to open on Studeersnel
+Studocu is not sponsored or endorsed by any college or university
+WAT Brute Force - lálkdjlasjkd
+Quy hoạch và phát triển hệ thống điện trong môi trường điện lực thị trường hoá hoàn
+toàn (Đại học Điện lực)
+Scan to open on Studeersnel
+Studocu is not sponsored or endorsed by any college or university
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+lOMoARcPSD|35192682
+
+===== 2 =====
+BỘ CÔNG THƯƠNG
+TRƯỜNG ĐẠI HỌC ĐIỆN LỰC
+  KHOA CÔNG NGHỆ THÔNG TIN
+BÁO CÁO CHUYÊN ĐỀ HỌC PHẦN
+PHÁT TRIỂN PHẦN MỀM WEB AN TOÀN
+ĐỀ TÀI:
+PHÁT HIỆN VÀ NGĂN CHẶN TẤN CÔNG 
+BRUTE-FORCE
+Giảng viên hướng dẫn: TS. CẤN ĐỨC ĐIỆP
+Sinh viên thực hiện: LÊ HỒNG LINH
+NGUYỄN XUÂN HOÀNG CƯỜNG
+Ngành: CÔNG NGHỆ THÔNG TIN
+Chuyên ngành: CÔNG NGHỆ PHẦN MỀM
+Lớp: D17CNPM1
+Khóa học: 2022 – 2027
+Hà Nội, tháng 12  năm 2025
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 3 =====
+PHIẾU CHẤM ĐIỂM
+Sinh viên thực hiện:
+STT Họ và tên Mã sinh viên Nội dung thực hiện Điểm Chữ ký
+1
+LÊ HỒNG LINH
+22810310058
+3 NGUYỄN XUÂN HOÀNG CƯỜNG 22810310036
+Giảng viên chấm thi:
+Họ và tên Chữ ký Ghi chú
+Giảng viên chấm thi 1:
+Giảng viên chấm thi 2:
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 4 =====
+MỤC LỤC
+CHƯƠNG 1: TỔNG QUAN VỀ ĐỀ TÀI...............................................................6
+1.1. Giới thiệu bài toán và Bối cảnh thực tế............................................................6
+1.1.1. Bối cảnh an toàn thông tin hiện nay..............................................................6
+1.1.2. Vấn đề đặt ra.................................................................................................6
+1.2. Lý do chọn đề tài..............................................................................................7
+1.3. Mục tiêu nghiên cứu.........................................................................................8
+1.3.1. Mục tiêu tổng quát.........................................................................................8
+1.3.2. Mục tiêu cụ thể..............................................................................................8
+1.4. Đối tượng và Phạm vi nghiên cứu....................................................................9
+1.4.1. Đối tượng nghiên cứu....................................................................................9
+1.4.2. Phạm vi nghiên cứu.......................................................................................9
+1.5. Phương pháp nghiên cứu..................................................................................9
+CHƯƠNG 2: CƠ SỞ LÝ THUYẾT VÀ CÔNG NGHỆ......................................11
+2.1. Tổng quan về Tấn công Brute-force...............................................................11
+2.1.1. Khái niệm và Phân loại...............................................................................11
+2.1.2. Cơ chế và Hậu quả......................................................................................11
+2.2. Nền tảng công nghệ Node.js và Express........................................................11
+2.2.1. Node.js........................................................................................................12
+2.2.2. Express Framework.....................................................................................12
+2.3. Giải pháp phòng thủ lớp Mạng: Fail2Ban......................................................12
+2.3.1. Giới thiệu Fail2Ban.....................................................................................12
+2.3.2. Kiến trúc và Nguyên lý hoạt động..............................................................12
+2.3.3. Các tham số cấu hình quan trọng................................................................13
+2.4. Giải pháp phòng thủ lớp Ứng dụng: Custom Middleware.............................13
+2.4.1. Kỹ thuật Rate Limiting (Giới hạn tốc độ)...................................................13
+2.4.2. Cơ chế "Token Bucket" đơn giản hóa.........................................................13
+2.5. Hệ thống Cảnh báo & Giám sát (Telegram Integration)................................14
+2.5.1. Vai trò..........................................................................................................14
+2.5.2. Telegram Bot API.......................................................................................14
+3.1. Thiết lập môi trường và Công cụ....................................................................15
+3.2. Xây dựng Web Server và Cơ chế Ghi Log (Node.js).....................................15
+3.2.1. Cấu trúc ứng dụng.......................................................................................15
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 5 =====
+3.2.2. Kỹ thuật Ghi Log (Logging).......................................................................15
+3.3. Xây dựng Lớp phòng thủ Mạng (Fail2Ban)...................................................16
+3.3.1. Tạo Bộ lọc (Filter).......................................................................................16
+3.3.2. Cấu hình Lồng giam (Jail)...........................................................................16
+3.4.1. Tạo Bot và lấy Token..................................................................................17
+3.4.2. Script gửi tin nhắn (telegram_alert.sh)........................................................17
+3.5. Phát triển Công cụ Tấn công Giả lập.............................................................18
+3.6. Kiểm thử và Vận hành....................................................................................18
+4.1. Các kết quả đạt được......................................................................................19
+4.1.1. Về mặt kỹ thuật...........................................................................................19
+4.1.2. Về mặt hiệu quả bảo mật.............................................................................19
+4.2. Demo quy trình hoạt động thực tế..................................................................19
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 6 =====
+5
+MỞ ĐẦU
+Trong bối cảnh công nghệ thông tin phát triển mạnh mẽ, các ứng dụng web đã
+trở thành nền tảng cốt lõi phục vụ cho mọi hoạt động từ thương mại, giáo dục đến
+quản lý hành chính. Xác thực người dùng (Authentication) đóng vai trò là cánh
+cổng đầu tiên bảo vệ dữ liệu và tài nguyên hệ thống. Tuy nhiên, đi kèm với sự phổ
+biến đó là những thách thức ngày càng lớn về an toàn thông tin .
+Theo các báo cáo bảo mật hàng năm của OWASP và Verizon, tấn công Brute-
+force (Tấn công vét cạn) vẫn nằm trong nhóm những mối đe dọa phổ biến và hiệu
+quả nhất đối với các ứng dụng web. Kẻ tấn công lợi dụng các công cụ tự động hóa
+để gửi hàng loạt yêu cầu đăng nhập với các tổ hợp mật khẩu khác nhau nhằm
+chiếm quyền truy cập trái phép.
+Dự án "Phát hiện và Ngăn chặn Tấn công Brute-force" là một hệ thống mô
+phỏng quá trình bảo vệ ứng dụng web, được xây dựng trên nền tảng Node.js và
+Express.js. Hệ thống này không chỉ cung cấp chức năng đăng nhập tiêu chuẩn mà
+còn tập trung vào việc phân tích hành vi của kẻ tấn công và triển khai các lớp
+phòng thủ chủ động.
+Với đặc thù của các hệ thống quản trị cần độ bảo mật cao, việc chỉ dựa vào
+mật khẩu mạnh là chưa đủ. Nếu không có cơ chế giới hạn số lần thử đăng nhập, hệ
+thống sẽ đối mặt với nguy cơ bị dò ra mật khẩu hoặc bị tấn công từ chối dịch vụ
+(DoS) do quá tải tài nguyên xử lý.
+Để giải quyết vấn đề này, đề tài tập trung nghiên cứu và triển khai chiến lược
+"Defense-in-Depth" (Phòng thủ chiều sâu). Giải pháp kết hợp giữa Fail2Ban – một
+công cụ bảo mật tầng mạng giúp chặn IP tấn công thông qua tường lửa (iptables),
+và Middleware Rate Limiting – lớp bảo vệ tầng ứng dụng giúp xử lý logic nghiệp
+vụ và gửi cảnh báo. Đặc biệt, việc tích hợp hệ thống cảnh báo thời gian thực qua
+Telegram giúp quản trị viên nắm bắt sự cố ngay lập tức.
+Xuất phát từ nhu cầu thực tế về việc bảo vệ hạ tầng máy chủ và ứng dụng
+webtrước các cuộc tấn công tự động, em đã lựa chọn đề tài "Phát hiện và Ngăn
+chặn  Tấn  công  Brute-force:  Giải  pháp  phòng  thủ  đa  lớp  với  Fail2Ban  và
+Middleware tích hợp cảnh báo Telegram" để nghiên cứu và triển khai.
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 7 =====
+6
+CHƯƠNG 1: TỔNG QUAN VỀ ĐỀ TÀI
+1.1. Giới thiệu bài toán và Bối cảnh thực tế
+1.1.1. Bối cảnh an toàn thông tin hiện nay
+Trong kỷ nguyên chuyển đổi số, các ứng dụng web đã trở thành nền tảng cốt
+lõi phục vụ cho mọi hoạt động từ thương mại điện tử, tài chính ngân hàng đến quản
+lý hành chính công. Đi kèm với sự phát triển bùng nổ đó là những thách thức ngày
+càng nghiêm trọng về an toàn thông tin. Các cuộc tấn công mạng không còn là
+những hành động bộc phát mà đã trở nên có tổ chức, tự động hóa và tinh vi hơn rất
+nhiều.
+Xác thực người dùng (Authentication) đóng vai trò là "cánh cổng" đầu tiên và
+quan trọng nhất để bảo vệ tài nguyên hệ thống và dữ liệu người dùng. Tuy nhiên,
+đây cũng chính là điểm yếu thường xuyên bị tin tặc nhắm đến. Theo các báo cáo bảo
+mật uy tín từ OWASP và Verizon, các cuộc tấn công chiếm quyền điều khiển tài
+khoản (Account Takeover) vẫn luôn nằm trong nhóm những mối đe dọa hàng đầu.
+Trong số các kỹ thuật tấn công vào cơ chế xác thực, Brute-force (Tấn công
+vét cạn) vẫn giữ nguyên tính hiệu quả và phổ biến. Kẻ tấn công lợi dụng sức mạnh
+tính toán ngày càng tăng của máy tính và các công cụ tự động hóa để thử hàng triệu
+tổ hợp tên người dùng và mật khẩu khác nhau trong thời gian ngắn, nhằm dò tìm
+thông tin đăng nhập hợp lệ.
+1.1.2. Vấn đề đặt ra
+Mặc dù các framework phát triển web hiện đại (như Express.js, Spring Boot,
+Django) đều hỗ trợ các cơ chế xác thực tiêu chuẩn, nhưng phần lớn chúng chỉ tập
+trung  vào  việc  kiểm  tra  tính  đúng  đắn  của  thông  tin  đăng  nhập
+(Username/Password) mà thường bỏ qua hoặc hỗ trợ hạn chế việc kiểm soát tần suất
+truy cập ở tầng hạ tầng.
+Một hệ thống web thông thường nếu không được cấu hình bảo mật đúng cách
+sẽ đối mặt với các nguy cơ sau:
+a) Rò rỉ dữ liệu: Kẻ tấn công có thể dò ra mật khẩu của quản trị viên (Admin), từ
+đó chiếm quyền kiểm soát toàn bộ hệ thống.
+b)Tấn công từ chối dịch vụ (DoS): Ngay cả khi không dò được mật khẩu, việc
+gửi hàng loạt yêu cầu đăng nhập (Request) liên tục sẽ làm tiêu tốn tài nguyên
+CPU, RAM và băng thông của máy chủ, khiến người dùng hợp pháp không
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 8 =====
+7
+thể truy cập dịch vụ.
+c) Thiếu khả năng giám sát: Quản trị viên thường chỉ phát hiện ra sự cố khi hệ
+thống đã bị sập hoặc dữ liệu đã bị đánh cắp, do thiếu các cơ chế cảnh báo thời
+gian thực (Real-time Alerting).
+Do đó, nhu cầu xây dựng một giải pháp phòng thủ chủ động, có khả năng tự
+động phát hiện và ngăn chặn các hành vi tấn công ngay từ "trứng nước", đồng thời
+thông báo tức thì cho người quản trị là vô cùng cấp thiết .
+1.2. Lý do chọn đề tài
+Xuất phát từ thực trạng trên, nhóm nghiên cứu nhận thấy rằng việc chỉ dựa
+vào một lớp bảo vệ đơn lẻ (ví dụ: chỉ dùng mật khẩu mạnh hoặc chỉ chặn ở tầng ứng
+dụng) là chưa đủ an toàn trong môi trường mạng phức tạp hiện nay. Chiến lược
+"Defense-in-Depth" (Phòng thủ chiều sâu) – thiết lập nhiều lớp bảo vệ chồng lên
+nhau – là hướng đi đúng đắn nhất.
+Đề tài "Phát hiện và Ngăn chặn Tấn công Brute-force: Giải pháp phòng thủ đa
+lớp với Fail2Ban và Middleware tích hợp cảnh báo Telegram" được lựa chọn nghiên
+cứu và triển khai vì các lý do chiến lược sau :
+a) Tính thực tiễn và Ứng dụng cao: Hầu hết các hệ thống thông tin, từ các
+website doanh nghiệp nhỏ đến các hệ thống lớn, đều có module đăng nhập và
+đều đối mặt với nguy cơ Brute-force. Giải pháp của đề tài có thể dễ dàng tích
+hợp vào bất kỳ hệ thống nào chạy trên nền tảng Linux.
+b)Tối ưu hóa hiệu năng hệ thống: Việc kết hợp giữa Fail2Ban (bảo vệ tầng
+mạng - Layer 3/4) và Middleware (bảo vệ tầng ứng dụng - Layer 7) giúp giải
+quyết bài toán hiệu năng. Fail2Ban giúp chặn đứng các gói tin tấn công ngay
+từ tường lửa (iptables), giúp giảm tải đáng kể cho Web Server, trong khi
+Middleware giúp xử lý logic nghiệp vụ linh hoạt và tương tác thân thiện với
+người dùng.
+c) Nâng cao khả năng giám sát và phản ứng: Thay vì thụ động chờ đợi kiểm tra
+Log file định kỳ, việc tích hợp Telegram Bot API giúp chuyển đổi mô hình
+giám sát sang dạng chủ động (Active Monitoring). Quản trị viên có thể nhận
+được cảnh báo ngay trên thiết bị di động bất kể thời gian và địa điểm.
+d)Cơ hội nghiên cứu chuyên sâu: Đề tài là cơ hội tốt để nhóm nghiên cứu tìm
+hiểu sâu về cơ chế hoạt động của giao thức HTTP, cách thức quản lý Log hệ
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 9 =====
+8
+thống trên Linux, cấu hình Tường lửa (Firewall) và lập trình Backend hiện đại
+với Node.js.
+1.3. Mục tiêu nghiên cứu
+1.3.1. Mục tiêu tổng quát
+Mục tiêu xuyên suốt của đề tài là xây dựng thành công một hệ thống mô
+phỏng (Proof of Concept) có khả năng tự động phát hiện các hành vi đăng nhập bất
+thường mang dấu hiệu của tấn công Brute-force, thực hiện ngăn chặn tự động ở
+nhiều cấp độ, và gửi cảnh báo tức thì cho người quản trị hệ thống.
+1.3.2. Mục tiêu cụ thể
+Để đạt được mục tiêu tổng quát, đề tài tập trung giải quyết các nhiệm vụ cụ
+thể sau :
+a) Nghiên cứu lý thuyết:
+ Tìm hiểu sâu về cơ chế tấn công Brute-force và các biến thể của nó.
+ Nghiên cứu kiến trúc và cơ chế hoạt động của phần mềm Fail2Ban, 
+cách thức phân tích Log (Log Parsing) và tương tác với iptables.
+ Nghiên cứu kỹ thuật Rate Limiting (Giới hạn tốc độ) trong lập trình 
+ứng dụng Web.
+b)Xây dựng hệ thống thử nghiệm:
+ Phát triển Web Server sử dụng nền tảng Node.js và Framework 
+Express.js, bao gồm các module xác thực người dùng cơ bản.
+ Xây dựng công cụ tấn công giả lập (Attack Tool) bằng Python hoặc 
+Shell Script để mô phỏng chân thực hành vi của tin tặc.
+c) Triển khai giải pháp phòng thủ đa lớp:
+ Lớp 1 (Application Layer): Cấu hình Middleware để đếm số lần đăng
+nhập sai, đưa ra thông báo chặn thân thiện và kích hoạt Telegram Bot.
+ Lớp 2 (Network Layer): Cấu hình Fail2Ban để giám sát auth.log, tự
+động phát hiện IP tấn công và cập nhật quy tắc Firewall để chặn kết
+nối ở tầng mạng.
+d)Đánh giá và Kiểm chứng:
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 10 =====
+9
+ Thực hiện các kịch bản tấn công thực tế vào hệ thống đã được bảo vệ.
+ Đo lường và so sánh hiệu năng tiêu thụ tài nguyên (CPU, RAM) 
+1.4. Đối tượng và Phạm vi nghiên cứu
+1.4.1. Đối tượng nghiên cứu
+Đối tượng tấn công: Các kỹ thuật dò mật khẩu tự động thông qua giao thức 
+HTTP POST.
+Đối tượng phòng thủ:
+ Fail2Ban: Công cụ phòng chống xâm nhập (Intrusion Prevention 
+Software) dựa trên Log.
+ Iptables: Tường lửa tích hợp sẵn trong nhân Linux.
+ Node.js Middleware: Các hàm trung gian xử lý Request/Response 
+trong ứng dụng Web.
+ Telegram Bot API: Giao diện lập trình ứng dụng để gửi tin nhắn tự 
+động.
+1.4.2. Phạm vi nghiên cứu
+Môi trường triển khai: Hệ thống được triển khai trên máy ảo Ubuntu Server 
+20.04/22.04 (môi trường Linux tiêu chuẩn cho máy chủ).
+Công cụ hỗ trợ: Sử dụng Ngrok để public ứng dụng ra Internet, phục vụ cho
+việc kiểm thử truy cập và tấn công từ mạng ngoại vi (mạng 4G/Wifi khác).
+Giới hạn của đề tài:
+ Đề tài tập trung vào việc ngăn chặn tấn công Brute-force dựa trên địa
+chỉ IP nguồn (Source IP).
+ Các kỹ thuật tấn công nâng cao khác như Distributed Brute-force (tấn
+công phân tán từ Botnet) hay Credential Stuffing (sử dụng lộ lọt dữ
+liệu từ nguồn khác) nằm ngoài phạm vi nghiên cứu của đồ án này.
+1.5. Phương pháp nghiên cứu
+Đề tài áp dụng phương pháp nghiên cứu kết hợp giữa lý thuyết và thực
+nghiệm (Experimental Research), cụ thể theo các bước sau:
+a) Thu thập và Phân tích tài liệu: Tổng hợp các tài liệu kỹ thuật về bảo mật Web,
+tài liệu hướng dẫn (Documentation) của Fail2Ban, Node.js và các báo cáo an
+ninh mạng để xây dựng cơ sở lý luận vững chắc.
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 11 =====
+10
+b)Mô hình hóa hệ thống: Thiết kế sơ đồ kiến trúc hệ thống, sơ đồ luồng dữ liệu
+(Data Flow Diagram) khi có tấn công xảy ra để hình dung rõ ràng cơ chế hoạt
+động.
+c) Triển khai thực nghiệm (Lab):
+ Thiết lập môi trường máy ảo, cài đặt các gói phần mềm cần thiết.
+ Lập trình ứng dụng và kịch bản tấn công.
+ Cấu hình và tinh chỉnh các tham số bảo mật (số lần thử tối đa, 
+thời gian khóa...).
+d)Kiểm thử và Đánh giá (Testing & Evaluation):
+ Sử  dụng  công  cụ  giám  sát  hệ  thống  (htop)  để  đo  lường  tài
+nguyên máy chủ trong quá trình bị tấn công.
+ Ghi lại kết quả (Log, hình ảnh, video demo) để minh chứng cho
+tính đúng đắn của giải pháp.
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 12 =====
+11
+CHƯƠNG 2: CƠ SỞ LÝ THUYẾT VÀ CÔNG NGHỆ
+2.1. Tổng quan về Tấn công Brute-force
+2.1.1. Khái niệm và Phân loại
+Tấn công Brute-force (Dò mật khẩu) là một phương pháp tấn công mạng cổ điển 
+nhưng hiệu quả, trong đó kẻ tấn công sử dụng phương pháp "thử và sai" (trial-and-
+error) để đoán thông tin đăng nhập, khóa mã hóa hoặc tìm các trang web ẩn.
+Trong ngữ cảnh xác thực Web, Brute-force được chia làm các loại chính:
+● Simple Brute-force: Thử tất cả các tổ hợp ký tự có thể (Ví dụ: a, b, ... aa, 
+ab...). Phương pháp này tốn nhiều thời gian.
+● Dictionary Attack (Tấn công từ điển): Kẻ tấn công sử dụng một danh sách 
+các mật khẩu phổ biến (như "123456", "password", "admin123") để thử. Đây là
+phương pháp được sử dụng trong bài nghiên cứu này vì tính thực tế và tốc độ 
+cao.
+● Credential Stuffing: Sử dụng các cặp Username/Password bị lộ từ các vụ rò rỉ
+dữ liệu khác để thử đăng nhập vào hệ thống đích.
+2.1.2. Cơ chế và Hậu quả
+Một cuộc tấn công Brute-force thường diễn ra theo quy trình:
+ Reconnaissance (Thăm dò): Xác định mục tiêu (URL đăng nhập) và định 
+dạng dữ liệu (User/Pass).
+ Automation (Tự động hóa): Sử dụng các Script (Python, Bash) hoặc công cụ 
+(Hydra, Burp Suite) để gửi hàng loạt HTTP Request (POST).
+ Success/Failure Analysis: Dựa vào mã phản hồi HTTP (200 OK, 302 Found, 
+401 Unauthorized) để xác định mật khẩu đúng.
+Hậu quả:
+● Chiếm quyền tài khoản (Account Takeover): Truy cập trái phép vào dữ liệu 
+nhạy cảm.
+● Từ chối dịch vụ (DoS): Việc gửi hàng nghìn request mỗi giây có thể làm quá 
+tải máy chủ, khiến người dùng hợp lệ không thể truy cập.
+● Lãng phí tài nguyên: Tăng băng thông mạng và tải CPU/RAM của máy chủ.
+2.2. Nền tảng công nghệ Node.js và Express
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 13 =====
+12
+2.2.1. Node.js
+Node.js là một môi trường chạy mã JavaScript phía máy chủ (Server-side 
+runtime environment) dựa trên động cơ V8 của Google Chrome.
+● Đặc điểm: Sử dụng mô hình I/O không chặn (Non-blocking I/O) và hướng sự 
+kiện (Event-driven).
+● Ưu điểm trong dự án: Node.js xử lý rất tốt các tác vụ I/O như ghi log file liên
+tục – một yêu cầu bắt buộc để Fail2Ban có thể hoạt động hiệu quả.
+● Vai trò: Đóng vai trò là Web Server, nơi tiếp nhận các yêu cầu đăng nhập và 
+thực hiện logic xác thực.
+2.2.2. Express Framework
+Express là một Web Framework tối giản cho Node.js, cung cấp các tính năng 
+mạnh mẽ để xây dựng API.
+● Kiến trúc Middleware: Đây là thành phần cốt lõi được ứng dụng trong đề tài. 
+Middleware là các hàm trung gian có khả năng can thiệp vào Request và 
+Response trước khi chúng đến được trình xử lý chính.
+● Ứng dụng: Nhóm nghiên cứu sử dụng cơ chế Middleware để xây dựng tính 
+năng giới hạn tốc độ (Rate Limiting) ngay tại tầng ứng dụng.
+2.3. Giải pháp phòng thủ lớp Mạng: Fail2Ban
+2.3.1. Giới thiệu Fail2Ban
+Fail2Ban là một khung phòng chống xâm nhập (Intrusion Prevention 
+Framework) mã nguồn mở, được viết bằng Python. Nó hoạt động bằng cách quét các 
+tệp nhật ký (log files) hệ thống để tìm kiếm các dấu hiệu tấn công độc hại.
+2.3.2. Kiến trúc và Nguyên lý hoạt động
+Fail2Ban hoạt động dựa trên mô hình Jail (Nhà tù), bao gồm sự kết hợp giữa 
+Filter (Bộ lọc) và Action (Hành động).
+(Gợi ý: Bạn có thể vẽ sơ đồ: Log File -> Regex Matching -> Fail2Ban Server -> 
+Firewall/IPTables -> Block IP)
+ Monitoring (Giám sát): Fail2Ban liên tục đọc file log (ví dụ: /var/log/auth.log
+hoặc log tùy chỉnh của ứng dụng Node.js).
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 14 =====
+13
+ Detection (Phát hiện): Sử dụng các biểu thức chính quy (Regex - Regular 
+Expressions) được định nghĩa trong filter.d để tìm các dòng log báo lỗi đăng 
+nhập (ví dụ: [FAILED_LOGIN]).
+ Counting (Đếm lỗi): Mỗi khi tìm thấy một dòng khớp regex, bộ đếm lỗi cho 
+IP đó sẽ tăng lên.
+ Ban (Chặn): Nếu số lỗi vượt quá ngưỡng maxretry trong khoảng thời gian 
+findtime, Fail2Ban sẽ thực thi action.Hành động chính: Thêm quy tắc vào 
+IPTables (Tường lửa Linux) để từ chối (REJECT) hoặc loại bỏ (DROP) mọi 
+gói tin từ IP đó.
+ Alert (Cảnh báo): Đồng thời kích hoạt script gửi cảnh báo (trong đề tài này là 
+gửi tin nhắn Telegram).
+2.3.3. Các tham số cấu hình quan trọng
+ ignoreip: Danh sách các IP không bao giờ bị chặn (Whitelist), thường là 
+localhost (127.0.0.1).
+ bantime: Thời gian cấm (đơn vị giây).
+ findtime: Khoảng thời gian để đếm số lần lỗi.
+ maxretry: Số lần thử sai tối đa cho phép trước khi bị chặn.
+2.4. Giải pháp phòng thủ lớp Ứng dụng: Custom Middleware
+2.4.1. Kỹ thuật Rate Limiting (Giới hạn tốc độ)
+Rate Limiting là kỹ thuật kiểm soát lưu lượng truy cập mạng, giới hạn số lượng yêu 
+cầu mà một người dùng (Client) có thể gửi đến máy chủ trong một khung thời gian 
+nhất định.
+2.4.2. Cơ chế "Token Bucket" đơn giản hóa
+Trong phạm vi đề tài, nhóm xây dựng một Middleware tùy chỉnh sử dụng bộ nhớ 
+RAM (In-memory storage) để lưu trữ trạng thái.
+Thuật toán hoạt động:
+ Nhận diện: Xác định người dùng dựa trên địa chỉ IP (req.ip).
+ Theo dõi: Sử dụng một đối tượng (Object/Map) để lưu trữ cặp giá trị { IP : 
+{ count, startTime } }.
+ Kiểm tra:
+○ Mỗi khi có Request, kiểm tra xem startTime có nằm trong khung thời 
+gian cho phép (Window) hay không.
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 15 =====
+14
+○ Nếu hết thời gian: Reset count về 1.
+○ Nếu còn thời gian: Tăng count.
+ Quyết định:
+○ Nếu count > LIMIT: Ngắt kết nối ngay lập tức, trả về mã lỗi HTTP 429 
+Too Many Requests.
+○ Nếu count <= LIMIT: Cho phép request đi tiếp (next()).
+So sánh với Fail2Ban:
+ Ưu điểm: Phản hồi nhanh, có thể tùy biến thông báo lỗi thân thiện cho người 
+dùng, không cần quyền Root hệ thống.
+ Nhược điểm: Request vẫn đi vào đến Server (tiêu tốn tài nguyên xử lý của 
+Node.js), IP không bị chặn hoàn toàn ở tầng mạng.
+2.5. Hệ thống Cảnh báo & Giám sát (Telegram Integration)
+2.5.1. Vai trò
+Trong bảo mật, việc ngăn chặn là chưa đủ, quản trị viên cần có khả năng giám 
+sát (Monitoring) thời gian thực để biết hệ thống đang bị tấn công hay không.
+2.5.2. Telegram Bot API
+Nhóm sử dụng Telegram Bot API vì tính tiện lợi, miễn phí và độ trễ thấp.
+ Webhook/Polling: Trong đề tài này, ta sử dụng phương thức gửi chủ động 
+(Push Notification) thông qua HTTP POST Request.
+ Quy trình:
+o Fail2Ban (hoặc Middleware) phát hiện tấn công.
+o Hệ thống gọi Script (Bash/Node.js).
+o Script sử dụng curl hoặc axios để gửi request tới 
+endpoint:https://api.telegram.org/bot<TOKEN>/sendMessage
+o Tin nhắn bao gồm các thông tin: IP tấn công, Thời gian, Hành vi.
+CHƯƠNG 3: QUY TRÌNH TRIỂN KHAI HỆ THỐNG
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 16 =====
+15
+3.1. Thiết lập môi trường và Công cụ
+Trước khi đi vào lập trình, nhóm nghiên cứu đã chuẩn bị môi trường thử 
+nghiệm trên nền tảng ảo hóa để đảm bảo tính cô lập và an toàn.
+ Hệ điều hành: Ubuntu Server 22.04 LTS (Chạy trên VMware Workstation).
+ Môi trường thực thi: Node.js v18.x và NPM (Node Package Manager).
+ Công cụ bảo mật: Fail2Ban v0.11.
+ Ngôn ngữ hỗ trợ: Python 3 (để viết tool tấn công).
+Các lệnh cài đặt cơ bản:
+Bash
+sudo apt update
+sudo apt install nodejs npm fail2ban -y
+3.2. Xây dựng Web Server và Cơ chế Ghi Log (Node.js)
+Đây là thành phần trung tâm của hệ thống. Nhóm đã xây dựng file server.js sử 
+dụng Framework Express.js với hai cơ chế xử lý riêng biệt.
+3.2.1. Cấu trúc ứng dụng
+ Endpoint /login-vulnerable: Được thiết kế để mô phỏng một trang đăng nhập 
+yếu kém, không có cơ chế chặn, chỉ có nhiệm vụ ghi lại nhật ký (Log) các lần 
+đăng nhập sai để Fail2Ban xử lý.
+ Endpoint /login-secure: Được tích hợp Middleware để tự động chặn request 
+nếu vượt quá tần suất cho phép.
+3.2.2. Kỹ thuật Ghi Log (Logging)
+Để Fail2Ban có thể đọc được dữ liệu, định dạng log phải bao gồm thời gian 
+thực và địa chỉ IP. Nhóm đã xử lý vấn đề múi giờ (Timezone) để đảm bảo log đồng 
+bộ với giờ hệ thống.
+Đoạn mã xử lý ghi log trong server.js:
+JavaScript
+// Hàm ghi log chuẩn định dạng cho Fail2Ban
+function logFailure(ip, user) {
+    // Lấy giờ Việt Nam (Asia/Ho_Chi_Minh)
+    const time = new Date().toLocaleString("sv-SE", { timeZone: 
+"Asia/Ho_Chi_Minh" });
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 17 =====
+16
+    
+    // Định dạng: 2025-12-08 23:00:00 [FAILED_LOGIN] IP: ... User: ...
+    const logLine = `${time} [FAILED_LOGIN] IP: ${ip} User: ${user}\n`;
+    console.log(logLine.trim()); // In ra màn hình console
+}
+Kỹ thuật Pipeline: Để khắc phục vấn đề quyền hạn ghi file trên Linux, nhóm 
+sử dụng kỹ thuật đường ống (Pipeline) khi khởi chạy server, đảm bảo mọi log in ra 
+màn hình đều được lưu vào file vật lý:
+node server.js | tee -a auth.log
+3.3. Xây dựng Lớp phòng thủ Mạng (Fail2Ban)
+Sau khi có file log, nhóm tiến hành cấu hình Fail2Ban để "đọc hiểu" và phản 
+ứng lại các dòng log đó.
+3.3.1. Tạo Bộ lọc (Filter)
+Tạo file /etc/fail2ban/filter.d/node-app.conf sử dụng Biểu thức chính quy 
+(Regex) để bắt các dòng log lỗi.
+Cấu hình Filter:
+Ini, TOML
+[Definition]
+# Định dạng ngày tháng năm giờ phút giây
+datepattern = ^%%Y-%%m-%%d %%H:%%M:%%S
+# Regex khớp với dòng log: [FAILED_LOGIN] IP: <HOST>
+failregex = \[FAILED_LOGIN\] IP: <HOST>
+ignoreregex =
+3.3.2. Cấu hình Lồng giam (Jail)
+Tạo cấu hình trong /etc/fail2ban/jail.local để kích hoạt chế độ bảo vệ cho ứng 
+dụng Node.js.
+Cấu hình Jail:
+Ini, TOML
+[node-app]
+enabled = true
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 18 =====
+17
+port    = 3000
+filter  = node-app
+logpath = /home/llinh/bruteforce-demo/auth.log
+maxretry = 3          ; Cho phép sai tối đa 3 lần
+bantime  = 60         ; Thời gian cấm 60 giây
+action   = iptables-allports   ; Chặn toàn bộ cổng bằng IPTables
+           telegram            ; Gửi cảnh báo Telegram
+3.4. Tích hợp Hệ thống Cảnh báo (Telegram Bot)
+Để quản trị viên nhận được thông báo ngay lập tức khi có tấn công, nhóm đã 
+viết một Script Bash tùy chỉnh.
+3.4.1. Tạo Bot và lấy Token
+ Sử dụng BotFather trên Telegram để tạo bot mới.
+ Lấy API Token và Chat ID của người quản trị.
+3.4.2. Script gửi tin nhắn (telegram_alert.sh)
+Script này được Fail2Ban gọi tự động mỗi khi ban một IP. Nó sử dụng curl để 
+gửi HTTP POST request tới Telegram API.
+Nội dung Script:
+Bash
+#!/bin/bash
+TOKEN="8267224132:..."
+CHAT_ID="6439033859"
+IP=$1
+FAILURES=$2
+# Định dạng tin nhắn Markdown có Icon
+MESSAGE="🚨 *CẢNH BÁO BẢO MẬT* 🚨%0A%0A⚠  *IP:* \`$IP\`
+%0A👊 *Hành vi:* Tấn công Brute-force%0A🔢 *Số lần sai:* $FAILURES"
+curl -s -X POST "https://api.telegram.org/bot$TOKEN/sendMessage" \
+     -d chat_id="$CHAT_ID" \
+     -d text="$MESSAGE" \
+     -d parse_mode="Markdown" > /dev/null
+3.5. Phát triển Công cụ Tấn công Giả lập
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 19 =====
+18
+Để kiểm thử hệ thống, nhóm tự phát triển công cụ hacker_pro.py bằng Python. 
+Công cụ này thực hiện kỹ thuật Dictionary Attack (Tấn công từ điển).
+Các tính năng chính của Tool:
+ Đa luồng: Gửi request liên tục tốc độ cao.
+ Tự động nhận diện:
+○ Nếu nhận mã 401: Mật khẩu sai (Tiếp tục thử).
+○ Nếu nhận mã 429: Bị chặn bởi Middleware (Application Layer).
+○ Nếu mất kết nối (Connection Refused): Bị chặn bởi Fail2Ban (Network
+Layer).
+ Giao diện CLI: Hiển thị trạng thái tấn công trực quan với màu sắc.
+3.6. Kiểm thử và Vận hành
+Quy trình kiểm thử thực tế diễn ra như sau:
+a) Khởi động Server Node.js với lệnh ghi log.
+b) Khởi động dịch vụ Fail2Ban: sudo systemctl start fail2ban.
+c) Chạy công cụ tấn công hacker_pro.py, chọn mục tiêu /login-vulnerable.
+d) Quan sát Log server nhảy liên tục.
+e) Kiểm tra trạng thái Fail2Ban bằng lệnh sudo fail2ban-client status node-app để 
+xác nhận IP đã bị đưa vào danh sách đen.
+f) Kiểm tra tin nhắn cảnh báo trên điện thoại.
+CHƯƠNG 4: KẾT QUẢ ĐẠT ĐƯỢC VÀ DEMO HỆ THỐNG
+4.1. Các kết quả đạt được
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 20 =====
+19
+Sau quá trình nghiên cứu, xây dựng và thử nghiệm, nhóm thực hiện đã hoàn 
+thành các mục tiêu đề ra ban đầu. Hệ thống hoạt động ổn định và đạt được các kết 
+quả cụ thể sau:
+4.1.1. Về mặt kỹ thuật
+ Xây dựng thành công cơ chế ghi nhật ký (Logging) chuẩn: Khắc phục được
+vấn đề đồng bộ thời gian và định dạng log giữa ứng dụng Node.js và hệ thống 
+Linux, tạo tiền đề cho việc giám sát tự động.
+ Triển khai thành công Fail2Ban (Chặn lớp mạng): Hệ thống đã có khả năng
+tự động phát hiện các mẫu tấn công Brute-force trong file log và cập nhật quy 
+tắc tường lửa (IPTables) để ngắt kết nối IP tấn công ngay lập tức.
+ Phát triển thành công Middleware (Chặn lớp ứng dụng): Tích hợp được 
+module giới hạn tốc độ (Rate Limiting) vào luồng xử lý của Express.js, giúp 
+giảm tải cho cơ sở dữ liệu khi bị spam request.
+ Tích hợp cảnh báo thời gian thực: Kết nối thành công API của Telegram 
+Bot, đảm bảo quản trị viên nhận được thông tin cảnh báo (IP, thời gian, hành 
+vi) chỉ trong vòng 1-2 giây sau khi sự cố xảy ra.
+4.1.2. Về mặt hiệu quả bảo mật
+ Ngăn chặn triệt để Brute-force: Với cơ chế chặn IP, kẻ tấn công không thể 
+tiếp tục thử mật khẩu sau số lần quy định (3-5 lần), làm vô hiệu hóa hoàn toàn 
+phương pháp tấn công từ điển (Dictionary Attack).
+ Tiết kiệm tài nguyên máy chủ: Nhờ Fail2Ban chặn gói tin ngay từ tầng giao 
+vận (Transport Layer), máy chủ Web không cần tốn CPU và RAM để xử lý các
+yêu cầu từ IP độc hại, giúp hệ thống duy trì hiệu năng cao ngay cả khi bị tấn 
+công.
+ Tăng khả năng phản ứng: Hệ thống cảnh báo giúp người quản trị nắm bắt 
+tình hình thụ động mà không cần phải canh chừng màn hình log liên tục.
+4.2. Demo quy trình hoạt động thực tế
+Phần này trình bày chi tiết quy trình thử nghiệm hệ thống thông qua hình ảnh 
+thực tế, từ lúc khởi tạo tấn công, hệ thống phát hiện, ngăn chặn cho đến khi gửi thông
+báo.
+Bước 1: Chuẩn bị và Khởi chạy hệ thống
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 21 =====
+20
+Trước khi tấn công, Server Node.js được khởi động cùng với cơ chế theo dõi 
+log thời gian thực.
+Hình 4.1. Server đang hoạt động và ghi nhận log
+Mô tả: Màn hình Server hiển thị trạng thái sẵn sàng. Kỹ thuật đường ống 
+(pipeline) đang hoạt động để đẩy log ra file vật lý, sẵn sàng cho Fail2Ban 
+phân tích.
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 22 =====
+21
+Bước 2: Thực hiện tấn công giả lập (Attack)
+Sử dụng công cụ hacker_pro.py để giả lập một hacker đang cố gắng dò mật 
+khẩu của tài khoản admin.
+Hình 4.2. Giao diện công cụ tấn công bắt đầu chạy
+Bước 3: Cơ chế phòng thủ kích hoạt
+Hệ thống phản ứng lại theo hai kịch bản bảo mật đã thiết lập.
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 23 =====
+22
+Trường hợp A: Bị chặn bởi Middleware (Lớp Ứng dụng) Khi tấn công vào 
+trang /login-secure, mã nguồn Node.js tự động phát hiện và trả về lỗi.
+Hình 4.3. Middleware phát hiện và chặn spam
+Trường hợp B: Bị chặn bởi Fail2Ban (Lớp Mạng - Quan trọng) Khi tấn 
+công vào trang /login-vulnerable, Fail2Ban đọc log và ra lệnh chặn kết nối.
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 24 =====
+23
+Hình 4.4 Trạng thái của Fail2Ban
+Bước 5: Deploy trang web lên NgRok và thử nghiệm với Middleware
+Ngay sau khi nhập tài khoản mật khẩu sai 5 6 lần thì sẽ hiện thông báo bị chặn 
+vì phát hiện đăng nhập bất thường
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 25 =====
+24
+Hình 4.5. Trạng thái chặn của Midlleware khi nhập sai nhiều lần mật khẩu
+Bước 6: Deploy trang web lên NgRok và thử nghiệm với Test Fail2Ban
+Ngay sau khi nhập tài khoản mật khẩu sai 5 6 lần thì sẽ hiện thông báo bị chặn 
+vì phát hiện đăng nhập bất thường
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 26 =====
+25
+Hình 4.6 Trạng thái ngăn chặn của Fail2Ban khi nhập sai nhiều lần mật khẩu
+Bước 7: Nhận thông báo cảnh báo (Notification)
+Ngay sau khi lệnh chặn được thực thi, hệ thống gửi tin nhắn về điện thoại quản
+trị viên.
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 27 =====
+26
+Hình 4.7. Tin nhắn cảnh báo trên Telegram
+KẾT LUẬN
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 28 =====
+27
+Qua quá trình nghiên cứu và triển khai, đề tài "Phát hiện và Ngăn chặn Tấn
+công Brute-force: Giải pháp phòng thủ đa lớp với Fail2Ban và Middleware tích
+hợp cảnh báo Telegram" đã đạt được các mục tiêu đề ra, khẳng định tính hiệu quả
+của chiến lược  Phòng thủ chiều sâu (Defense-in-Depth). Hệ thống đã được xây
+dựng thành công trên nền tảng Node.js/Express.js và môi trường Linux, với khả năng
+tự động phát hiện các hành vi tấn công Brute-force thông qua việc phân tích log. Sự
+kết hợp giữa Middleware Rate Limiting ở tầng ứng dụng và Fail2Ban ở tầng mạng
+(sử dụng iptables) đã tạo ra một lá chắn mạnh mẽ, không chỉ vô hiệu hóa hoàn toàn
+các cuộc tấn công dò mật khẩu mà còn tối ưu hóa tài nguyên CPU và RAM của máy
+chủ. Đặc biệt, việc tích hợp Telegram Bot API đã thiết lập một cơ chế cảnh báo tức
+thời cho quản trị viên, chuyển đổi mô hình giám sát sang dạng chủ động, giúp nâng
+cao đáng kể khả năng phản ứng và bảo mật tổng thể cho ứng dụng web. Tuy nhiên,
+trong tương lai, cần tiếp tục nghiên cứu các giải pháp mở rộng như sử dụng Redis để
+lưu trữ trạng thái Rate Limiting và tích hợp các phương pháp chống tấn công phân
+tán (Distributed Brute-force) để hoàn thiện hệ thống hơn nữa.
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682
+
+===== 29 =====
+28
+TÀI LIỆU THAM KHẢO
+[1] OWASP Web Security Testing Guide (WSTG) – Chapter on Authentication 
+Testing (WSTG-ATHN-004). (Hướng dẫn kiểm thử an ninh web về Tấn công Brute-
+force).
+[2] Node.js Documentation (Latest Version). Official API Documentation. (Tài liệu 
+chính thức về môi trường chạy Node.js).
+[3] Express.js Documentation (Latest Version). Using Middleware. (Tài liệu về sử 
+dụng cơ chế Middleware trong Framework Express.js).
+[4] Fail2Ban Official Documentation. (Latest Version). Jails, Filters and Actions 
+Configuration. (Tài liệu chính thức về cấu hình Fail2Ban).
+[5] Iptables Documentation/Man Page. (Tài liệu về cấu hình và quy tắc Tường lửa 
+Iptables trên Linux).
+[6] Telegram Bot API Official Documentation. Methods for Sending Messages. 
+(Tài liệu về giao diện lập trình ứng dụng Telegram Bot).
+[7] OWASP Top 10. (Phiên bản gần nhất). A04:2021 – Insecure Design và 
+A07:2021 – Identification and Authentication Failures. (Các lỗ hổng bảo mật hàng 
+đầu của OWASP liên quan đến xác thực).
+[8] Mozilla Developer Network (MDN). HTTP Status Code 429 Too Many 
+Requests. (Giải thích về mã trạng thái HTTP 429).
+Downloaded by 07 Công ??c (lecongduc17032005@gmail.com)
+Scan to open on Studeersnel
+lOMoARcPSD|35192682

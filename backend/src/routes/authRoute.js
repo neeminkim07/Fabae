@@ -13,7 +13,7 @@ const passwordResetLimit = createRateLimit({ limit: 10, windowMs: 15 * 60 * 1000
 
 router.post("/signup", signUpLimit, signUp);
 
-router.post("/signin", signInLimit, signIn);
+router.post("/signin", requireTrustedOrigin, signInLimit, signIn);
 router.post("/forgot-password", requireTrustedOrigin, passwordResetRequestLimit, requestPasswordReset);
 router.post("/reset-password", requireTrustedOrigin, passwordResetLimit, resetPassword);
 

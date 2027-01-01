@@ -538,10 +538,15 @@ const MessageInput = ({ selectedConvo }: { selectedConvo: Conversation }) => {
         setIsDraggingFile(false);
       }}
       onDrop={handleDrop}
-      className={`min-h-[56px] space-y-3 border-t border-border bg-card p-3 transition-colors sm:p-4 ${isDraggingFile ? "bg-accent/70 ring-2 ring-inset ring-primary/60" : ""}`}
+      className={`min-h-[56px] shrink-0 space-y-3 border-t border-border bg-card p-3 transition-colors sm:p-4 ${isDraggingFile ? "bg-accent/70 ring-2 ring-inset ring-primary/60" : ""}`}
     >
       {imageFile && imagePreview && (
-        <div className="space-y-3 rounded-2xl border border-primary/25 bg-background/90 p-3 shadow-xs sm:p-4">
+        <div
+          className="beautiful-scrollbar max-h-[min(55dvh,520px)] space-y-3 overflow-x-hidden overflow-y-auto overscroll-y-contain rounded-2xl border border-primary/25 bg-background/90 p-3 shadow-xs focus-visible:outline-2 focus-visible:outline-primary sm:p-4"
+          tabIndex={0}
+          role="region"
+          aria-label="Chỉnh sửa ảnh"
+        >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-gradient-primary px-2.5 py-0.5 text-[11px] font-semibold text-white">
               <WandSparkles className="size-3" /> Studio ảnh OpenCV

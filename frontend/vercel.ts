@@ -32,9 +32,21 @@ export const config: VercelConfig = {
   ],
 
   rewrites: [
-    { source: "/api/:path*", destination: `${origin}/api/:path*` },
-    { source: "/avatars/:path*", destination: `${origin}/avatars/:path*` },
-    { source: "/theme-images/:path*", destination: `${origin}/theme-images/:path*` },
-    { source: "/(.*)", destination: "/index.html" },
-  ],
+  {
+    source: "/api/:path*",
+    destination: "https://fabae-api.onrender.com/api/:path*",
+  },
+  {
+    source: "/avatars/:path*",
+    destination: "https://fabae-api.onrender.com/avatars/:path*",
+  },
+  {
+    source: "/theme-images/:path*",
+    destination: "https://fabae-api.onrender.com/theme-images/:path*",
+  },
+  {
+    source: "/(.*)",
+    destination: "/index.html",
+  },
+],
 };

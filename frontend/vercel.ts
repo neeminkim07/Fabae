@@ -1,19 +1,36 @@
-import { backendOrigin, contentSecurityPolicy, securityHeaders } from "./hosting.ts";
+import { routes, type VercelConfig } from "@vercel/config/v1";
+import {
+  backendOrigin,
+  contentSecurityPolicy,
+  securityHeaders,
+} from "./hosting.ts";
 
 const origin = backendOrigin(process.env.FABAE_BACKEND_ORIGIN);
-const headers = {
-  ...securityHeaders,
-  "Content-Security-Policy": contentSecurityPolicy(origin),
-};
 
-export const config = {
+export const config: VercelConfig = {
   framework: "vite",
   buildCommand: "npm run build",
   outputDirectory: "dist",
-  headers: [{
-    source: "/((?!api(?:/|$)|avatars(?:/|$)|theme-images(?:/|$)).*)",
-    headers: Object.entries(headers).map(([key, value]) => ({ key, value })),
-  }],
+
+  headers: [
+    routes.header("/(.*)", [
+      { key: "X-Content-Type-Options", value: "nosniff" },
+      { key: "X-Frame-Options", value: "DENY" },
+      {
+        key: "Referrer-Policy",
+        value: securityHeaders["Referrer-Policy"],
+      },
+      {
+        key: "Permissions-Policy",
+        value: securityHeaders["Permissions-Policy"],
+      },
+      {
+        key: "Content-Security-Policy",
+        value: contentSecurityPolicy(origin),
+      },
+    ]),
+  ],
+
   rewrites: [
     { source: "/api/:path*", destination: `${origin}/api/:path*` },
     { source: "/avatars/:path*", destination: `${origin}/avatars/:path*` },

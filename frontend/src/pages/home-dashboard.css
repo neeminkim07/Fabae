@@ -70,19 +70,6 @@
 :root[data-theme-scene="summer"] .home-dashboard .home-panel { box-shadow: inset 0 3px color-mix(in srgb,#22d3ee 30%,transparent); }
 :root[data-theme-scene="halloween"] .home-dashboard .home-panel { box-shadow: inset 0 0 0 1px color-mix(in srgb,#f59e0b 14%,transparent); }
 :root[data-theme-scene="valentine"] .home-dashboard .home-panel { box-shadow: 0 14px 32px color-mix(in srgb,#f472b6 10%,transparent); }
-@media (min-width: 951px) {
-  :root[data-theme-scene="fashion"] .home-dashboard .home-grid { grid-template-columns: minmax(200px,.95fr) minmax(320px,1.75fr) minmax(210px,.95fr); }
-  :root[data-theme-scene="tech"] .home-dashboard .home-grid { grid-template-columns: minmax(170px,.86fr) minmax(340px,2fr) minmax(190px,.94fr); }
-  :root[data-theme-scene="nature"] .home-dashboard .home-grid { grid-template-columns: minmax(190px,1fr) minmax(340px,1.8fr) minmax(200px,1fr); }
-  :root[data-theme-scene="sakura"] .home-dashboard .home-grid { grid-template-columns: minmax(210px,1.08fr) minmax(310px,1.75fr) minmax(185px,.9fr); }
-  :root[data-theme-scene="tet"] .home-dashboard .home-grid { grid-template-columns: minmax(215px,1.1fr) minmax(320px,1.75fr) minmax(185px,.9fr); }
-  :root[data-theme-scene="christmas"] .home-dashboard .home-grid { grid-template-columns: minmax(185px,.95fr) minmax(350px,1.95fr) minmax(200px,1fr); }
-  :root[data-theme-scene="summer"] .home-dashboard .home-grid { grid-template-columns: minmax(175px,.9fr) minmax(350px,1.85fr) minmax(195px,1fr); }
-  :root[data-theme-scene="halloween"] .home-dashboard .home-grid { grid-template-columns: minmax(210px,1.1fr) minmax(315px,1.65fr) minmax(195px,.95fr); }
-  :root[data-theme-scene="valentine"] .home-dashboard .home-grid { grid-template-columns: minmax(195px,1fr) minmax(320px,1.7fr) minmax(205px,1.05fr); }
-  :root[data-theme-scene="sport"] .home-dashboard .home-grid { grid-template-columns: minmax(205px,1.08fr) minmax(300px,1.62fr) minmax(190px,.9fr); }
-  :root[data-theme-scene="beauty"] .home-dashboard .home-grid { grid-template-columns: minmax(190px,.95fr) minmax(320px,1.8fr) minmax(205px,1.05fr); }
-}
 .home-panel, .profile-settings-identity [data-slot="card"], .profile-settings-tabs, .profile-settings-panel [data-slot="card"] { transition: border-color .2s ease, box-shadow .2s ease, background-color .2s ease; }
 .home-header, .home-grid { max-width: 1600px; margin-inline: auto; }
 .home-header {

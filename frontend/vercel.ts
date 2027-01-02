@@ -13,7 +13,7 @@ export const config: VercelConfig = {
   outputDirectory: "dist",
 
   headers: [
-    routes.header("/((?!api/|avatars/|theme-images/).*)", [
+    routes.header("/((?!api|avatars|theme-images).*)", [
       { key: "X-Content-Type-Options", value: "nosniff" },
       { key: "X-Frame-Options", value: "DENY" },
       {

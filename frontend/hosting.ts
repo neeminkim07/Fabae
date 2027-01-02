@@ -31,6 +31,6 @@ export function contentSecurityPolicy(backend?: string) {
     "font-src 'self' data:",
     `connect-src 'self' https://api.giphy.com ${connections}`,
     "worker-src 'self' blob:",
-    "media-src 'self' blob:",
+    "media-src 'self' blob: https://*.giphy.com",
   ].join("; ");
 }

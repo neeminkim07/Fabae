@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
-import { ChevronDown, ChevronLeft, ChevronRight, Clipboard, Columns3, Download, Eye, FileSpreadsheet, Filter, Pencil, Plus, Search, ShieldCheck, Trash2, Upload, UserRoundCog, X } from "lucide-react";
+import { ChevronDown, ChevronLeft, ChevronRight, Clipboard, Columns3, Download, Eye, FileSpreadsheet, Filter, Pencil, Plus, Search, ShieldCheck, ShieldPlus, Trash2, Upload, UserRoundCog, X } from "lucide-react";
 import { toast } from "sonner";
 import AdminLayout from "@/components/admin/AdminLayout";
 import { AdminDetailPanel } from "@/components/admin/AdminWorkspace";
@@ -234,6 +234,17 @@ const AdminUsersPage = () => {
       toast.error(message || "Không xóa được tài khoản.");
     } finally { setDeleting(false); }
   };
+  const toggleAdminRole = async (account: AdminUserSummary) => {
+    if (account._id === user?._id && account.role === "admin") { toast.error("Bạn không thể tự gỡ quyền admin của mình."); return; }
+    try {
+      await reportService.setAdminUserRole(account._id, account.role === "admin" ? "user" : "admin");
+      toast.success(account.role === "admin" ? `Đã gỡ quyền admin của @${account.username}.` : `Đã cấp quyền admin cho @${account.username}.`);
+      await loadUsers();
+    } catch (error) {
+      const message = (error as { response?: { data?: { message?: string } } })?.response?.data?.message;
+      toast.error(message || "Không thể thay đổi quyền tài khoản.");
+    }
+  };
 
   const toggleSuspension = async () => {
     const account = pendingAccount;
@@ -371,7 +382,7 @@ const AdminUsersPage = () => {
                     status: <span className={`inline-flex items-center gap-2 rounded-full px-2.5 py-1 text-xs font-medium ${account.isSuspended ? "bg-destructive/10 text-destructive" : "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"}`}><span className={`size-1.5 rounded-full ${account.isSuspended ? "bg-destructive" : "bg-emerald-600 dark:bg-emerald-400"}`} />{account.isSuspended ? "Đã khóa" : "Đang hoạt động"}</span>,
                     createdAt: <span className="whitespace-nowrap text-muted-foreground">{new Date(account.createdAt).toLocaleDateString("vi-VN")}</span>,
                   };
-                  return <tr key={account._id} className="transition-colors hover:bg-muted/35"><td className="px-3 py-3"><input type="checkbox" aria-label={`Chọn tài khoản ${account.username}`} checked={selectedIds.includes(account._id)} onChange={() => toggleSelection(account)} className="accent-primary" /></td>{columns.filter((column) => visibleColumns.includes(column.key)).map((column) => <td key={column.key} className="max-w-64 truncate px-3 py-3">{cells[column.key]}</td>)}<td className="px-3 py-3"><div className="flex justify-end gap-1"><Button size="icon-sm" variant="ghost" aria-label={`Xem ${account.username}`} title="Xem chi tiết" onClick={() => void openDetails(account)}><Eye className="size-4" /></Button><Button size="icon-sm" variant="ghost" aria-label={`Sửa ${account.username}`} title={protectedRow ? "Không thể sửa tài khoản admin" : "Chỉnh sửa"} disabled={protectedRow} onClick={() => openEdit(account)}><Pencil className="size-4" /></Button><Button size="icon-sm" variant="ghost" aria-label={`Sao chép ${account.username}`} title="Chép thông tin vào clipboard" onClick={() => void copyAccounts([account])}><Clipboard className="size-4" /></Button><Button size="icon-sm" variant="ghost" aria-label={`Xóa ${account.username}`} title={protectedRow ? "Không thể xóa tài khoản admin" : "Xóa tài khoản"} disabled={protectedRow} onClick={() => beginDelete([account])}><Trash2 className="size-4" /></Button><Button size="icon-sm" variant="ghost" aria-label={`${account.isSuspended ? "Mở khóa" : "Khóa"} ${account.username}`} title={protectedRow ? "Tài khoản admin được bảo vệ" : account.isSuspended ? "Mở khóa" : "Khóa"} disabled={protectedRow || busyUserId === account._id} onClick={() => { setPendingAccount(account); setSuspensionReason(""); }}><ShieldCheck className={`size-4 ${account.isSuspended ? "text-emerald-600" : ""}`} /></Button></div></td></tr>;
+                  return <tr key={account._id} className="transition-colors hover:bg-muted/35"><td className="px-3 py-3"><input type="checkbox" aria-label={`Chọn tài khoản ${account.username}`} checked={selectedIds.includes(account._id)} onChange={() => toggleSelection(account)} className="accent-primary" /></td>{columns.filter((column) => visibleColumns.includes(column.key)).map((column) => <td key={column.key} className="max-w-64 truncate px-3 py-3">{cells[column.key]}</td>)}<td className="px-3 py-3"><div className="flex justify-end gap-1"><Button size="icon-sm" variant="ghost" aria-label={`Xem ${account.username}`} title="Xem chi tiết" onClick={() => void openDetails(account)}><Eye className="size-4" /></Button><Button size="icon-sm" variant="ghost" aria-label={`${account.role === "admin" ? "Gỡ quyền admin" : "Cấp quyền admin"} ${account.username}`} title={account.role === "admin" ? "Gỡ quyền admin" : "Cấp quyền admin"} disabled={account._id === user?._id} onClick={() => void toggleAdminRole(account)}><ShieldPlus className="size-4" /></Button><Button size="icon-sm" variant="ghost" aria-label={`Sửa ${account.username}`} title={protectedRow ? "Không thể sửa tài khoản admin" : "Chỉnh sửa"} disabled={protectedRow} onClick={() => openEdit(account)}><Pencil className="size-4" /></Button><Button size="icon-sm" variant="ghost" aria-label={`Sao chép ${account.username}`} title="Chép thông tin vào clipboard" onClick={() => void copyAccounts([account])}><Clipboard className="size-4" /></Button><Button size="icon-sm" variant="ghost" aria-label={`Xóa ${account.username}`} title={protectedRow ? "Không thể xóa tài khoản admin" : "Xóa tài khoản"} disabled={protectedRow} onClick={() => beginDelete([account])}><Trash2 className="size-4" /></Button><Button size="icon-sm" variant="ghost" aria-label={`${account.isSuspended ? "Mở khóa" : "Khóa"} ${account.username}`} title={protectedRow ? "Tài khoản admin được bảo vệ" : account.isSuspended ? "Mở khóa" : "Khóa"} disabled={protectedRow || busyUserId === account._id} onClick={() => { setPendingAccount(account); setSuspensionReason(""); }}><ShieldCheck className={`size-4 ${account.isSuspended ? "text-emerald-600" : ""}`} /></Button></div></td></tr>;
                 })}
               </tbody>
             </table>

@@ -1,25 +1,18 @@
 import { randomUUID } from "node:crypto";
-import { copyFile, mkdir, readFile, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { query } from "../libs/db.js";
 import { canViewStorySql } from "./storyController.js";
+import { isImageFilename, messageImageFilename, readPrivateImage, removePrivateImage, sendPrivateImage, uploadPrivateImage } from "../services/imageStorage.js";
 import {
   getMessageImageDimensions,
   getMessageImageExtension,
   hasAllowedMessageImageDimensions,
   hasValidImageSignature,
-  uploadsDirectory,
 } from "../middlewares/messageImageUpload.js";
 
 const validId = (id) => {
   const value = String(id ?? "");
   return /^\d{1,19}$/.test(value) && BigInt(value) > 0n && BigInt(value) <= 9223372036854775807n;
-};
-
-const localImageFilename = (url) => {
-  if (typeof url !== "string") return null;
-  const match = url.match(/^\/(?:api\/messages\/images|uploads)\/([\da-f-]{36}\.(?:jpg|png|webp|gif))$/i);
-  return match?.[1] ?? null;
 };
 
 export const listLibraryItems = async (req, res) => {
@@ -84,10 +77,8 @@ export const uploadToLibrary = async (req, res) => {
       return res.status(validation.status === 413 ? 413 : 400).json({ message: issue.message || "Ảnh không hợp lệ" });
     }
 
-    await mkdir(uploadsDirectory, { recursive: true });
     const filename = `${randomUUID()}${extension}`;
-    const filepath = path.join(uploadsDirectory, filename);
-    await writeFile(filepath, req.file.buffer, { flag: "wx" });
+    await uploadPrivateImage(filename, req.file.buffer);
     try {
       const inserted = await query(
         `INSERT INTO library_items (user_id, image_filename, source_type, source_id, source_created_at)
@@ -101,7 +92,7 @@ export const uploadToLibrary = async (req, res) => {
         sourceCreatedAt: row.source_created_at, savedAt: row.created_at,
       } });
     } catch (error) {
-      await unlink(filepath).catch(() => undefined);
+      await removePrivateImage(filename).catch(() => undefined);
       throw error;
     }
   } catch (error) {
@@ -126,7 +117,7 @@ export const saveToLibrary = async (req, res) => {
         [sourceId, req.user._id],
       );
       source = result.rows[0] && {
-        filename: localImageFilename(result.rows[0].img_url),
+        filename: messageImageFilename(result.rows[0].img_url),
         createdAt: result.rows[0].created_at,
       };
     } else {
@@ -139,15 +130,13 @@ export const saveToLibrary = async (req, res) => {
       source = result.rows[0] && { filename: result.rows[0].image_filename, createdAt: result.rows[0].created_at };
     }
     if (!source?.filename) return res.status(404).json({ message: "Không tìm thấy ảnh hoặc bạn không có quyền lưu ảnh này" });
-    if (!/^[\da-f-]{36}\.(?:jpg|png|webp|gif)$/i.test(source.filename)) {
+    if (!isImageFilename(source.filename)) {
       return res.status(400).json({ message: "Định dạng ảnh này chưa thể lưu vào thư viện" });
     }
 
     const extension = path.extname(source.filename).toLowerCase();
     const filename = `${randomUUID()}${extension}`;
-    const sourcePath = path.join(uploadsDirectory, source.filename);
-    const savedPath = path.join(uploadsDirectory, filename);
-    await copyFile(sourcePath, savedPath);
+    await uploadPrivateImage(filename, await readPrivateImage(source.filename));
     try {
       const saved = await query(
         `INSERT INTO library_items (user_id, image_filename, source_type, source_id, source_created_at)
@@ -161,7 +150,7 @@ export const saveToLibrary = async (req, res) => {
         savedAt: row.created_at,
       } });
     } catch (error) {
-      await unlink(savedPath).catch(() => undefined);
+      await removePrivateImage(filename).catch(() => undefined);
       if (error.code === "23505") return res.status(409).json({ message: "Ảnh này đã có trong thư viện" });
       throw error;
     }
@@ -178,19 +167,10 @@ export const getLibraryImage = async (req, res) => {
   try {
     const result = await query("SELECT image_filename FROM library_items WHERE id = $1 AND user_id = $2", [itemId, req.user._id]);
     const filename = result.rows[0]?.image_filename;
-    if (!filename || !/^[\da-f-]{36}\.(?:jpg|png|webp|gif)$/i.test(filename)) {
+    if (!isImageFilename(filename)) {
       return res.status(404).json({ message: "Không tìm thấy ảnh" });
     }
-    const contentType = ({ ".jpg": "image/jpeg", ".png": "image/png", ".webp": "image/webp", ".gif": "image/gif" })[path.extname(filename).toLowerCase()];
-    const image = await readFile(path.join(uploadsDirectory, filename));
-    res.set({
-      "Content-Type": contentType,
-      "Content-Length": image.length,
-      "Cache-Control": "private, no-store",
-      "X-Content-Type-Options": "nosniff",
-      "Content-Security-Policy": "default-src 'none'; sandbox",
-    });
-    return res.status(200).send(image);
+    return sendPrivateImage(res, filename, await readPrivateImage(filename));
   } catch (error) {
     if (error.code === "ENOENT") return res.status(404).json({ message: "Không tìm thấy ảnh" });
     console.error("Lỗi khi tải ảnh trong thư viện", error);
@@ -205,8 +185,8 @@ export const deleteLibraryItem = async (req, res) => {
     const result = await query("DELETE FROM library_items WHERE id = $1 AND user_id = $2 RETURNING image_filename", [itemId, req.user._id]);
     const filename = result.rows[0]?.image_filename;
     if (!filename) return res.status(404).json({ message: "Không tìm thấy ảnh" });
-    await unlink(path.join(uploadsDirectory, filename)).catch((error) => {
-      if (error.code !== "ENOENT") console.error("Không xóa được tệp ảnh thư viện", error);
+    await removePrivateImage(filename).catch((error) => {
+      console.error("Không xóa được tệp ảnh thư viện", error);
     });
     return res.sendStatus(204);
   } catch (error) {

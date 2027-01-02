@@ -2,19 +2,16 @@ import { query } from "../libs/db.js";
 import { createDirectConversation } from "../services/conversationService.js";
 import { createAndUpdateMessage, emitNewMessage } from "../utils/messageHelper.js";
 import { io } from "../socket/index.js";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
-import path from "node:path";
 import { randomUUID } from "node:crypto";
+import { isImageFilename, messageImageFilename, readPrivateImage, sendPrivateImage, uploadPrivateImage } from "../services/imageStorage.js";
 import {
   getMessageImageDimensions,
   getMessageImageExtension,
   hasAllowedMessageImageDimensions,
   hasValidImageSignature,
-  uploadsDirectory,
 } from "../middlewares/messageImageUpload.js";
 
-const isMessageImageUrl = (value) => typeof value === "string"
-  && /^\/(?:api\/messages\/images|uploads)\/[\da-f-]{36}\.(?:jpg|png|webp|gif)$/i.test(value);
+const isMessageImageUrl = (value) => Boolean(messageImageFilename(value));
 const allowedImageExpirySeconds = new Set([3600, 86400, 604800]);
 
 const validateImageExpiry = (imgUrl, imageExpirySeconds) => {
@@ -81,9 +78,8 @@ export const uploadMessageImage = async (req, res) => {
       return res.status(status).json({ message: validationError.message || "Ảnh bị hỏng hoặc không hợp lệ" });
     }
 
-    await mkdir(uploadsDirectory, { recursive: true });
     const filename = `${randomUUID()}${extension}`;
-    await writeFile(path.join(uploadsDirectory, filename), req.file.buffer, { flag: "wx" });
+    await uploadPrivateImage(filename, req.file.buffer);
     return res.status(201).json({ imgUrl: `/api/messages/images/${filename}` });
   } catch (error) {
     console.error("Lỗi khi lưu ảnh tin nhắn", error);
@@ -93,7 +89,7 @@ export const uploadMessageImage = async (req, res) => {
 
 export const getMessageImage = async (req, res) => {
   const { filename } = req.params;
-  if (!/^[\da-f-]{36}\.(?:jpg|png|webp|gif)$/i.test(filename)) {
+  if (!isImageFilename(filename)) {
     return res.status(404).json({ message: "Không tìm thấy ảnh" });
   }
   const imageUrl = `/api/messages/images/${filename}`;
@@ -108,17 +104,7 @@ export const getMessageImage = async (req, res) => {
     );
     if (!access.rowCount) return res.status(404).json({ message: "Không tìm thấy ảnh" });
 
-    const extension = path.extname(filename).toLowerCase();
-    const contentType = ({ ".jpg": "image/jpeg", ".png": "image/png", ".webp": "image/webp", ".gif": "image/gif" })[extension];
-    const image = await readFile(path.join(uploadsDirectory, filename));
-    res.set({
-      "Content-Type": contentType,
-      "Content-Length": image.length,
-      "Cache-Control": "private, no-store",
-      "X-Content-Type-Options": "nosniff",
-      "Content-Security-Policy": "default-src 'none'; sandbox",
-    });
-    return res.status(200).send(image);
+    return sendPrivateImage(res, filename, await readPrivateImage(filename));
   } catch (error) {
     if (error.code === "ENOENT") return res.status(404).json({ message: "Không tìm thấy ảnh" });
     console.error("Lỗi khi tải ảnh tin nhắn", error);

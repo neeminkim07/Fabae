@@ -1,11 +1,11 @@
 import express from "express";
 import multer from "multer";
-import { mkdir, writeFile } from "node:fs/promises";
-import path from "node:path";
 import { createHmac, randomUUID } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { query } from "../libs/db.js";
 import { adminOnly } from "../middlewares/authMiddleware.js";
+import { storePublicImage } from "../services/imageStorage.js";
+import { getMessageImageExtension, hasValidImageSignature } from "../middlewares/messageImageUpload.js";
 
 const customer = express.Router();
 const admin = express.Router();
@@ -89,14 +89,24 @@ admin.post("/generate-artwork", async (req,res) => {
     if (typeof encoded !== "string") return res.status(502).json({ message: "Dịch vụ AI không trả về artwork." });
     const bytes = Buffer.from(encoded, "base64");
     if (!bytes.length || bytes.length > 16 * 1024 * 1024) return res.status(502).json({ message: "Ảnh tạo ra không hợp lệ hoặc vượt quá giới hạn lưu trữ." });
-    await mkdir(imagesDirectory, { recursive: true });
     const filename = randomUUID() + ".webp";
-    await writeFile(path.join(imagesDirectory, filename), bytes);
-    res.json({ artworkUrl: "/theme-images/" + filename });
+    res.json({ artworkUrl: await storePublicImage("themes", filename, bytes) });
   } catch (error) {
     console.error("Theme artwork generation failed", error instanceof Error ? error.message : "Unknown error");
     res.status(502).json({ message: "Không kết nối được dịch vụ tạo ảnh. Kiểm tra kết nối mạng của backend rồi thử lại." });
   }
 });
-admin.post("/image", upload, async (req,res) => { try { const extension=({"image/jpeg":"jpg","image/png":"png","image/webp":"webp"})[req.file?.mimetype];if(!extension)return res.status(400).json({message:"Chọn ảnh JPG, PNG hoặc WebP."});await mkdir(imagesDirectory,{recursive:true});const filename=randomUUID()+"."+extension;await writeFile(path.join(imagesDirectory,filename),req.file.buffer);res.json({artworkUrl:"/theme-images/"+filename}); } catch(e) { sendError(res,e); } });
+admin.post("/image", upload, async (req, res) => {
+  const image = req.file;
+  const extension = getMessageImageExtension(image?.mimetype);
+  if (!extension || extension === ".gif" || !hasValidImageSignature(image.mimetype, image.buffer)) {
+    return res.status(400).json({ message: "Chọn ảnh JPG, PNG hoặc WebP hợp lệ." });
+  }
+  try {
+    const filename = randomUUID() + extension;
+    res.json({ artworkUrl: await storePublicImage("themes", filename, image.buffer) });
+  } catch (error) {
+    sendError(res, error);
+  }
+});
 export { customer as themeStoreCustomerRoute, admin as themeStoreAdminRoute, imagesDirectory as themeImagesDirectory };

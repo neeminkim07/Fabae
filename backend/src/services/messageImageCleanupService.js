@@ -1,13 +1,5 @@
-import { unlink } from "node:fs/promises";
-import path from "node:path";
 import { query } from "../libs/db.js";
-import { uploadsDirectory } from "../middlewares/messageImageUpload.js";
-
-const localImageFilename = (url) => {
-  if (typeof url !== "string") return null;
-  const match = url.match(/^\/(?:api\/messages\/images|uploads)\/([\da-f-]{36}\.(?:jpg|png|webp|gif))$/i);
-  return match?.[1] ?? null;
-};
+import { messageImageFilename, removePrivateImage } from "./imageStorage.js";
 
 export const cleanupExpiredMessageImages = async () => {
   const expired = await query(
@@ -20,16 +12,19 @@ export const cleanupExpiredMessageImages = async () => {
 
   let cleaned = 0;
   for (const message of expired.rows) {
-    const filename = localImageFilename(message.img_url);
+    const filename = messageImageFilename(message.img_url);
     if (!filename) {
       console.error("Bỏ qua dọn ảnh hết hạn có đường dẫn không hợp lệ", String(message.id));
       continue;
     }
 
     try {
-      await unlink(path.join(uploadsDirectory, filename)).catch((error) => {
-        if (error.code !== "ENOENT") throw error;
-      });
+      const stillUsed = await query(
+        `SELECT 1 FROM messages WHERE img_url = ANY($1::text[])
+         AND (image_expires_at IS NULL OR image_expires_at > NOW()) LIMIT 1`,
+        [[`/api/messages/images/${filename}`, `/uploads/${filename}`]],
+      );
+      if (!stillUsed.rowCount) await removePrivateImage(filename);
       const updated = await query(
         `UPDATE messages SET img_url = NULL, updated_at = NOW()
          WHERE id = $1 AND img_url = $2 AND image_expires_at <= NOW()

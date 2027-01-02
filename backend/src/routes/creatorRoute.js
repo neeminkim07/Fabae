@@ -1,12 +1,12 @@
 import express from "express";
 import multer from "multer";
 import { randomUUID } from "node:crypto";
-import { mkdir, writeFile } from "node:fs/promises";
-import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { query, withTransaction } from "../libs/db.js";
 import { CreatorError, requireId, listProducts, getProduct, saveProduct, bulkProducts, listCategories, validateProduct, productFilterOptions } from "../services/creatorProductService.js";
 import { readProductFile, writeProductFile } from "../services/creatorProductFiles.js";
+import { storePublicImage } from "../services/imageStorage.js";
+import { getMessageImageExtension, hasValidImageSignature } from "../middlewares/messageImageUpload.js";
 
 const customer = express.Router();
 const admin = express.Router();
@@ -49,12 +49,13 @@ admin.get("/categories", json(() => listCategories()));
 admin.get("/products/filter-options", json(() => productFilterOptions()));
 admin.post("/products", json((r) => saveProduct(r.body)));
 admin.post("/products/image", upload, handle(async (r,res) => {
-  const extension = ({ "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/gif": "gif" })[r.file?.mimetype];
-  if (!extension) throw new CreatorError("Chọn ảnh JPG, PNG, WebP hoặc GIF");
-  const filename = randomUUID() + "." + extension;
-  await mkdir(creatorImagesDirectory,{ recursive: true });
-  await writeFile(path.join(creatorImagesDirectory,filename),r.file.buffer);
-  res.json({ imagePath: "/creator-images/" + filename });
+  const image = r.file;
+  const extension = getMessageImageExtension(image?.mimetype);
+  if (!extension || !hasValidImageSignature(image.mimetype, image.buffer)) {
+    throw new CreatorError("Chọn ảnh JPG, PNG, WebP hoặc GIF hợp lệ");
+  }
+  const filename = randomUUID() + extension;
+  res.json({ imagePath: await storePublicImage("creator", filename, image.buffer) });
 }));
 admin.post("/products/bulk", json((r) => bulkProducts(r.body.ids,r.body.action)));
 admin.get("/products/export", handle(async (r,res) => {

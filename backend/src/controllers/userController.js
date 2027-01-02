@@ -5,7 +5,8 @@ import { randomUUID } from "node:crypto";
 import { v2 as cloudinary } from "cloudinary";
 import { avatarsDirectory, hasValidAvatarImageSignature, uploadImageFromBuffer } from "../middlewares/uploadMiddleware.js";
 import { query, withTransaction } from "../libs/db.js";
-import { getMessageImageExtension, uploadsDirectory } from "../middlewares/messageImageUpload.js";
+import { getMessageImageExtension } from "../middlewares/messageImageUpload.js";
+import { hasCloudinaryConfig, isImageFilename, removePrivateImage } from "../services/imageStorage.js";
 import { io } from "../socket/index.js";
 import { mapUser } from "../utils/dbMappers.js";
 
@@ -147,7 +148,7 @@ export const deleteAccount = async (req, res) => {
         ...stories.rows.map((row) => row.image_filename),
         ...library.rows.map((row) => row.image_filename),
         ...messages.rows.map((row) => path.basename(row.img_url)),
-      ].filter((filename) => /^[\da-f-]{36}\.(?:jpg|png|webp|gif)$/i.test(filename)));
+      ].filter(isImageFilename));
 
       await client.query("DELETE FROM notifications WHERE actor_id = $1", [req.user._id]);
       await client.query(
@@ -186,11 +187,16 @@ export const deleteAccount = async (req, res) => {
       secure: process.env.NODE_ENV === "production",
       sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
     });
-    await Promise.all(deleted.mediaFilenames.map((filename) =>
-      unlink(path.join(uploadsDirectory, filename)).catch((error) => {
-        if (error.code !== "ENOENT") console.error("Không dọn được ảnh của tài khoản đã xóa", filename, error);
-      }),
-    ));
+    for (const filename of deleted.mediaFilenames) {
+      try {
+        const remaining = await query("SELECT 1 FROM messages WHERE img_url = ANY($1::text[]) LIMIT 1", [
+          [`/api/messages/images/${filename}`, `/uploads/${filename}`],
+        ]);
+        if (!remaining.rowCount) await removePrivateImage(filename);
+      } catch (error) {
+        console.error("Không dọn được ảnh của tài khoản đã xóa", filename, error);
+      }
+    }
     if (deleted.avatarId) {
       await cloudinary.uploader.destroy(deleted.avatarId).catch((error) => {
         console.error("Không xóa được avatar Cloudinary của tài khoản đã xóa", error);
@@ -281,16 +287,13 @@ export const uploadAvatar = async (req, res) => {
 
     let avatarUrl;
     let avatarId = null;
-    const cloudinaryConfigured = Boolean(process.env.CLOUDINARY_CLOUD_NAME && process.env.CLOUDINARY_API_KEY && process.env.CLOUDINARY_API_SECRET);
-    if (cloudinaryConfigured) {
-      try {
-        const uploaded = await uploadImageFromBuffer(req.file.buffer);
-        avatarUrl = uploaded.secure_url;
-        avatarId = uploaded.public_id;
-        newPublicId = uploaded.public_id;
-      } catch (error) {
-        console.warn("Cloudinary không nhận ảnh đại diện; lưu ảnh cục bộ thay thế", error.message);
-      }
+    if (hasCloudinaryConfig()) {
+      const uploaded = await uploadImageFromBuffer(req.file.buffer);
+      avatarUrl = uploaded.secure_url;
+      avatarId = uploaded.public_id;
+      newPublicId = uploaded.public_id;
+    } else if (process.env.NODE_ENV === "production") {
+      return res.status(503).json({ message: "Dịch vụ lưu ảnh đại diện chưa được cấu hình." });
     }
 
     if (!avatarUrl) {
@@ -313,6 +316,7 @@ export const uploadAvatar = async (req, res) => {
       if (newPublicId) await cloudinary.uploader.destroy(newPublicId).catch(() => undefined);
       return res.status(404).json({ message: "Người dùng không tồn tại" });
     }
+    newPublicId = null;
 
     const previous = current.rows[0];
     if (previous.avatar_id && previous.avatar_id !== avatarId) {
@@ -325,6 +329,7 @@ export const uploadAvatar = async (req, res) => {
         });
       }
     }
+    localFilename = null;
 
     const visibleTo = await query(
       `SELECT DISTINCT user_id FROM (

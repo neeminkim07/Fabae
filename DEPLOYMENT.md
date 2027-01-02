@@ -21,7 +21,7 @@ Chỉ bật `TRUST_PROXY_HOPS=1` khi xác nhận service nhận request qua mộ
 
 ## 2. Frontend trên Vercel
 
-Tạo project từ cùng repo và chọn **Root Directory** là `frontend`. Bản Vercel mặc định dùng `https://fabae-api.onrender.com`. Nếu dùng backend khác, đặt `FABAE_BACKEND_ORIGIN` bằng origin HTTPS của backend đó cho các môi trường Preview và Production cần dùng. Tệp `frontend/vercel.ts` cấu hình build Vite, chuyển tiếp API và ảnh, thêm header bảo mật và hỗ trợ mở trực tiếp các trang React.
+Tạo project từ cùng repo và chọn **Root Directory** là `frontend`. Tệp `frontend/vercel.json` cấu hình build Vite, chuyển tiếp API và ảnh, thêm header bảo mật và hỗ trợ mở trực tiếp các trang React. Khi chạy trên Vercel, frontend lấy địa chỉ Socket.IO từ đích chuyển tiếp `/api`. Nếu đổi backend Render, cập nhật các đích chuyển tiếp và địa chỉ HTTPS/WSS trong CSP ở cùng tệp.
 
 Đặt `VITE_GIPHY_API_KEY` trên Vercel nếu cần GIF. Các khóa Gemini, OpenAI, Cloudinary, khóa JWT và chuỗi kết nối database thuộc môi trường Render. Dùng URL Vercel ổn định cho `CLIENT_URL` để refresh, đăng xuất và kết nối Socket.IO dùng cùng origin đã đăng ký.
 

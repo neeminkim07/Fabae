@@ -1,7 +1,5 @@
-const deployedBackendOrigin = "https://fabae-api.onrender.com";
-
-export function backendOrigin(value: string | undefined) {
-  const url = new URL(value?.trim() || deployedBackendOrigin);
+export function backendOrigin(value: string) {
+  const url = new URL(value.trim());
   if (url.protocol !== "https:" || url.username || url.password ||
       url.pathname !== "/" || url.search || url.hash) {
     throw new Error("FABAE_BACKEND_ORIGIN phải là một origin HTTPS, ví dụ https://fabae-api.onrender.com.");

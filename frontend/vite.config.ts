@@ -3,10 +3,11 @@ import react from '@vitejs/plugin-react'
 import path from "path"
 import tailwindcss from "@tailwindcss/vite"
 import { backendOrigin, contentSecurityPolicy, securityHeaders } from "./hosting.ts";
+import vercelConfig from "./vercel.json" with { type: "json" };
 
-const hostedBackend = process.env.VERCEL === "1" || process.env.FABAE_BACKEND_ORIGIN
-  ? backendOrigin(process.env.FABAE_BACKEND_ORIGIN)
-  : undefined;
+const hostedBackend = process.env.VERCEL === "1"
+  ? backendOrigin(new URL(vercelConfig.rewrites.find(({ source }) => source === "/api/:path*")!.destination).origin)
+  : process.env.FABAE_BACKEND_ORIGIN ? backendOrigin(process.env.FABAE_BACKEND_ORIGIN) : undefined;
 
 // https://vite.dev/config/
 export default defineConfig({

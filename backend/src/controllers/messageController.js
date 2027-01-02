@@ -4,12 +4,7 @@ import { createAndUpdateMessage, emitNewMessage } from "../utils/messageHelper.j
 import { io } from "../socket/index.js";
 import { randomUUID } from "node:crypto";
 import { isImageFilename, messageImageFilename, readPrivateImage, sendPrivateImage, uploadPrivateImage } from "../services/imageStorage.js";
-import {
-  getMessageImageDimensions,
-  getMessageImageExtension,
-  hasAllowedMessageImageDimensions,
-  hasValidImageSignature,
-} from "../middlewares/messageImageUpload.js";
+import { UploadedImageError, validateUploadedImage } from "../services/uploadedImageValidation.js";
 
 const isMessageImageUrl = (value) => Boolean(messageImageFilename(value));
 const allowedImageExpirySeconds = new Set([3600, 86400, 604800]);
@@ -29,16 +24,6 @@ export const uploadMessageImage = async (req, res) => {
   if (!/^\d{1,19}$/.test(conversationId) || BigInt(conversationId) <= 0n || BigInt(conversationId) > 9223372036854775807n) {
     return res.status(400).json({ message: "Cần chọn cuộc trò chuyện hợp lệ để tải ảnh lên" });
   }
-  const extension = getMessageImageExtension(req.file.mimetype);
-  if (!extension || !hasValidImageSignature(req.file.mimetype, req.file.buffer)) {
-    return res.status(400).json({ message: "Định dạng ảnh không được hỗ trợ" });
-  }
-  const dimensions = getMessageImageDimensions(req.file.mimetype, req.file.buffer);
-  if (!dimensions) return res.status(400).json({ message: "Dữ liệu ảnh không hợp lệ hoặc không đọc được kích thước" });
-  if (!hasAllowedMessageImageDimensions(dimensions)) {
-    return res.status(413).json({ message: "Ảnh vượt giới hạn 25 triệu điểm ảnh" });
-  }
-
   try {
     const membership = await query(
       `SELECT 1 FROM conversation_participants p
@@ -53,35 +38,12 @@ export const uploadMessageImage = async (req, res) => {
     );
     if (!membership.rowCount) return res.status(403).json({ message: "Bạn không thể tải ảnh lên cuộc trò chuyện này" });
 
-    const imageProcessorUrl = new URL(process.env.IMAGE_PROCESSOR_URL || "http://127.0.0.1:8001/process");
-    imageProcessorUrl.pathname = "/validate";
-    imageProcessorUrl.search = "";
-    let validationResponse;
-    try {
-      validationResponse = await fetch(imageProcessorUrl, {
-        method: "POST",
-        headers: { "Content-Type": req.file.mimetype },
-        body: req.file.buffer,
-        signal: AbortSignal.timeout(15_000),
-      });
-    } catch (error) {
-      const timedOut = error.name === "TimeoutError" || error.name === "AbortError";
-      return res.status(503).json({
-        message: timedOut
-          ? "Kiểm tra ảnh mất quá nhiều thời gian. Hãy thử ảnh nhỏ hơn."
-          : "Không kết nối được dịch vụ Python/OpenCV. Hãy khởi động image_service trước khi gửi ảnh.",
-      });
-    }
-    if (!validationResponse.ok) {
-      const validationError = await validationResponse.json().catch(() => ({}));
-      const status = validationResponse.status === 413 ? 413 : 400;
-      return res.status(status).json({ message: validationError.message || "Ảnh bị hỏng hoặc không hợp lệ" });
-    }
-
+    const extension = await validateUploadedImage(req.file);
     const filename = `${randomUUID()}${extension}`;
     await uploadPrivateImage(filename, req.file.buffer);
     return res.status(201).json({ imgUrl: `/api/messages/images/${filename}` });
   } catch (error) {
+    if (error instanceof UploadedImageError) return res.status(error.status).json({ message: error.message });
     console.error("Lỗi khi lưu ảnh tin nhắn", error);
     return res.status(500).json({ message: "Không thể lưu ảnh" });
   }

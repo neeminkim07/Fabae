@@ -8,7 +8,7 @@ const imageExtensions = new Map([
   ["image/webp", ".webp"],
   ["image/gif", ".gif"],
 ]);
-const MAX_IMAGE_PIXELS = 25_000_000;
+export const MAX_IMAGE_PIXELS = 25_000_000;
 const JPEG_START_OF_FRAME = new Set([
   0xc0, 0xc1, 0xc2, 0xc3, 0xc5, 0xc6, 0xc7, 0xc9, 0xca, 0xcb, 0xcd, 0xce, 0xcf,
 ]);

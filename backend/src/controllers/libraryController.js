@@ -3,12 +3,7 @@ import path from "node:path";
 import { query } from "../libs/db.js";
 import { canViewStorySql } from "./storyController.js";
 import { isImageFilename, messageImageFilename, readPrivateImage, removePrivateImage, sendPrivateImage, uploadPrivateImage } from "../services/imageStorage.js";
-import {
-  getMessageImageDimensions,
-  getMessageImageExtension,
-  hasAllowedMessageImageDimensions,
-  hasValidImageSignature,
-} from "../middlewares/messageImageUpload.js";
+import { UploadedImageError, validateUploadedImage } from "../services/uploadedImageValidation.js";
 
 const validId = (id) => {
   const value = String(id ?? "");
@@ -48,35 +43,9 @@ export const listLibraryItems = async (req, res) => {
 
 export const uploadToLibrary = async (req, res) => {
   if (!req.file) return res.status(400).json({ message: "Chọn ảnh JPEG, PNG, WebP hoặc GIF" });
-  const extension = getMessageImageExtension(req.file.mimetype);
-  if (!extension || !hasValidImageSignature(req.file.mimetype, req.file.buffer)) {
-    return res.status(400).json({ message: "Định dạng ảnh không được hỗ trợ" });
-  }
-  const dimensions = getMessageImageDimensions(req.file.mimetype, req.file.buffer);
-  if (!dimensions) return res.status(400).json({ message: "Ảnh không hợp lệ hoặc không đọc được kích thước" });
-  if (!hasAllowedMessageImageDimensions(dimensions)) return res.status(413).json({ message: "Ảnh vượt giới hạn 25 triệu điểm ảnh" });
 
   try {
-    const processorUrl = new URL(process.env.IMAGE_PROCESSOR_URL || "http://127.0.0.1:8001/process");
-    processorUrl.pathname = "/validate";
-    processorUrl.search = "";
-    let validation;
-    try {
-      validation = await fetch(processorUrl, {
-        method: "POST",
-        headers: { "Content-Type": req.file.mimetype },
-        body: req.file.buffer,
-        signal: AbortSignal.timeout(15_000),
-      });
-    } catch (error) {
-      const timedOut = error.name === "TimeoutError" || error.name === "AbortError";
-      return res.status(503).json({ message: timedOut ? "Kiểm tra ảnh quá thời gian" : "Không kết nối được dịch vụ Python/OpenCV" });
-    }
-    if (!validation.ok) {
-      const issue = await validation.json().catch(() => ({}));
-      return res.status(validation.status === 413 ? 413 : 400).json({ message: issue.message || "Ảnh không hợp lệ" });
-    }
-
+    const extension = await validateUploadedImage(req.file);
     const filename = `${randomUUID()}${extension}`;
     await uploadPrivateImage(filename, req.file.buffer);
     try {
@@ -96,6 +65,7 @@ export const uploadToLibrary = async (req, res) => {
       throw error;
     }
   } catch (error) {
+    if (error instanceof UploadedImageError) return res.status(error.status).json({ message: error.message });
     console.error("Lỗi khi tải ảnh riêng vào thư viện", error);
     return res.status(500).json({ message: "Không thể tải ảnh vào thư viện" });
   }

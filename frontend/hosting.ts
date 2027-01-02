@@ -29,7 +29,7 @@ export function contentSecurityPolicy(backend?: string) {
     "style-src 'self' 'unsafe-inline'",
     `img-src 'self' data: blob: https://res.cloudinary.com https://*.giphy.com ${images}`,
     "font-src 'self' data:",
-    `connect-src 'self' https://api.giphy.com ${connections}`,
+    `connect-src 'self' https://api.giphy.com https://*.giphy.com ${connections}`,
     "worker-src 'self' blob:",
     "media-src 'self' blob: https://*.giphy.com",
   ].join("; ");

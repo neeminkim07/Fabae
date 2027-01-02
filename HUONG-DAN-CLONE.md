@@ -118,15 +118,15 @@ py image_service/app.py
 
 Nếu PowerShell báo `python` hoặc `py` không khởi chạy được hay mở Microsoft Store, máy chưa có Python Launcher hoạt động. Cài Python cho Windows, bật **Install launcher** và **Add Python to PATH**, rồi đóng/mở lại PowerShell. Trong PowerShell, dùng `py` như các lệnh trên; không nối lệnh bằng dấu `\`.
 
-Dịch vụ chỉ lắng nghe trên `127.0.0.1:8001`; Express gọi dịch vụ này để xác minh giải mã ảnh trước khi lưu và để xử lý hiệu ứng OpenCV. Muốn gửi ảnh trong tin nhắn hoặc áp dụng hiệu ứng, cần giữ dịch vụ này đang chạy.
+Dịch vụ chỉ lắng nghe trên `127.0.0.1:8001`. Express gọi dịch vụ này khi người dùng áp dụng hiệu ứng OpenCV. Backend kiểm tra và giải mã ảnh tải lên bằng Sharp trước khi lưu.
 
 Trong chat và mục Story có nút **Chụp ảnh** bên cạnh nút chọn ảnh. Trên thiết bị/trình duyệt hỗ trợ, nút này mở camera hoặc giao diện chụp ảnh của hệ điều hành; trình duyệt có thể hỏi quyền camera. Trên máy tính hoặc trình duyệt không hỗ trợ chụp trực tiếp, nó mở hộp thoại chọn tệp; nút chọn ảnh riêng vẫn luôn có sẵn. Camera có thể cần HTTPS khi không chạy trên `localhost`.
 
 Editor hiện có nhóm bộ lọc ảnh (ảnh xám, Gaussian/bilateral blur, làm nét, chỉnh sáng/tương phản/bão hòa), thuật toán học (HSV/kênh V, histogram, Otsu, erosion/dilation/opening/closing, Canny, contour), biến đổi hình học (cắt, xoay 90°, lật ngang/dọc), bút/tẩy nét, cọ làm mờ vùng có tẩy vùng chọn, chèn chữ tiếng Việt và emoji/sticker. Có thể áp dụng nhiều thao tác liên tiếp, hoàn tác/làm lại tối đa 10 bước, hoặc trở về ảnh gốc trước khi gửi. OpenCV xử lý JPEG, PNG và WebP; GIF vẫn gửi được nhưng không áp dụng các phép xử lý này. Trên Windows, sticker dùng font Segoe UI Emoji có sẵn; hệ điều hành khác có thể cấu hình `IMAGE_PROCESSOR_EMOJI_FONT_PATH`.
 
-Thanh Story ở sidebar cho phép đăng ảnh kèm chú thích, chọn **Bạn bè** hoặc **Chỉ mình tôi**, xem Story của mình/bạn bè, theo dõi lượt xem của Story mình và xóa Story. Story tự hết hạn sau 24 giờ; API chỉ trả ảnh cho chủ Story hoặc bạn bè thuộc audience. Backend dọn bản ghi và ảnh hết hạn lúc khởi động và mỗi giờ. Đăng Story cần PostgreSQL, backend và dịch vụ OpenCV đang chạy.
+Thanh Story ở sidebar cho phép đăng ảnh kèm chú thích, chọn người được xem, theo dõi lượt xem và xóa Story. API kiểm tra nhóm người được xem trước khi trả ảnh.
 
-Trong chat hoặc khi mở Story, chọn **Lưu ảnh** để tạo một bản sao riêng trong **Thư viện ảnh**. Có thể tải ảnh từ máy lên thư viện riêng nữa. Bản sao chỉ tài khoản đã lưu truy cập được và vẫn còn sau khi tin nhắn bị xóa hoặc Story hết hạn. Thư viện hỗ trợ lọc theo nguồn và ngày lưu; xóa ảnh trong thư viện sẽ xóa bản sao đó. Ảnh tải lên cần dịch vụ OpenCV chạy để kiểm tra dữ liệu ảnh.
+Trong chat hoặc khi mở Story, chọn **Lưu ảnh** để tạo một bản sao riêng trong **Thư viện ảnh**. Có thể tải ảnh từ máy lên thư viện riêng nữa. Bản sao chỉ tài khoản đã lưu truy cập được và vẫn còn sau khi tin nhắn bị xóa hoặc Story hết hạn. Thư viện hỗ trợ lọc theo nguồn và ngày lưu. Xóa ảnh trong thư viện sẽ xóa bản sao đó.
 
 ## 7. Chạy frontend
 

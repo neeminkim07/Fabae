@@ -21,7 +21,7 @@ import cors from "cors";
 import swaggerUi from "swagger-ui-express";
 import fs from "fs";
 import { app, server } from "./socket/index.js";
-import { v2 as cloudinary } from "cloudinary";
+import { configureCloudinary, redirectLegacyPublicImage } from "./services/imageStorage.js";
 import { avatarsDirectory } from "./middlewares/uploadMiddleware.js";
 import aiRoute from "./routes/aiRoute.js";
 
@@ -50,13 +50,10 @@ app.use("/avatars", express.static(avatarsDirectory, {
   },
 }));
 app.use("/theme-images", express.static(themeImagesDirectory));
+app.use("/avatars", redirectLegacyPublicImage("avatars"));
+app.use("/theme-images", redirectLegacyPublicImage("themes"));
 
-// CLOUDINARY Configuration
-cloudinary.config({
-  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
-  api_key: process.env.CLOUDINARY_API_KEY,
-  api_secret: process.env.CLOUDINARY_API_SECRET,
-});
+configureCloudinary();
 
 // swagger
 const swaggerDocument = JSON.parse(fs.readFileSync("./src/swagger.json", "utf8"));

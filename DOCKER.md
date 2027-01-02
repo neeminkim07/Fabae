@@ -8,7 +8,7 @@ Cài Docker Desktop với Docker Compose và bật Docker Engine. Từ thư mụ
 
 Mở [http://localhost:5173](http://localhost:5173). Script chỉ tạo .env khi chưa có, với mật khẩu và khóa ngẫu nhiên. Docker Compose đọc tệp này ở thư mục gốc. Giữ kín tệp, không đưa lên Git. Có thể đổi FABAE_PORT trong .env nếu cổng 5173 đang được sử dụng.
 
-Frontend Nginx chuyển tiếp API và WebSocket đến backend. PostgreSQL và OpenCV chỉ mở trong mạng Compose. Backend tự chạy migration khi khởi động. Dữ liệu Docker độc lập với PostgreSQL đang chạy trên Windows. Hai volume lưu database và ảnh tải lên qua các lần khởi động.
+Frontend Nginx chuyển tiếp API và WebSocket đến backend. PostgreSQL và OpenCV chỉ mở trong mạng Compose. Backend tự chạy migration khi khởi động. Dữ liệu Docker độc lập với PostgreSQL đang chạy trên Windows. Hai volume lưu database và ảnh cục bộ qua các lần khởi động. Khi cấu hình Cloudinary, ảnh mới được tải lên Cloudinary.
 
     docker compose logs -f
     docker compose stop

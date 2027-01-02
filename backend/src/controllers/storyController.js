@@ -1,7 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { mkdir, readFile, unlink, writeFile } from "node:fs/promises";
-import path from "node:path";
 import { query, withTransaction } from "../libs/db.js";
+import { isImageFilename, readPrivateImage, removePrivateImage, sendPrivateImage, uploadPrivateImage } from "../services/imageStorage.js";
 import { io } from "../socket/index.js";
 import { createDirectConversation } from "../services/conversationService.js";
 import { createAndUpdateMessage, emitNewMessage } from "../utils/messageHelper.js";
@@ -10,7 +9,6 @@ import {
   getMessageImageExtension,
   hasAllowedMessageImageDimensions,
   hasValidImageSignature,
-  uploadsDirectory,
 } from "../middlewares/messageImageUpload.js";
 
 const validId = (id) => {
@@ -174,10 +172,8 @@ export const createStory = async (req, res) => {
       return res.status(validation.status === 413 ? 413 : 400).json({ message: issue.message || "Ảnh không hợp lệ" });
     }
 
-    await mkdir(uploadsDirectory, { recursive: true });
     const filename = `${randomUUID()}${extension}`;
-    const imagePath = path.join(uploadsDirectory, filename);
-    await writeFile(imagePath, req.file.buffer, { flag: "wx" });
+    await uploadPrivateImage(filename, req.file.buffer);
     try {
       const created = await withTransaction(async (client) => {
         const result = await client.query(
@@ -206,7 +202,7 @@ export const createStory = async (req, res) => {
         createdAt: row.created_at, isMine: true, isViewed: true, viewCount: 0,
       } });
     } catch (error) {
-      await unlink(imagePath).catch(() => undefined);
+      await removePrivateImage(filename).catch(() => undefined);
       throw error;
     }
   } catch (error) {
@@ -254,19 +250,10 @@ export const getStoryImage = async (req, res) => {
       [storyId, req.user._id],
     );
     const filename = access.rows[0]?.image_filename;
-    if (!filename || !/^[\da-f-]{36}\.(?:jpg|png|webp|gif)$/i.test(filename)) {
+    if (!isImageFilename(filename)) {
       return res.status(404).json({ message: "Không tìm thấy Story" });
     }
-    const contentType = ({ ".jpg": "image/jpeg", ".png": "image/png", ".webp": "image/webp", ".gif": "image/gif" })[path.extname(filename).toLowerCase()];
-    const image = await readFile(path.join(uploadsDirectory, filename));
-    res.set({
-      "Content-Type": contentType,
-      "Content-Length": image.length,
-      "Cache-Control": "private, no-store",
-      "X-Content-Type-Options": "nosniff",
-      "Content-Security-Policy": "default-src 'none'; sandbox",
-    });
-    return res.status(200).send(image);
+    return sendPrivateImage(res, filename, await readPrivateImage(filename));
   } catch (error) {
     if (error.code === "ENOENT") return res.status(404).json({ message: "Không tìm thấy Story" });
     console.error("Lỗi khi tải ảnh Story", error);
@@ -305,8 +292,8 @@ export const deleteStory = async (req, res) => {
   try {
     const removed = await query("DELETE FROM stories WHERE id = $1 AND user_id = $2 RETURNING image_filename", [storyId, req.user._id]);
     if (!removed.rows[0]) return res.status(404).json({ message: "Không tìm thấy Story của bạn" });
-    await unlink(path.join(uploadsDirectory, removed.rows[0].image_filename)).catch((error) => {
-      if (error.code !== "ENOENT") console.error("Không xóa được ảnh Story", error);
+    await removePrivateImage(removed.rows[0].image_filename).catch((error) => {
+      console.error("Không xóa được ảnh Story", error);
     });
     return res.sendStatus(204);
   } catch (error) {

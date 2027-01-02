@@ -151,6 +151,11 @@ export const chatService = {
     return res.data.message;
   },
 
+  async deleteMessage(conversationId: string, messageId: string) {
+    const res = await api.delete(`/messages/${conversationId}/${messageId}`);
+    return res.data as { conversationId: string; messageId: string; conversation: ConversationResponse["conversations"][number] };
+  },
+
   async markAsSeen(conversationId: string) {
     const res = await api.patch(`/conversations/${conversationId}/seen`);
     return res.data;

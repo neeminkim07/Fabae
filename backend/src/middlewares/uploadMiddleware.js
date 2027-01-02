@@ -13,7 +13,7 @@ const avatarMimeTypes = new Set(["image/jpeg", "image/png", "image/webp", "image
 const upload = multer({
   storage: multer.memoryStorage(),
   limits: {
-    fileSize: 1024 * 1024 * 1, // 1MB
+    fileSize: 5 * 1024 * 1024,
   },
   fileFilter: (_req, file, callback) => callback(null, avatarMimeTypes.has(file.mimetype)),
 });
@@ -23,7 +23,7 @@ export const parseAvatarUpload = (req, res, next) => {
     if (error) {
       const tooLarge = error.code === "LIMIT_FILE_SIZE";
       return res.status(tooLarge ? 413 : 400).json({
-        message: tooLarge ? "Ảnh đại diện tối đa 1 MB" : "Không thể tải ảnh đại diện lên",
+        message: tooLarge ? "Ảnh đại diện tối đa 5 MB" : "Không thể tải ảnh đại diện lên",
       });
     }
     return next();

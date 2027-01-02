@@ -5,7 +5,7 @@ import { uploadsDirectory } from "../middlewares/messageImageUpload.js";
 
 const filenamePattern = /^[\da-f-]{36}\.(?:jpg|png|webp|gif)$/i;
 const contentTypes = { jpg: "image/jpeg", png: "image/png", webp: "image/webp", gif: "image/gif" };
-const privateImageLimit = 5 * 1024 * 1024;
+const privateImageLimit = 20 * 1024 * 1024;
 
 export const hasCloudinaryConfig = () => Boolean(
   process.env.CLOUDINARY_CLOUD_NAME && process.env.CLOUDINARY_API_KEY && process.env.CLOUDINARY_API_SECRET,

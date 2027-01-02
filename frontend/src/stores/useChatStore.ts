@@ -59,6 +59,29 @@ export const useChatStore = create<ChatState>()(
             }),
         }));
       },
+      deleteMessage: async (conversationId, messageId) => {
+        const deleted = await chatService.deleteMessage(conversationId, messageId);
+        set((state) => {
+          const stored = state.messages[conversationId];
+          return {
+            conversations: state.conversations.map((item) => item._id === conversationId
+              ? { ...item, ...deleted.conversation }
+              : item),
+            ...(stored ? {
+              messages: {
+                ...state.messages,
+                [conversationId]: {
+                  ...stored,
+                  items: stored.items.map((message) => message._id === messageId
+                    ? { ...message, content: "Tin nhắn đã bị xóa", imgUrl: null, isDeleted: true,
+                      imageExpiresAt: null, replyToMessageId: null, replyPreview: null, isForwarded: false }
+                    : message),
+                },
+              },
+            } : {}),
+          };
+        });
+      },
       fetchMessages: async (conversationId) => {
         const { activeConversationId, messages } = get();
         const { user } = useAuthStore.getState();

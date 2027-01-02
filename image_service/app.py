@@ -14,7 +14,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 
-MAX_UPLOAD_BYTES = 5 * 1024 * 1024
+MAX_UPLOAD_BYTES = 20 * 1024 * 1024
 MAX_IMAGE_PIXELS = 25_000_000
 MAX_GIF_FRAMES = 100
 HOST = os.environ.get("IMAGE_PROCESSOR_HOST", "127.0.0.1")
@@ -43,7 +43,7 @@ class ImageProcessorHandler(BaseHTTPRequestHandler):
             return
 
         if content_length <= 0 or content_length > MAX_UPLOAD_BYTES:
-            self._send_json(413, {"message": "Ảnh phải có dung lượng tối đa 5 MB"})
+            self._send_json(413, {"message": "Ảnh phải có dung lượng tối đa 20 MB"})
             return
 
         body = self.rfile.read(content_length)

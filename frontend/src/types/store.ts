@@ -72,6 +72,7 @@ export interface ChatState {
   setActiveConversation: (id: string | null) => void;
   fetchConversations: () => Promise<void>;
   setConversationPinned: (conversationId: string, isPinned: boolean) => Promise<void>;
+  deleteMessage: (conversationId: string, messageId: string) => Promise<void>;
   fetchMessages: (conversationId?: string) => Promise<void>;
   fetchMessagesAround: (conversationId: string, messageId: string) => Promise<void>;
   clearJumpToMessage: () => void;

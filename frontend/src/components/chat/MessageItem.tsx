@@ -8,7 +8,7 @@ import { chatService } from "@/services/chatService";
 import { reportService, type ReportReason } from "@/services/reportService";
 import { toast } from "sonner";
 import { Button } from "../ui/button";
-import { Bookmark, Check, Copy, Download, Flag, Maximize2, MoreHorizontal, Reply, Forward } from "lucide-react";
+import { Bookmark, Check, Copy, Download, Flag, Maximize2, MoreHorizontal, Reply, Forward, Trash2 } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
 import { useMessageReplyStore } from "@/stores/useMessageReplyStore";
 import { useChatStore } from "@/stores/useChatStore";
@@ -115,6 +115,8 @@ const MessageItem = ({
   const [actionsOpen, setActionsOpen] = useState(false);
   const [forwardOpen, setForwardOpen] = useState(false);
   const [forwarding, setForwarding] = useState(false);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const { setReply } = useMessageReplyStore();
   const userId = useAuthStore((state) => state.user?._id);
   const conversations = useChatStore((state) => state.conversations);
@@ -139,6 +141,21 @@ const MessageItem = ({
       toast.error("Không thể chuyển tiếp tin nhắn này.");
     } finally {
       setForwarding(false);
+    }
+  };
+
+  const deleteThisMessage = async () => {
+    if (deleting) return;
+    setDeleting(true);
+    try {
+      await useChatStore.getState().deleteMessage(selectedConvo._id, message._id);
+      setDeleteDialogOpen(false);
+      toast.success("Đã xóa tin nhắn với mọi người.");
+    } catch (error) {
+      console.error("Không xóa được tin nhắn", error);
+      toast.error("Không thể xóa tin nhắn. Hãy thử lại.");
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -300,7 +317,7 @@ const MessageItem = ({
               )}
             </Card>
 
-            <div className={cn("shrink-0 transition-opacity sm:opacity-0 sm:group-hover/msg:opacity-100 sm:group-focus-within/msg:opacity-100", actionsOpen && "sm:opacity-100")}>
+            {!message.isDeleted && <div className={cn("shrink-0 transition-opacity sm:opacity-0 sm:group-hover/msg:opacity-100 sm:group-focus-within/msg:opacity-100", actionsOpen && "sm:opacity-100")}>
               <Popover open={actionsOpen} onOpenChange={setActionsOpen}>
                 <PopoverTrigger render={<Button type="button" variant="ghost" size="icon-sm"
                   className="size-8 rounded-full text-muted-foreground hover:bg-accent hover:text-foreground"
@@ -310,10 +327,11 @@ const MessageItem = ({
                   <button type="button" className="message-action" onClick={() => { setActionsOpen(false); setForwardOpen(true); }}><Forward />Chuyển tiếp</button>
                   {message.content && <button type="button" className="message-action" onClick={() => { void copyText(); setActionsOpen(false); }}>{copied ? <Check /> : <Copy />}Sao chép</button>}
                   {message.imgUrl && !imageExpired && <button type="button" className="message-action" onClick={() => { void saveImage(); setActionsOpen(false); }}><Bookmark />Lưu vào thư viện</button>}
+                  {message.isOwn && !message.isDeleted && <button type="button" className="message-action text-destructive" onClick={() => { setActionsOpen(false); setDeleteDialogOpen(true); }}><Trash2 />Xóa với mọi người</button>}
                   {!message.isOwn && <button type="button" className="message-action text-destructive" onClick={() => { setActionsOpen(false); setReportDialogOpen(true); }}><Flag />Báo cáo</button>}
                 </PopoverContent>
               </Popover>
-            </div>
+            </div>}
           </div>
 
           {message.isOwn && message._id === selectedConvo.lastMessage?._id && (
@@ -331,6 +349,21 @@ const MessageItem = ({
           )}
         </div>
       </div>
+
+      <Dialog open={deleteDialogOpen} onOpenChange={(open) => { if (!deleting) setDeleteDialogOpen(open); }}>
+        <DialogContent className="max-w-sm">
+          <DialogHeader>
+            <DialogTitle>Xóa tin nhắn?</DialogTitle>
+            <DialogDescription>Tin nhắn sẽ được gỡ khỏi cuộc trò chuyện của mọi người. Bạn không thể hoàn tác thao tác này.</DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button type="button" variant="outline" disabled={deleting} onClick={() => setDeleteDialogOpen(false)}>Hủy</Button>
+            <Button type="button" variant="destructive" disabled={deleting} onClick={() => void deleteThisMessage()}>
+              {deleting ? "Đang xóa…" : "Xóa tin nhắn"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       <Dialog open={forwardOpen} onOpenChange={(open) => { if (!forwarding) setForwardOpen(open); }}>
         <DialogContent className="max-w-sm">

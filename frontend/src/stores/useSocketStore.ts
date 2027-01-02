@@ -184,6 +184,29 @@ export const useSocketStore = create<SocketState>((set, get) => ({
       });
     });
 
+    socket.on("message-deleted", ({ conversationId, messageId, conversation }) => {
+      const currentUserId = useAuthStore.getState().user?._id;
+      if (!currentUserId || !conversation?.participants.some((participant: Participant) => participant._id === currentUserId)) return;
+      useChatStore.setState((state) => {
+        const stored = state.messages[conversationId];
+        return {
+          conversations: state.conversations.map((item) => item._id === conversationId ? conversation : item),
+          ...(stored ? {
+            messages: {
+              ...state.messages,
+              [conversationId]: {
+                ...stored,
+                items: stored.items.map((message) => message._id === messageId
+                  ? { ...message, content: "Tin nhắn đã bị xóa", imgUrl: null, isDeleted: true,
+                    imageExpiresAt: null, replyToMessageId: null, replyPreview: null, isForwarded: false }
+                  : message),
+              },
+            },
+          } : {}),
+        };
+      });
+    });
+
     // read message
     socket.on("read-message", ({ conversation, lastMessage }) => {
       const updated = {

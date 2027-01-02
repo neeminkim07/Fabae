@@ -161,6 +161,37 @@ export const getAdminAccount = async (req, res) => {
   }
 };
 
+export const updateAdminAccountRole = async (req, res) => {
+  const { userId } = req.params;
+  const { role } = req.body ?? {};
+  if (!validId(userId) || !["user", "admin"].includes(role)) return res.status(400).json({ message: "Vai trò không hợp lệ" });
+  if (String(userId) === String(req.user._id) && role !== "admin") return res.status(400).json({ message: "Bạn không thể tự gỡ quyền admin của mình" });
+  try {
+    const result = await withTransaction(async (client) => {
+      const selected = await client.query("SELECT id, username, role FROM users WHERE id = $1 FOR UPDATE", [userId]);
+      const account = selected.rows[0];
+      if (!account) return { kind: "missing" };
+      if (account.role === role) return { kind: "same", account };
+      if (role === "user" && normalizedAdminNames().includes(account.username.toLowerCase())) return { kind: "configured" };
+      if (role === "user") {
+        const admins = await client.query("SELECT id FROM users WHERE role = 'admin' FOR UPDATE");
+        if (admins.rowCount <= 1) return { kind: "last" };
+      }
+      const updated = await client.query("UPDATE users SET role = $2, updated_at = NOW() WHERE id = $1 RETURNING id, username, role", [userId, role]);
+      await client.query("INSERT INTO admin_audit_logs (moderator_id, target_user_id, action, reason) VALUES ($1, $2, 'account_updated', $3)", [req.user._id, userId, `Đổi vai trò @${account.username}: ${account.role} → ${role}`]);
+      return { kind: "ok", account: updated.rows[0] };
+    });
+    if (result.kind === "missing") return res.status(404).json({ message: "Không tìm thấy tài khoản" });
+    if (result.kind === "configured") return res.status(400).json({ message: "Tài khoản này được bảo vệ bởi ADMIN_USERNAMES" });
+    if (result.kind === "last") return res.status(400).json({ message: "Không thể gỡ quyền admin cuối cùng" });
+    if (result.kind === "ok") io.in(`user:${userId}`).disconnectSockets(true);
+    return res.json({ message: "Đã cập nhật vai trò", account: safeAccount(result.account) });
+  } catch (error) {
+    console.error("Lỗi khi đổi vai trò tài khoản", error);
+    return res.status(500).json({ message: "Không thể cập nhật vai trò" });
+  }
+};
+
 export const createAdminAccount = async (req, res) => {
   const validated = validateAccount(req.body ?? {});
   if (validated.message) return res.status(400).json({ message: validated.message });

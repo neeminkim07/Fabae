@@ -135,6 +135,10 @@ export const reportService = {
     return api.patch(`/admin/users/${userId}`, input);
   },
 
+  async setAdminUserRole(userId: string, role: "user" | "admin") {
+    return api.patch(`/admin/users/${userId}/role`, { role });
+  },
+
   async deleteAdminUsers(userIds: string[]) {
     if (userIds.length === 1) return api.delete(`/admin/users/${userIds[0]}`);
     return api.post("/admin/users/bulk-delete", { userIds });

@@ -62,6 +62,7 @@ export interface Message {
   isForwarded?: boolean;
   imageExpiresAt?: string | null;
   imageExpired?: boolean;
+  isDeleted?: boolean;
   updatedAt?: string | null;
   createdAt: string;
   isOwn?: boolean;

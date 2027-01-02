@@ -6,6 +6,7 @@ import {
     sendDirectMessage,
     sendGroupMessage,
     forwardMessage,
+    deleteMessage,
 } from "../controllers/messageController.js";
 import { checkFriendship, checkGroupMembership } from "../middlewares/friendMiddleware.js";
 import { parseMessageImage } from "../middlewares/messageImageUpload.js";
@@ -22,5 +23,6 @@ router.post("/process-image", messageImageProcessLimit, parseMessageImage, proce
 router.post("/forward", createRateLimit({ limit: 60, windowMs: 60_000 }), forwardMessage);
 router.post("/direct", checkFriendship, sendDirectMessage);
 router.post("/group", checkGroupMembership, sendGroupMessage);
+router.delete("/:conversationId/:messageId", deleteMessage);
 
 export default router;

@@ -152,8 +152,8 @@ const MessageInput = ({ selectedConvo }: { selectedConvo: Conversation }) => {
       toast.error("Chỉ hỗ trợ ảnh JPEG, PNG, WebP hoặc GIF.");
       return;
     }
-    if (file.size > 5 * 1024 * 1024) {
-      toast.error("Ảnh tối đa 5 MB.");
+    if (file.size > 20 * 1024 * 1024) {
+      toast.error("Ảnh tối đa 20 MB.");
       return;
     }
 

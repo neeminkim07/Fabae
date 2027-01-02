@@ -20,7 +20,7 @@ export const uploadsDirectory = path.resolve(
 
 const upload = multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: 5 * 1024 * 1024, files: 1 },
+  limits: { fileSize: 20 * 1024 * 1024, files: 1 },
   fileFilter: (_req, file, callback) => {
     callback(null, imageExtensions.has(file.mimetype));
   },
@@ -31,7 +31,7 @@ export const parseMessageImage = (req, res, next) => {
     if (error) {
       const status = error.code === "LIMIT_FILE_SIZE" ? 413 : 400;
       return res.status(status).json({
-        message: status === 413 ? "Ảnh tối đa 5 MB" : "Không thể tải ảnh lên",
+        message: status === 413 ? "Ảnh tối đa 20 MB" : "Không thể tải ảnh lên",
       });
     }
     return next();

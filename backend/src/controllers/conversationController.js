@@ -125,7 +125,7 @@ export const searchConversationMessages = async (req, res) => {
     const result = await query(
       `SELECT m.*, u.display_name AS sender_display_name
        FROM messages m LEFT JOIN users u ON u.id = m.sender_id
-       WHERE m.conversation_id = $1 AND m.is_hidden = FALSE
+      WHERE m.conversation_id = $1 AND m.is_hidden = FALSE AND m.is_deleted = FALSE
          AND m.content IS NOT NULL
          AND POSITION(LOWER($2) IN LOWER(m.content)) > 0
        ORDER BY m.created_at DESC, m.id DESC
@@ -164,7 +164,7 @@ export const getConversationMedia = async (req, res) => {
        FROM messages m
        JOIN conversation_participants p ON p.conversation_id = m.conversation_id AND p.user_id = $2
        LEFT JOIN users u ON u.id = m.sender_id
-       WHERE m.conversation_id = $1 AND m.img_url IS NOT NULL AND m.is_hidden = FALSE
+       WHERE m.conversation_id = $1 AND m.img_url IS NOT NULL AND m.is_hidden = FALSE AND m.is_deleted = FALSE
          AND (m.image_expires_at IS NULL OR m.image_expires_at > NOW())
        ORDER BY m.created_at DESC, m.id DESC LIMIT 18`,
       [conversationId, req.user._id],

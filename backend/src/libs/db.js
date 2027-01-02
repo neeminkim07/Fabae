@@ -96,14 +96,5 @@ export const connectDB = async () => {
   await applyMigrations();
   await pool.query("DELETE FROM sessions WHERE expires_at <= NOW()");
   await pool.query("DELETE FROM password_reset_tokens WHERE expires_at <= NOW() OR used_at IS NOT NULL");
-  const adminUsernames = (process.env.ADMIN_USERNAMES || "")
-    .split(",")
-    .map((username) => username.trim().toLowerCase())
-    .filter(Boolean);
-  await pool.query(
-    `UPDATE users SET role = CASE WHEN username = ANY($1::text[]) THEN 'admin' ELSE 'user' END
-     WHERE role IS DISTINCT FROM CASE WHEN username = ANY($1::text[]) THEN 'admin' ELSE 'user' END`,
-    [adminUsernames],
-  );
   console.log(`Đã kết nối PostgreSQL (${databaseInfo.name}, UTF8) và chạy database migrations.`);
 };

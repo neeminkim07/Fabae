@@ -1,9 +1,9 @@
-import { query } from "../libs/db.js";
-import { createDirectConversation } from "../services/conversationService.js";
+import { query, withTransaction } from "../libs/db.js";
+import { createDirectConversation, getConversationById } from "../services/conversationService.js";
 import { createAndUpdateMessage, emitNewMessage } from "../utils/messageHelper.js";
 import { io } from "../socket/index.js";
 import { randomUUID } from "node:crypto";
-import { isImageFilename, messageImageFilename, readPrivateImage, sendPrivateImage, uploadPrivateImage } from "../services/imageStorage.js";
+import { isImageFilename, messageImageFilename, readPrivateImage, removePrivateImage, sendPrivateImage, uploadPrivateImage } from "../services/imageStorage.js";
 import { UploadedImageError, validateUploadedImage } from "../services/uploadedImageValidation.js";
 
 const isMessageImageUrl = (value) => Boolean(messageImageFilename(value));
@@ -203,5 +203,75 @@ export const forwardMessage = async (req, res) => {
   } catch (error) {
     console.error("Không chuyển tiếp được tin nhắn", error);
     return res.status(500).json({ message: "Không thể chuyển tiếp tin nhắn" });
+  }
+};
+
+export const deleteMessage = async (req, res) => {
+  const { conversationId, messageId } = req.params;
+  const userId = req.user._id;
+  if (!validMessageId(conversationId) || !validMessageId(messageId)) {
+    return res.status(400).json({ message: "ID tin nhắn hoặc cuộc trò chuyện không hợp lệ" });
+  }
+
+  try {
+    const result = await withTransaction(async (client) => {
+      const selected = await client.query(
+        `SELECT m.id, m.sender_id, m.sender_type, m.img_url
+         FROM messages m
+         JOIN conversation_participants p ON p.conversation_id = m.conversation_id AND p.user_id = $3
+         WHERE m.id = $2 AND m.conversation_id = $1
+         FOR UPDATE OF m`,
+        [conversationId, messageId, userId],
+      );
+      const message = selected.rows[0];
+      if (!message) return { status: 404, message: "Không tìm thấy tin nhắn" };
+      if (message.sender_type !== "user" || String(message.sender_id) !== String(userId)) {
+        return { status: 403, message: "Bạn chỉ có thể xóa tin nhắn của mình" };
+      }
+      await client.query(
+        `UPDATE messages SET is_deleted = TRUE, content = NULL, img_url = NULL,
+           image_expires_at = NULL, reply_story_id = NULL, is_story_reply = FALSE,
+           reply_to_message_id = NULL, is_forwarded = FALSE, updated_at = NOW()
+         WHERE id = $1`, [messageId],
+      );
+      const latest = await client.query(
+        `SELECT id, content, sender_id, created_at,
+           CASE WHEN is_deleted THEN 'Tin nhắn đã bị xóa'
+                WHEN is_hidden THEN 'Tin nhắn đã bị quản trị viên ẩn'
+                ELSE COALESCE(content, CASE WHEN img_url IS NOT NULL THEN '📷 Hình ảnh' END) END AS preview
+         FROM messages WHERE conversation_id = $1
+         ORDER BY created_at DESC, id DESC LIMIT 1`,
+        [conversationId],
+      );
+      const latestMessage = latest.rows[0];
+      await client.query(
+        `UPDATE conversations SET last_message_id = $2, last_message_content = $3,
+           last_message_sender_id = $4, last_message_at = $5, updated_at = NOW()
+         WHERE id = $1 AND last_message_id = $6`,
+        [conversationId, latestMessage?.id ?? null, latestMessage?.preview ?? null,
+          latestMessage?.sender_id ?? null, latestMessage?.created_at ?? null, messageId],
+      );
+      return { status: 200, imageUrl: message.img_url, imageFilename: message.img_url ? messageImageFilename(message.img_url) : null };
+    });
+    if (result.status !== 200) return res.status(result.status).json({ message: result.message });
+
+    const remainingImageReferences = result.imageUrl
+      ? await query("SELECT 1 FROM messages WHERE img_url = $1 LIMIT 1", [result.imageUrl])
+      : null;
+    if (result.imageFilename && !remainingImageReferences?.rowCount) {
+      void removePrivateImage(result.imageFilename).catch((error) => {
+        console.error("Không thể gỡ ảnh đã xóa khỏi kho lưu trữ", error);
+      });
+    }
+    const conversation = await getConversationById(conversationId);
+    const payload = { conversationId: String(conversationId), messageId: String(messageId), conversation };
+    const rooms = [`conversation:${conversationId}`, ...conversation.participants.map((participant) => `user:${participant._id}`)];
+    let recipients = io.to(rooms[0]);
+    for (const room of rooms.slice(1)) recipients = recipients.to(room);
+    recipients.emit("message-deleted", payload);
+    return res.status(200).json(payload);
+  } catch (error) {
+    console.error("Lỗi khi xóa tin nhắn", error);
+    return res.status(500).json({ message: "Không thể xóa tin nhắn lúc này" });
   }
 };

@@ -136,7 +136,7 @@ export default function GiphyPickerDialog({
       if (!["image/gif", "image/webp", "image/png", "image/jpeg"].includes(mime)) {
         throw new Error("Định dạng GIF hoặc sticker này chưa được hỗ trợ.");
       }
-      if (blob.size > 5 * 1024 * 1024) throw new Error("Nội dung vượt quá giới hạn 5 MB.");
+      if (blob.size > 20 * 1024 * 1024) throw new Error("Nội dung vượt quá giới hạn 20 MB.");
       const extension = mime === "image/jpeg" ? "jpg" : mime.split("/")[1];
       const safeTitle = item.title?.trim().replace(/[^\p{L}\p{N}-]+/gu, "-").slice(0, 48) || "giphy";
       onSelect(new File([blob], `${safeTitle}.${extension}`, { type: mime }));

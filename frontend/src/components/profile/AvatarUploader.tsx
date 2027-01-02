@@ -23,8 +23,8 @@ const AvatarUploader = () => {
       toast.error("Chỉ hỗ trợ ảnh JPEG, PNG, WebP hoặc GIF.");
       return;
     }
-    if (file.size > 1024 * 1024) {
-      toast.error("Ảnh đại diện tối đa 1 MB.");
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error("Ảnh đại diện tối đa 5 MB.");
       return;
     }
 
